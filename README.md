@@ -43,6 +43,24 @@ Generate photo metadata directly with `python tools/photography/generate.py PATH
 
 ---
 
+## Publishing projects
+
+Add a `project.json` to each folder under `public/projects/` that should appear in the catalog. Removing the file unlists the project. The `actions.download`, `actions.github` and `actions.visit` fields each add a button to the card footer. The rest of the card is selectable.
+
+To add a project window, include a `window` field like the one in [Snooze_Lose_Repeat](public/projects/Snooze_Lose_Repeat/project.json). Use an empty object for a details button, or put a trusted web build in the project's `embed/` folder and point to its HTML file. This adds a play button that loads the game alongside the project details. The optional `launchLabel` names the action for screen readers.
+
+```json
+{
+  "window": {
+    "embed": "embed/index.html",
+    "launchLabel": "Play in browser",
+    "note": "Use a keyboard and mouse."
+  }
+}
+```
+
+Keep the build's files together with their original names. Git tracks project metadata only, so include the actual downloads, artwork and extracted web files when deploying. For Snooze_Lose_Repeat, extract `snooze-lose-repeat-web.zip` into `public/projects/Snooze_Lose_Repeat/embed/` and keep the EXE beside `project.json`. Serve `.wasm` as `application/wasm` and `.data` as `application/octet-stream`.
+
 ## Project structure
 
 Guides are written as MDX files in `src/pages/guides/content/`. See [Writing guides](docs/guides.md) to add recipes, tutorials, posts, or resources.

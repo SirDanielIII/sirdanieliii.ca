@@ -14,7 +14,7 @@ export const MediaSection = styled.section`
         margin-bottom: 2rem;
     }
     > header img { width: 64px; height: 64px; object-fit: contain; flex-shrink: 0; }
-    > header h2 { font-size: clamp(1.9rem, 3.5vw, 2.8rem); line-height: 1.15; margin-top: 0.4rem; }
+    > header h2 { color: var(--portfolio-accent); font-size: clamp(1.9rem, 3.5vw, 2.8rem); line-height: 1.15; margin-top: 0.4rem; }
     .section-description { max-width: 44rem; color: var(--portfolio-muted); margin-bottom: 1.5rem; }
     .section-link { margin-top: 1.5rem; font-size: 0.85rem; }
     .series-title { font-size: 1.35rem; margin-bottom: 1.5rem; }

@@ -1,0 +1,39 @@
+{
+  "title": "Snooze_Lose_Repeat",
+  "description": "A university simulator I built in C++ for CISC 320.",
+  "tags": ["Video Game", "C++", "CISC 320"],
+  "version": "1.2",
+  "lastUpdated": "2026-12-08",
+  "thumbnail": "embed/icon.png",
+  "thumbnailAlt": "A pixel art portrait of a brown-haired character in a navy jacket.",
+  "showThumbnailBackground": false,
+  "actions": {
+    "download": "snooze-lose-repeat.exe",
+    "github": "https://github.com/SirDanielIII/snooze-loose-repeat"
+  },
+  "window": {
+    "embed": "embed/snooze-lose-repeat.html",
+    "launchLabel": "Play in browser",
+    "note": "Click inside the game to enable sound and keyboard controls. Progress resets when you close or reload it."
+  },
+  "colors": {
+    "light": {
+      "title": "#422F67",
+      "background": "#F6F3FF",
+      "description": "#29223B",
+      "accent": "#60459C",
+      "border": "#B4A3DD",
+      "tagBackground": "#E3DBF7",
+      "tagText": "#382957"
+    },
+    "dark": {
+      "title": "#E3D8FF",
+      "background": "#19162C",
+      "description": "#E3DFEF",
+      "accent": "#C1ABFF",
+      "border": "#594688",
+      "tagBackground": "#413460",
+      "tagText": "#F6F2FF"
+    }
+  }
+}

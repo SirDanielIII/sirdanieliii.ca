@@ -1,6 +1,7 @@
 import type {ProjectData} from './types';
 
-import React from 'react';
+import React, {useState} from 'react';
+import ProjectWindow from './ProjectWindow';
 
 import {useTheme} from 'styled-components';
 
@@ -64,6 +65,7 @@ const formatDate = (date?: string) => {
 };
 
 const ProjectCard: React.FC<ProjectCardProps> = ({project}) => {
+    const [opener, setOpener] = useState<HTMLElement | null>(null);
     const theme = useTheme();
     const isDarkMode = theme.mode === 'dark';
     const scheme = isDarkMode ? project.colors.dark : project.colors.light;
@@ -85,7 +87,11 @@ const ProjectCard: React.FC<ProjectCardProps> = ({project}) => {
         : {download: downloadBlack, github: githubBlack, visit: linkBlack};
     const updatedDate = formatDate(project.lastUpdated);
     const actions = project.actions ?? {};
-    const hasActions = [actions.download, actions.github, actions.visit].some(Boolean);
+    const thumbnail = project.thumbnail && projectAssetUrl(project.folder, project.thumbnail);
+    const download = actions.download && projectAssetUrl(project.folder, actions.download);
+    const embed = project.window?.embed && projectAssetUrl(project.folder, project.window.embed);
+    const hasActions = [download, actions.github, actions.visit, project.window].some(Boolean);
+    const playLabel = `${project.window?.launchLabel ?? 'Play in browser'} – ${project.title}`;
     const artworkBackground = project.thumbnail && project.showThumbnailBackground === false
         ? 'transparent'
         : palette.tagBackground;
@@ -93,9 +99,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({project}) => {
     return (
         <Card $palette={palette}>
             <Artwork $background={artworkBackground}>
-                {project.thumbnail ? (
+                {thumbnail ? (
                     <ThumbnailImg
-                        src={projectAssetUrl(project.folder, project.thumbnail)}
+                        src={thumbnail}
                         alt={project.thumbnailAlt ?? `${project.title} project artwork`}
                         loading="lazy"
                     />
@@ -131,10 +137,50 @@ const ProjectCard: React.FC<ProjectCardProps> = ({project}) => {
                     <CardFooter>
                         {hasActions && (
                             <Actions aria-label={`${project.title} links`}>
-                                {actions.download && (
+                                {embed ? (
                                     <ActionItem>
                                         <ActionLink
-                                            href={projectAssetUrl(project.folder, actions.download)}
+                                            href={embed}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            aria-haspopup="dialog"
+                                            aria-label={playLabel}
+                                            onClick={event => {
+                                                if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                                                event.preventDefault();
+                                                setOpener(event.currentTarget);
+                                            }}
+                                            $background={theme.colors.greenSoft}
+                                            $border={theme.colors.greenBorder}
+                                        >
+                                            <ActionIcon as="svg" viewBox="0 0 32 32" fill={theme.colors.green} aria-hidden="true">
+                                                <path d="M7 5a2 2 0 0 1 3-1.73l19 11a2 2 0 0 1 0 3.46l-19 11A2 2 0 0 1 7 27Z"/>
+                                            </ActionIcon>
+                                        </ActionLink>
+                                    </ActionItem>
+                                ) : project.window && (
+                                    <ActionItem>
+                                        <ActionLink
+                                            as="button"
+                                            type="button"
+                                            aria-haspopup="dialog"
+                                            aria-label={`View details for ${project.title}`}
+                                            onClick={event => { setOpener(event.currentTarget); }}
+                                            $background={actionBackgrounds.visit}
+                                            $border={palette.border}
+                                        >
+                                            <ActionIcon as="svg" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+                                                <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" strokeWidth="2"/>
+                                                <circle cx="16" cy="10" r="2"/>
+                                                <path d="M14 14h4v10h-4z"/>
+                                            </ActionIcon>
+                                        </ActionLink>
+                                    </ActionItem>
+                                )}
+                                {download && (
+                                    <ActionItem>
+                                        <ActionLink
+                                            href={download}
                                             download
                                             aria-label={`Download ${project.title}`}
                                             title={`Download ${project.title}`}
@@ -183,6 +229,19 @@ const ProjectCard: React.FC<ProjectCardProps> = ({project}) => {
                     </CardFooter>
                 )}
             </Content>
+            {opener && (
+                <ProjectWindow
+                    project={project}
+                    palette={palette}
+                    thumbnail={thumbnail}
+                    download={download}
+                    embed={embed}
+                    version={project.version && formatVersion(project.version)}
+                    updatedDate={updatedDate}
+                    opener={opener}
+                    onClose={() => { setOpener(null); }}
+                />
+            )}
         </Card>
     );
 };

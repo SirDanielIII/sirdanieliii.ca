@@ -18,10 +18,10 @@ export const CollectionIntro = styled.div`
         margin: 1rem 0 1.4rem;
     }
     p {
-        color: var(--portfolio-muted);
         max-width: 62rem;
         margin-bottom: 1rem;
     }
+    p:not(${Eyebrow}) { color: var(--portfolio-muted); }
     p:last-child {
         margin-bottom: 0;
     }

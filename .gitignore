@@ -26,7 +26,11 @@ __pycache__/
 *.sln
 *.sw?
 /src/assets/images/section_card/Archive/
-/public/projects/
+# Track project metadata only. Builds, downloads and artwork are deployed separately.
+!/public/projects/
+/public/projects/**
+!/public/projects/*/
+!/public/projects/*/project.json
 /other/
 # Ignore everything in public/portfolio except JSON files
 /public/portfolio/**

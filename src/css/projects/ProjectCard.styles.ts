@@ -20,22 +20,9 @@ export const Card = styled.article<{ $palette: CardPalette }>`
     flex-direction: column;
     overflow: hidden;
     border: clamp(3px, 0.3vw, 5px) solid ${({$palette}) => $palette.border};
+    border-radius: 20px;
     background: ${({$palette}) => $palette.background};
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.18);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
-
-    &:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 22px 44px rgba(0, 0, 0, 0.24);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        transition: none;
-
-        &:hover {
-            transform: none;
-        }
-    }
 `;
 
 export const Artwork = styled.div<{ $background: string }>`
@@ -159,11 +146,13 @@ export const Actions = styled.ul`
 `;
 
 export const ActionItem = styled.li`
-    flex: 1 1 clamp(3.75rem, 17cqw, 5rem);
+    flex: 1 1 0;
     max-width: clamp(5.5rem, 25cqw, 7.75rem);
 `;
 
 export const ActionLink = styled.a<{ $background: string; $border: string }>`
+    width: 100%;
+    color: ${({theme}) => theme.colors.text};
     min-height: clamp(3rem, 15.4cqw, 4.65rem);
     display: flex;
     align-items: center;

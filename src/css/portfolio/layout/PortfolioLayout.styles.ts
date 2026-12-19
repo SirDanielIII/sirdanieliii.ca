@@ -7,7 +7,7 @@ export const Page = styled.main<{$medium?: PortfolioMedium}>`
         --portfolio-divider-space: 2.5rem;
         @media (max-width: 700px) { --portfolio-divider-space: 2rem; }
     `}
-    --portfolio-accent: ${({theme}) => theme.portfolioBase.accent};
+    --portfolio-accent: ${({theme}) => theme.colors.pink};
     --portfolio-muted: ${({theme}) => theme.portfolioBase.muted};
     --portfolio-line: ${({theme}) => theme.portfolioBase.border};
     --portfolio-panel: ${({theme}) => theme.portfolioBase.surface};
@@ -35,14 +35,15 @@ export const Page = styled.main<{$medium?: PortfolioMedium}>`
     max-width: 1240px;
     margin: 0 auto;
     padding: 9rem 2rem 0;
+    color: ${({theme}) => theme.colors.bodyText};
     h1,
     h2,
     h3 {
-        font-family: Georgia, 'Times New Roman', serif;
         font-weight: 400;
     }
     em {
         color: var(--portfolio-accent);
+        font-style: normal;
         font-weight: 400;
     }
     p {

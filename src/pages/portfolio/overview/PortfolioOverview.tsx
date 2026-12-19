@@ -43,9 +43,6 @@ const PortfolioOverview = () => {
                     decoding="async"
                 />
                 <span className="image-note">Portfolio v2026.0</span>
-                <span className="frame-number" aria-hidden="true">
-                    01 — 03
-                </span>
             </AboutImages>
         </About>
         <section id={collectionsId} aria-labelledby="collections-title">
@@ -58,7 +55,7 @@ const PortfolioOverview = () => {
             </SectionHeading>
             <CollectionGrid>
                 {collections.map((collection, index) => (
-                    <CollectionCard key={collection.id} to={`/portfolio/${collection.id}/`}>
+                    <CollectionCard key={collection.id} $medium={collection.id} to={`/portfolio/${collection.id}/`}>
                         <div className="cover">
                             <img
                                 src={portfolioImageSource(collection.image)}

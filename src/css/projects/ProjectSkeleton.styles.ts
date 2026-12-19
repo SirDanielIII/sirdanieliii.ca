@@ -12,6 +12,7 @@ export const SkeletonCard = styled.div`
     aspect-ratio: 484 / 920;
     container-type: inline-size;
     border: clamp(3px, 0.3vw, 5px) solid ${({theme}) => theme.colors.sectionCard};
+    border-radius: 20px;
     background: ${({theme}) => theme.colors.background2};
     overflow: hidden;
 `;

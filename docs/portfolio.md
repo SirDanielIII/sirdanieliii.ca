@@ -117,7 +117,9 @@ Photography assets and sidecars remain Git-ignored; back them up and include the
 
 ## Styling and viewer
 
-Change Photography, Videography and Short Film colours in **`src/css/theme.ts`**, in each mode's `portfolio` palettes. Photography uses green, Videography blue, and Short Films violet. All three collection pages select their palette through `$medium`, while the overview retains the shared site treatment. Shared semantic values include `accent`, `accentHover`, `accentSubtle`, `onAccent`, `border`, `controlBorder`, `focus`, `surface`, and `muted`. `Page` in `src/css/portfolio/PortfolioPage.styles.ts` maps these to the existing portfolio CSS custom properties. Keep text/control contrast against both page backgrounds and subtle surfaces when adjusting colours.
+The overview uses `theme.colors.pink`. Its collection cards match their destination pages, with green for Photography, blue for Videography and violet for Short Films. Film dates and the featured label use `theme.colors.gold`.
+
+Edit both modes in **`src/css/theme.ts`**. The collection pages and cards select a `portfolio` palette through `$medium`. `Page` in `src/css/portfolio/layout/PortfolioLayout.styles.ts` maps the palette to CSS custom properties. Check text and control contrast against page backgrounds and tinted panels when adjusting colours.
 
 The same theme file's **`portfolioViewer`** values control `surface`, `sidebarSurface`, `backdrop` and `shadow`. The viewer and metadata sidebar use solid surfaces that follow light/dark mode, with the original dark backdrop and no blur. The native backdrop reads its mode tokens directly; viewer text and controls use the existing section variables.
 

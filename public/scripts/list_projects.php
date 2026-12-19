@@ -29,9 +29,6 @@ function defaultProject(string $folder, string $folderPath): array
         'title' => str_replace('_', ' ', $folder),
         'description' => '',
         'tags' => [],
-        'actions' => [
-            'visit' => '/projects/' . rawurlencode($folder) . '/',
-        ],
         'thumbnail' => is_file($thumbnailPath) ? 'icon.png' : null,
         'version' => '',
         'lastUpdated' => date('Y-m-d', (int) filemtime($folderPath)),
@@ -107,20 +104,22 @@ foreach ($entries as $entry) {
         continue;
     }
 
-    $defaults = defaultProject($entry, $folderPath);
-    $metadata = $defaults;
     $metadataFile = $folderPath . DIRECTORY_SEPARATOR . 'project.json';
-
-    if (is_file($metadataFile)) {
-        try {
-            $decoded = json_decode((string) file_get_contents($metadataFile), true, 512, JSON_THROW_ON_ERROR);
-            if (is_array($decoded)) {
-                $metadata = array_replace($defaults, $decoded);
-            }
-        } catch (JsonException $exception) {
-            error_log(sprintf('Invalid project metadata in %s: %s', $metadataFile, $exception->getMessage()));
-        }
+    if (! is_file($metadataFile)) {
+        continue;
     }
+    try {
+        $decoded = json_decode((string) file_get_contents($metadataFile), true, 512, JSON_THROW_ON_ERROR);
+    } catch (JsonException $exception) {
+        error_log(sprintf('Invalid project metadata in %s: %s', $metadataFile, $exception->getMessage()));
+        continue;
+    }
+    if (! is_array($decoded)) {
+        continue;
+    }
+
+    $defaults = defaultProject($entry, $folderPath);
+    $metadata = array_replace($defaults, $decoded);
 
     $tags = isset($metadata['tags']) && is_array($metadata['tags']) ? $metadata['tags'] : [];
     $tags = array_map('trim', array_filter($tags, 'is_string'));
@@ -131,6 +130,12 @@ foreach ($entries as $entry) {
         }
     )));
     $metadata['actions'] = normalizeActions($metadata);
+    if (is_array($metadata['window'] ?? null)) {
+        $settings = array_intersect_key($metadata['window'], array_flip(['embed', 'launchLabel', 'note']));
+        $metadata['window'] = (object) array_filter(array_map('trim', array_filter($settings, 'is_string')));
+    } else {
+        unset($metadata['window']);
+    }
 
     foreach (['type', 'link', 'download', 'github'] as $legacyKey) {
         unset($metadata[$legacyKey]);

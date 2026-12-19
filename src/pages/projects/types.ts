@@ -25,6 +25,11 @@ export interface ProjectData {
     thumbnailAlt?: string;
     showThumbnailBackground?: boolean;
     actions?: ProjectActions;
+    window?: {
+        embed?: string;
+        launchLabel?: string;
+        note?: string;
+    };
     colors: {
         light: ProjectColorScheme;
         dark: ProjectColorScheme;
