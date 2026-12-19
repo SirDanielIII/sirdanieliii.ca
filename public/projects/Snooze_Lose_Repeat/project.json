@@ -1,7 +1,7 @@
 {
-  "title": "Snooze_Lose_Repeat",
-  "description": "A university simulator I built in C++ for CISC 320.",
-  "tags": ["Video Game", "C++", "CISC 320"],
+  "title": "Snooze. Lose. Repeat",
+  "description": "A 2D ragebait platformer featuring deceptive traps, sarcastic dialogue, and four challenging levels on a stupidly difficult journey to school.",
+  "tags": ["Video Game", "C++", "Raylib", "Platformer", "Ragebait"],
   "version": "1.2",
   "lastUpdated": "2026-12-08",
   "thumbnail": "embed/icon.png",

@@ -13,12 +13,11 @@ export interface CardPalette {
 export const Card = styled.article<{ $palette: CardPalette }>`
     width: 100%;
     min-width: 0;
-    min-height: 0;
     aspect-ratio: 484 / 920;
     container-type: inline-size;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    overflow: clip;
     border: clamp(3px, 0.3vw, 5px) solid ${({$palette}) => $palette.border};
     border-radius: 20px;
     background: ${({$palette}) => $palette.background};
@@ -59,14 +58,12 @@ export const ArtworkPlaceholder = styled.div<{ $color: string }>`
 `;
 
 export const Content = styled.div`
-    flex: 1;
+    flex: 1 0 auto;
     min-width: 0;
-    min-height: 0;
     padding: clamp(0.7rem, 4.1cqw, 1.25rem) clamp(1.2rem, 8.25cqw, 2.5rem) clamp(0.65rem, 3.3cqw, 1rem);
     display: flex;
     flex-direction: column;
     align-items: center;
-    overflow: hidden;
     text-align: center;
 `;
 
@@ -108,13 +105,12 @@ export const Description = styled.p<{ $color: string }>`
 
 export const Tags = styled.ul`
     width: 100%;
-    max-height: clamp(3.5rem, 17cqw, 5rem);
+    flex-shrink: 0;
     margin-top: clamp(0.75rem, 5cqw, 1.5rem);
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: clamp(0.4rem, 2.5cqw, 0.75rem);
-    overflow: hidden;
     list-style: none;
 `;
 
