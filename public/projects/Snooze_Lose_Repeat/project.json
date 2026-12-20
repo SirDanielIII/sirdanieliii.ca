@@ -4,7 +4,7 @@
   "tags": ["Video Game", "C++", "Raylib", "Platformer", "Ragebait"],
   "version": "1.2",
   "lastUpdated": "2026-12-08",
-  "thumbnail": "embed/icon.png",
+  "thumbnail": "icon.png",
   "thumbnailAlt": "A pixel art portrait of a brown-haired character in a navy jacket.",
   "showThumbnailBackground": false,
   "actions": {
@@ -13,8 +13,20 @@
   },
   "window": {
     "embed": "embed/snooze-lose-repeat.html",
+    "paragraphs": [
+      "Just how far are you willing to go in order to make it to class?"
+    ],
     "launchLabel": "Play in browser",
-    "note": "Click inside the game to enable sound and keyboard controls. Progress resets when you close or reload it."
+    "controls": {
+      "Move left": "A or ←",
+      "Move right": "D or →",
+      "Jump": "Space or W or ↑",
+      "Crouch": "Shift or S or ↓",
+      "Climb": "W or ↑",
+      "Interact": "E",
+      "Pause": "Esc or P"
+    },
+    "note": ""
   },
   "colors": {
     "light": {

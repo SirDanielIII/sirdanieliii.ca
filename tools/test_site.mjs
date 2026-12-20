@@ -70,6 +70,33 @@ async function checkPage() {
         }
     } else if (location.pathname === '/projects/') {
         await waitFor(() => find('article h2'), 'project cards');
+        const folder = new URLSearchParams(location.search).get('embed');
+        if (folder) {
+            const projects = await (await fetch('/scripts/list_projects.php')).json();
+            const project = projects.find(item => item.folder === folder);
+            await waitFor(() => dialog()?.querySelector('iframe'), 'shared project window');
+            const paragraphs = [...dialog().querySelectorAll('aside p')].map(p => p.textContent);
+            const expected = [project.description, ...project.window.paragraphs, project.window.note].filter(Boolean);
+            if (JSON.stringify(paragraphs) !== JSON.stringify(expected)) throw new Error('Unexpected window text');
+            const rows = [...dialog().querySelectorAll('.game-controls dl > div')];
+            const controls = rows.map(row => [row.querySelector('dt').textContent, row.querySelector('dd').textContent]);
+            if (JSON.stringify(controls) !== JSON.stringify(Object.entries(project.window.controls ?? {}))) {
+                throw new Error('Unexpected game controls');
+            }
+            for (const row of rows) {
+                const keycaps = [...row.querySelectorAll('kbd')].map(key => key.textContent);
+                const alternatives = row.querySelector('dd').textContent.split(/\s+(?:or|\/)\s+/i);
+                if (JSON.stringify(keycaps) !== JSON.stringify(alternatives)) throw new Error('Unexpected keycaps');
+            }
+            if (rows.some((row, i) => row.scrollWidth > row.clientWidth ||
+                (i && row.getBoundingClientRect().top < rows[i - 1].getBoundingClientRect().bottom))) {
+                throw new Error('Game controls overflow or overlap');
+            }
+            if (dialog().scrollWidth > dialog().clientWidth) throw new Error('Project window overflow');
+            dialog().querySelector('[data-viewer-close]').click();
+            await waitFor(() => !dialog() && location.search === '?ref=test' && location.hash === '#games', 'direct link close');
+            return 'passed';
+        }
         const count = document.querySelectorAll('article').length;
         search(' unlikely-nonexistent-project ');
         await waitFor(() => !find('article') && document.body.innerText.includes('NO PROJECTS FOUND'), 'no results');
@@ -77,11 +104,17 @@ async function checkPage() {
         await waitFor(() => find('article [aria-haspopup=dialog]'), 'tag search');
         search('');
         await waitFor(() => document.querySelectorAll('article').length === count, 'all projects');
-        const opener = find('article a[aria-haspopup=dialog]');
+        const opener = find('article a[aria-haspopup=dialog][href*="embed=Modern_Pong"]');
+        const url = opener.href;
         opener.click();
-        await waitFor(() => dialog()?.querySelector('iframe')?.src === opener.href, 'embedded project');
+        await waitFor(() => location.href === url && dialog()?.querySelector('iframe')?.src ===
+            location.origin + '/projects/Modern_Pong/embed/index.html', 'embedded project');
+        history.back();
+        await waitFor(() => !dialog() && !location.search && document.activeElement === opener, 'back to projects');
+        history.forward();
+        await waitFor(() => dialog() && location.href === url, 'forward to project');
         dialog().querySelector('[data-viewer-close]').click();
-        await waitFor(() => !dialog() && document.activeElement === opener, 'project focus return');
+        await waitFor(() => !dialog() && !location.search && document.activeElement === opener, 'project focus return');
     } else if (location.pathname === '/guides/') {
         const article = '/guides/recipes/moms-sweet-and-sour-pork/';
         await waitFor(() => find('input[type=search]'), 'library');
@@ -125,7 +158,11 @@ async function checkPage() {
 
 for (const viewport of ['1366x900x1', '390x844x1,mobile,touch']) {
     browser('emulate', page, '--viewport', viewport);
-    for (const path of ['/', '/projects/', '/guides/', '/merch/', '/missing-test-page/']) {
+    for (const path of [
+        '/', '/projects/', '/projects/?ref=test&embed=Modern_Pong#games',
+        '/projects/?ref=test&embed=Modern_Snek#games', '/projects/?ref=test&embed=Snooze_Lose_Repeat#games',
+        '/guides/', '/merch/', '/missing-test-page/',
+    ]) {
         browser('navigate_page', page, '--url', origin + path);
         const result = browser('evaluate_script', checkPage.toString(), '--pageId', page);
         assert.match(result.message ?? '', /\n"passed"\n/, JSON.stringify(result));

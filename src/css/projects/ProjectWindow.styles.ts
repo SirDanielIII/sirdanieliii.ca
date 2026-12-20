@@ -117,6 +117,49 @@ export const ProjectDialog = styled.dialog<{ $palette: CardPalette }>`
         color: var(--violet);
     }
     p { font-size: 1.1rem; line-height: 1.45; }
+    aside > hr {
+        margin: 0;
+        border: 0;
+        border-top: 1px solid var(--edge);
+    }
+    .game-controls {
+        border-top: 2px solid var(--edge);
+        padding-top: 0.9rem;
+    }
+    .game-controls h3 {
+        font: 1.2rem/1.2 ${({theme}) => theme.fonts.demi};
+        color: var(--violet);
+        margin-bottom: 0.65rem;
+    }
+    .game-controls dl {
+        display: grid;
+        gap: 0.45rem;
+    }
+    .game-controls dl > div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+    .game-controls dd {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.35rem;
+        margin: 0;
+    }
+    .game-controls kbd {
+        display: block;
+        min-width: 1.8rem;
+        padding: 0.15rem 0.45rem;
+        text-align: center;
+        font: 1rem/1.2 ${({theme}) => theme.fonts.demi};
+        background: ${({theme}) => theme.colors.background2};
+        border: 1px solid var(--edge);
+        border-bottom-width: 3px;
+        border-radius: 0.35rem;
+    }
     .project-note { font-size: 1rem; color: ${({$palette}) => $palette.description}; }
     .project-links {
         display: flex;

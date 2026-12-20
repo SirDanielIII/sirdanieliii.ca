@@ -1,10 +1,12 @@
 import {useRef} from 'react';
+import {useLocation, useNavigate} from 'react-router';
 import downloadIcon from '../../assets/icons/download-black.svg';
 import githubIcon from '../../assets/icons/github-black.svg';
 import linkIcon from '../../assets/icons/link-black.svg';
 import type {CardPalette} from '../../css/projects/ProjectCard.styles';
 import {ProjectDialog} from '../../css/projects/ProjectWindow.styles';
 import {useModalDialog} from '../../shared/media/useModalDialog';
+import {projectWindowSearch} from './projects';
 import type {ProjectData} from './types';
 
 interface ProjectWindowProps {
@@ -15,16 +17,25 @@ interface ProjectWindowProps {
     embed?: string;
     version?: string | number | null;
     updatedDate: string | null;
-    opener: HTMLElement;
-    onClose: () => void;
+    openerId: string;
 }
 
 export default function ProjectWindow({
-    project, palette, thumbnail, download, embed, version, updatedDate, opener, onClose,
+    project, palette, thumbnail, download, embed, version, updatedDate, openerId,
 }: ProjectWindowProps) {
-    const dialog = useModalDialog(opener, onClose);
+    const location = useLocation();
+    const navigate = useNavigate();
+    const dialog = useModalDialog(null, () => {
+        if ((location.state as {projectWindow?: boolean} | null)?.projectWindow) {
+            void navigate(-1);
+        } else {
+            // A shared link may have no previous catalog entry.
+            void navigate({search: projectWindowSearch(location.search), hash: location.hash}, {replace: true});
+        }
+    }, [`#${CSS.escape(openerId)}`]);
     const player = useRef<HTMLIFrameElement>(null);
     const {visit, github} = project.actions ?? {};
+    const controls = Object.entries(project.window?.controls ?? {});
     const enterFullscreen = () => {
         const frame = player.current;
         if (!frame) return;
@@ -82,7 +93,28 @@ export default function ProjectWindow({
                     </button>
                 </div>
                 <h2 id="project-window-title">{project.title}</h2>
-                <p>{project.description}</p>
+                {project.description && <p>{project.description}</p>}
+                {project.description && Boolean(project.window?.paragraphs?.length) && <hr/>}
+                {project.window?.paragraphs?.map((paragraph, index) => (
+                    <p key={index}>{paragraph}</p>
+                ))}
+                {controls.length > 0 && (
+                    <section className="game-controls" aria-labelledby="game-controls-title">
+                        <h3 id="game-controls-title">Controls</h3>
+                        <dl>
+                            {controls.map(([action, keys]) => (
+                                <div key={action}>
+                                    <dt>{action}</dt>
+                                    <dd>
+                                        {keys.split(/(\s+(?:or|\/)\s+)/i).map((part, index) =>
+                                            index % 2 === 0 ? <kbd key={index}>{part}</kbd> : part,
+                                        )}
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </section>
+                )}
                 {project.window?.note && <p className="project-note">{project.window.note}</p>}
                 <div className="project-links">
                     {download && <a href={download} download><img src={downloadIcon} alt=""/>Download</a>}

@@ -5,7 +5,7 @@
     "Video Game",
     "Python",
     "Pygame",
-    "Windows"
+    "Snake Game Clone"
   ],
   "actions": {
     "download": "https://github.com/SirDanielIII/Modern_Snek/releases/download/v1.1/Modern_Snek-v1.1.zip",
@@ -13,7 +13,17 @@
   },
   "window": {
     "embed": "embed/index.html",
-    "note": "Click inside the game, then use WASD or the arrow keys to move. Press Esc to pause."
+    "paragraphs": [
+      "Each fruit earns you a point & adds one square to your tail. On the default grid, you’ve got 20 seconds to reach the next fruit. The game ends if time runs out, you hit a wall or you run into yourself."
+    ],
+    "controls": {
+      "Turn up": "W or ↑",
+      "Turn left": "A or ←",
+      "Turn down": "S or ↓",
+      "Turn right": "D or →",
+      "Pause": "Esc"
+    },
+    "note": ""
   },
   "thumbnail": "icon.png",
   "thumbnailAlt": "A green cartoon snake with large eyes and a black top hat.",

@@ -1,4 +1,5 @@
 import styled, {css} from 'styled-components';
+import {monochromeIcon} from '../icon.styles';
 
 export interface CardPalette {
     title: string;
@@ -193,6 +194,10 @@ export const ActionIcon = styled.img`
     width: clamp(2rem, 10.25cqw, 3.1rem);
     height: clamp(2rem, 10.25cqw, 3.1rem);
     object-fit: contain;
+`;
+
+export const PlayIcon = styled(ActionIcon)`
+    ${monochromeIcon}
 `;
 
 export const LastUpdated = styled.p<{ $color: string }>`

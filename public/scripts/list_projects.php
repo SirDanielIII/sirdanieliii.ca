@@ -165,8 +165,21 @@ foreach ($entries as $entry) {
     )));
     $metadata['actions'] = normalizeActions($metadata);
     if (is_array($metadata['window'] ?? null)) {
-        $settings = array_intersect_key($metadata['window'], array_flip(['embed', 'launchLabel', 'note']));
-        $metadata['window'] = (object) array_filter(array_map('trim', array_filter($settings, 'is_string')));
+        $window = $metadata['window'];
+        $settings = array_intersect_key($window, array_flip(['embed', 'launchLabel', 'note']));
+        $settings = array_filter(array_map('trim', array_filter($settings, 'is_string')));
+        if (is_array($window['paragraphs'] ?? null) && array_is_list($window['paragraphs'])) {
+            $paragraphs = array_map('trim', array_filter($window['paragraphs'], 'is_string'));
+            $settings['paragraphs'] = array_values(array_filter($paragraphs, static fn(string $p): bool => $p !== ''));
+        }
+        if (is_array($window['controls'] ?? null)) {
+            foreach ($window['controls'] as $action => $keys) {
+                if (is_string($action) && trim($action) !== '' && is_string($keys) && trim($keys) !== '') {
+                    $settings['controls'][trim($action)] = trim($keys);
+                }
+            }
+        }
+        $metadata['window'] = (object) $settings;
     } else {
         unset($metadata['window']);
     }

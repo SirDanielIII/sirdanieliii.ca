@@ -43,13 +43,14 @@ export default defineConfig({
             configurePreviewServer(server) {
                 server.middlewares.use(guideDirectories(server.config.build.outDir))
             },
-            // /guides/ is now a physical directory, so it needs its own SPA entry on Apache.
+            // Apache serves these physical directories before applying the SPA fallback.
             generateBundle: {
                 order: 'post',
                 handler(_, bundle) {
                     const index = bundle['index.html']
                     if (index.type === 'asset') {
                         this.emitFile({type: 'asset', fileName: 'guides/index.html', source: index.source})
+                        this.emitFile({type: 'asset', fileName: 'projects/index.html', source: index.source})
                     }
                 },
             },

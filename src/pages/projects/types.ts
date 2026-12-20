@@ -28,6 +28,8 @@ export interface ProjectData {
     window?: {
         embed?: string;
         launchLabel?: string;
+        paragraphs?: string[];
+        controls?: Record<string, string>;
         note?: string;
     };
     colors: {

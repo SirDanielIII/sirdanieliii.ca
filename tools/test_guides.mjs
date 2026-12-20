@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {categoryLabel, guideSearchText, guideTree, inCategory} from '../src/pages/guides/guideCatalog.ts';
+import {categoryLabel, guideCardTags, guideSearchText, guideTree, inCategory} from '../src/pages/guides/guideCatalog.ts';
 
 const guide = (category, slug, title) => ({
     url: `/guides/${category}/${slug}/`, category, title,
@@ -9,6 +9,14 @@ const guide = (category, slug, title) => ({
 const parent = guide('local-ai', 'models', 'Models');
 const child = guide('local-ai/models', 'getting-started', 'Getting started');
 const sibling = guide('local-ai', 'models-v2', 'Models 2');
+
+test('recipe cards show every keyword in order, including nested recipes', () => {
+    const tags = ['Shrimp', 'Stir fry', 'Ginger', 'Seafood', '炒虾'];
+    for (const category of ['recipes', 'recipes/seafood']) {
+        assert.deepEqual(guideCardTags({...child, category, tags}), tags);
+    }
+    assert.deepEqual(guideCardTags({...child, tags}), tags.slice(0, 3));
+});
 
 test('search includes formatted category, author and all keywords in their original field order', () => {
     const item = {...child, description: 'Quick tour', author: 'Daniel', tags: ['One', 'Two', 'Three', '食谱']};

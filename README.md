@@ -74,12 +74,29 @@ To add a project window, include a `window` field like the one in [Snooze_Lose_R
   "window": {
     "embed": "embed/index.html",
     "launchLabel": "Play in browser",
-    "note": "Use a keyboard and mouse."
+    "paragraphs": [
+      "I built this game in Processing for Grade 10 computer science.",
+      "The assignment even allowed one secret, teacher-approved cheat."
+    ],
+    "controls": {
+      "Move up": "W",
+      "Move down": "S",
+      "Pause": "Space"
+    },
+    "note": "Click the game to enable keyboard input."
   }
 }
 ```
 
-Keep the build's files together with their original names. Git tracks project metadata only, so include the actual downloads, artwork and extracted web files when deploying. For Snooze_Lose_Repeat, extract `snooze-lose-repeat-web.zip` into `public/projects/Snooze_Lose_Repeat/embed/` and keep the EXE beside `project.json`. Serve `.wasm` as `application/wasm` and `.data` as `application/octet-stream`.
+The card uses the top-level `description`. The window displays that description, then each string in the optional `window.paragraphs` array as a separate paragraph. Each action in `window.controls` gets its own row with the key or input on the right. Use `window.note` for tips below the controls. Both fields are optional.
+
+Separate alternative inputs with ` or ` or ` / ` (including the spaces). For example, `"Turn up": "W or ↑"` shows two keycaps with “or” between them. `"Jump": "Space / W / ↑"` shows three. Multi-word names like `Mouse Click` stay on one keycap.
+
+Share the play link or copy the address while the window is open, for example `/projects/?embed=Modern_Pong`. The value is the exact project folder name. Renaming a folder changes its link. “Open in new window” opens just the game.
+
+Keep the card icon beside `project.json` as `icon.png` or `icon.webp` and set `thumbnail` to that filename. To change the card artwork, replace the icon and update `thumbnailAlt`. The game keeps its own copy of the artwork in `embed/`.
+
+Git tracks only each project's `project.json` and card icon. Include downloads and complete web builds when deploying. Keep the build's files together with their original names. For Snooze_Lose_Repeat, extract `snooze-lose-repeat-web.zip` into `public/projects/Snooze_Lose_Repeat/embed/` and keep the EXE beside `project.json`. Serve `.wasm` as `application/wasm` and `.data` as `application/octet-stream`.
 
 ## Project structure
 

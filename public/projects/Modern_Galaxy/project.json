@@ -1,0 +1,55 @@
+{
+  "title": "Modern Galaxy",
+  "description": "A Space Invaders inspired clone with five stages, four themes, and power-ups you can catch for defense or shoot for firepower.",
+  "tags": [
+    "Video Game",
+    "Processing 3",
+    "Space Invaders Clone"
+  ],
+  "actions": {
+    "download": "https://github.com/SirDanielIII/Modern_Galaxy/releases/download/v1.03/ModernGalaxy-1.03.zip",
+    "github": "https://github.com/SirDanielIII/Modern_Galaxy"
+  },
+  "window": {
+    "embed": "embed/index.html",
+    "paragraphs": [],
+    "controls": {
+      "Start": "Any key",
+      "Move up": "W",
+      "Move left": "A",
+      "Move down": "S",
+      "Move right": "D",
+      "Fire": "Space or Left click",
+      "Reload": "R",
+      "Secondary weapon": "Q",
+      "Primary weapon": "E",
+      "Pause": "P"
+    },
+    "note": ""
+  },
+  "thumbnail": "icon.png",
+  "thumbnailAlt": "A silver and teal pixel art spaceship with twin orange exhaust flames.",
+  "showThumbnailBackground": false,
+  "version": "1.03",
+  "lastUpdated": "2026-12-20",
+  "colors": {
+    "light": {
+      "title": "#096568",
+      "background": "#EEFAF9",
+      "description": "#17373A",
+      "accent": "#A43C13",
+      "border": "#7CC6C2",
+      "tagBackground": "#C4EBE7",
+      "tagText": "#124849"
+    },
+    "dark": {
+      "title": "#8FE5D9",
+      "background": "#0C232B",
+      "description": "#DBF1F3",
+      "accent": "#FFAA70",
+      "border": "#347B7A",
+      "tagBackground": "#205157",
+      "tagText": "#E0FFFA"
+    }
+  }
+}

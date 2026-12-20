@@ -1,7 +1,8 @@
-import {memo, useState} from 'react';
+import {memo, useId} from 'react';
+import {Link, useLocation} from 'react-router';
 import {useTheme} from 'styled-components';
 import ProjectWindow from './ProjectWindow';
-import {formatDate, formatVersion, projectAssetUrl} from './projects';
+import {formatDate, formatVersion, projectAssetUrl, projectWindowSearch} from './projects';
 import type {ProjectData} from './types';
 import downloadBlack from '../../assets/icons/download-black.svg';
 import downloadWhite from '../../assets/icons/download-white.svg';
@@ -9,6 +10,7 @@ import githubBlack from '../../assets/icons/github-black.svg';
 import githubWhite from '../../assets/icons/github-white.svg';
 import linkBlack from '../../assets/icons/link-black.svg';
 import linkWhite from '../../assets/icons/link-white.svg';
+import playIcon from '../../assets/icons/play.svg';
 import {
     type CardPalette,
     Card,
@@ -26,15 +28,18 @@ import {
     ActionItem,
     ActionLink,
     ActionIcon,
+    PlayIcon,
     LastUpdated,
 } from '../../css/projects/ProjectCard.styles';
 
 interface ProjectCardProps {
     project: ProjectData;
+    selected: boolean;
 }
 
-function ProjectCard({project}: ProjectCardProps) {
-    const [opener, setOpener] = useState<HTMLElement | null>(null);
+function ProjectCard({project, selected}: ProjectCardProps) {
+    const openerId = useId();
+    const {search, hash} = useLocation();
     const theme = useTheme();
     const isDarkMode = theme.mode === 'dark';
     const scheme = isDarkMode ? project.colors.dark : project.colors.light;
@@ -107,43 +112,27 @@ function ProjectCard({project}: ProjectCardProps) {
                     <CardFooter>
                         {hasActions && (
                             <Actions aria-label={`${project.title} links`}>
-                                {embed ? (
+                                {project.window && (
                                     <ActionItem>
                                         <ActionLink
-                                            href={embed}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
+                                            as={Link}
+                                            id={openerId}
+                                            to={{search: projectWindowSearch(search, project.folder), hash}}
+                                            state={{projectWindow: true}}
                                             aria-haspopup="dialog"
-                                            aria-label={playLabel}
-                                            onClick={event => {
-                                                if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-                                                event.preventDefault();
-                                                setOpener(event.currentTarget);
-                                            }}
-                                            $background={theme.colors.greenSoft}
-                                            $border={theme.colors.greenBorder}
+                                            aria-label={embed ? playLabel : `View details for ${project.title}`}
+                                            $background={embed ? theme.colors.greenFill : actionBackgrounds.visit}
+                                            $border={embed ? theme.colors.greenBorder : palette.border}
                                         >
-                                            <ActionIcon as="svg" viewBox="0 0 32 32" fill={theme.colors.green} aria-hidden="true">
-                                                <path d="M7 5a2 2 0 0 1 3-1.73l19 11a2 2 0 0 1 0 3.46l-19 11A2 2 0 0 1 7 27Z"/>
-                                            </ActionIcon>
-                                        </ActionLink>
-                                    </ActionItem>
-                                ) : project.window && (
-                                    <ActionItem>
-                                        <ActionLink
-                                            as="button"
-                                            type="button"
-                                            aria-haspopup="dialog"
-                                            aria-label={`View details for ${project.title}`}
-                                            onClick={event => { setOpener(event.currentTarget); }}
-                                            $background={actionBackgrounds.visit}
-                                            $border={palette.border}
-                                        >
-                                            <ActionIcon as="svg" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
-                                                <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" strokeWidth="2"/>
-                                                <circle cx="16" cy="10" r="2"/>
-                                                <path d="M14 14h4v10h-4z"/>
-                                            </ActionIcon>
+                                            {embed ? (
+                                                <PlayIcon src={playIcon} alt="" aria-hidden="true"/>
+                                            ) : (
+                                                <ActionIcon as="svg" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+                                                    <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" strokeWidth="2"/>
+                                                    <circle cx="16" cy="10" r="2"/>
+                                                    <path d="M14 14h4v10h-4z"/>
+                                                </ActionIcon>
+                                            )}
                                         </ActionLink>
                                     </ActionItem>
                                 )}
@@ -199,7 +188,7 @@ function ProjectCard({project}: ProjectCardProps) {
                     </CardFooter>
                 )}
             </Content>
-            {opener && (
+            {selected && project.window && (
                 <ProjectWindow
                     project={project}
                     palette={palette}
@@ -208,8 +197,7 @@ function ProjectCard({project}: ProjectCardProps) {
                     embed={embed}
                     version={version}
                     updatedDate={updatedDate}
-                    opener={opener}
-                    onClose={() => { setOpener(null); }}
+                    openerId={openerId}
                 />
             )}
         </Card>

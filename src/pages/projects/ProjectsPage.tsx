@@ -1,4 +1,5 @@
 import {useMemo, useState} from 'react';
+import {useSearchParams} from 'react-router';
 import {useRequest} from '../../shared/useRequest';
 import ProjectCard from './ProjectCard';
 import ProjectSkeleton from './ProjectSkeleton';
@@ -25,6 +26,8 @@ import {
 
 function ProjectsPage() {
     const {data: projects, status, error, retry} = useRequest(loadProjects);
+    const [params] = useSearchParams();
+    const selectedFolder = params.get('embed');
     const [query, setQuery] = useState('');
     const normalizedQuery = query.trim().toLocaleLowerCase();
     const filteredProjects = useMemo(() => {
@@ -32,9 +35,11 @@ function ProjectsPage() {
         if (!normalizedQuery) return projects;
         const matches = (value: string) => value.toLocaleLowerCase().includes(normalizedQuery);
         return projects.filter(project =>
-            matches(project.title) || matches(project.description) || project.tags.some(matches),
+            // Forward can reopen a project after the search has changed.
+            (project.window !== undefined && project.folder === selectedFolder)
+            || matches(project.title) || matches(project.description) || project.tags.some(matches),
         );
-    }, [projects, normalizedQuery]);
+    }, [projects, normalizedQuery, selectedFolder]);
 
     return (
         <PageContainer>
@@ -89,7 +94,7 @@ function ProjectsPage() {
             {status === 'ready' && filteredProjects.length > 0 && (
                 <Grid>
                     {filteredProjects.map(project => (
-                        <ProjectCard key={project.folder} project={project}/>
+                        <ProjectCard key={project.folder} project={project} selected={project.folder === selectedFolder}/>
                     ))}
                 </Grid>
             )}

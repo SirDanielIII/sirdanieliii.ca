@@ -30,6 +30,10 @@ export function inCategory(guide: Guide, path: string) {
     return !path || guide.category === path || guide.category.startsWith(path + '/');
 }
 
+export function guideCardTags(guide: Guide) {
+    return inCategory(guide, 'recipes') ? guide.tags : guide.tags.slice(0, 3);
+}
+
 export interface GuideNode {
     path: string;
     label: string;

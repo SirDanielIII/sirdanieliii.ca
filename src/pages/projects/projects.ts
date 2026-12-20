@@ -39,6 +39,13 @@ export function projectAssetUrl(folder: string, asset: string) {
     return `/projects/${encodeURIComponent(folder)}/${path}`;
 }
 
+export function projectWindowSearch(search: string, folder?: string) {
+    const params = new URLSearchParams(search);
+    if (folder) params.set('embed', folder);
+    else params.delete('embed');
+    return params.toString();
+}
+
 export function formatVersion(version: string | number) {
     const label = String(version);
     return /^v/i.test(label) ? label : `v${label}`;

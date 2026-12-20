@@ -3,7 +3,7 @@ import GuideSidebar from './GuideSidebar';
 import {useLocation, useSearchParams} from 'react-router';
 import {GuideBreadcrumbs, GuidePhotos, StandaloneGuide} from './GuideSite';
 import {retryGuide, useArticle, useGuideDocument} from './guideDocument';
-import {categoryLabel, guideSearchText, inCategory, type Guide} from './guideCatalog';
+import {categoryLabel, guideCardTags, guideSearchText, inCategory, type Guide} from './guideCatalog';
 import {useGuides} from './guides';
 import {
     Page, Intro, LibraryTools, Search, ResultCount,
@@ -20,7 +20,9 @@ const GuideCard = ({guide, first}: {guide: Guide; first: boolean}) => (
             </CardCategory>
             <h2>{guide.title}</h2>
             <p>{guide.description}</p>
-            {guide.tags.length > 0 && <Tags aria-label="Tags">{guide.tags.slice(0, 3).map(tag => <li key={tag}>{tag}</li>)}</Tags>}
+            {guide.tags.length > 0 && (
+                <Tags aria-label="Tags">{guideCardTags(guide).map(tag => <li key={tag}>{tag}</li>)}</Tags>
+            )}
             <CardFooter>
                 <span>{guide.time || guide.author}</span>
                 <span>{inCategory(guide, 'recipes') ? 'Read recipe' : 'Read guide'} ↗</span>

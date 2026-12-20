@@ -11,9 +11,17 @@
     "github": "https://github.com/SirDanielIII/Chan_Wars"
   },
   "window": {
-    "embed": "embed/index.html"
+    "embed": "embed/index.html",
+    "paragraphs": [
+      "Defeat the enemies in each level to reach Devil Chan, Ms. G and Mr. Phone!",
+      "Each pair of cards has a different effect.",
+      "Keep an eye on the face-down cards between turns. Clairvoyance lets you peek at a card, while Fear can stop you from matching a pair even if you know where both cards are."
+    ],
+    "controls": {
+      "Flip a card": "Click or Tap"
+    }
   },
-  "thumbnail": "embed/resources/icon.png",
+  "thumbnail": "icon.png",
   "thumbnailAlt": "A smiling person's portrait inside an orange circle, used as the Chan Wars icon.",
   "showThumbnailBackground": false,
   "version": "1.1.0",

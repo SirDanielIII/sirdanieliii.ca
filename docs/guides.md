@@ -43,7 +43,7 @@ Folders below the category with an `index.html` get a card and can have child pa
 </head>
 ```
 
-Keep metadata in the HTML head. All fields are optional. The slug supplies a fallback title. Search includes the title, description, category, author and every comma-separated keyword. The first three keywords appear on the card.
+Keep metadata in the HTML head. All fields are optional. The slug supplies a fallback title. Search includes the title, description, category, author and every comma-separated keyword. Recipe cards show all keywords in the order listed. Other guide cards show the first three.
 
 - `guide-time` is the card footer text. When omitted, the author appears there.
 - `guide-cover` is a local JPG, PNG, WebP or AVIF path relative to the entry page. Use simple filenames without spaces. The first result gets a wide card if it has a cover.
@@ -60,7 +60,7 @@ Switching guides keeps the header and sidebar mounted. The reader loads the next
 
 A standalone site with its own scripts, a custom `<base>` or no template layout opens in a frame inside the reading area so its scripts have their own document. Use the shared template without extra scripts for automatic chapter navigation.
 
-For recipes, use the English dish name in both `<title>` and `<h1>`. Use 爸爸 and 妈妈 in titles, author credits and the recipe itself. Put the Chinese dish name in `.subtitle` and write your short introduction in `.details`. The card uses the separate `description` metadata. Include the Chinese name after the first three keywords so it stays searchable.
+For recipes, use the English dish name in both `<title>` and `<h1>`. Use 爸爸 and 妈妈 in titles, author credits and the recipe itself. Put the Chinese dish name in `.subtitle` and write your short introduction in `.details`. The card uses the separate `description` metadata. Add the Chinese name to `keywords` to display it on the card and include it in search.
 
 Use internal chapter IDs such as `<h2 id="step-1">Preparation</h2>` and `<h2 id="step-2">Cooking</h2>`. The page and sidebar number the visible titles automatically in document order. In recipes, only headings inside `.recipe article` become chapters. Keep the ingredients and Health Canada references outside the article.
 

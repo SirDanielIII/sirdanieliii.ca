@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {loadProjects, projectAssetUrl, formatDate, formatVersion} from '../src/pages/projects/projects.ts';
+import {loadProjects, projectAssetUrl, projectWindowSearch, formatDate, formatVersion} from '../src/pages/projects/projects.ts';
+
+test('project window URLs round-trip folder names and preserve unrelated parameters', () => {
+    const search = projectWindowSearch('?ref=home&embed=old', 'My #1 & 2+');
+    assert.deepEqual(new URLSearchParams(search).getAll('embed'), ['My #1 & 2+']);
+    assert.equal(projectWindowSearch(search), 'ref=home');
+    assert.equal(projectWindowSearch('?embed=Modern_Pong'), '');
+});
 
 test('relative project assets encode each path segment, leaving absolute paths intact', () => {
     assert.equal(projectAssetUrl('My #1', 'embed/art & fonts/50%.png'), '/projects/My%20%231/embed/art%20%26%20fonts/50%25.png');
