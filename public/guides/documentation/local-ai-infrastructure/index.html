@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>How I Built My Local AI Infrastructure</title>
+    <meta name="description" content="How I run Qwen4 on an RTX 5090 and Ternary Bonsai on an Intel Arc B580, with LibreChat, JetBrains Junie and automatic failover through LiteLLM.">
+    <meta name="author" content="Daniel Zhuo">
+    <meta name="keywords" content="Homelab, LibreChat, LiteLLM, Local AI, Qwen4, Basalt, Bonsai, llama.cpp, Docker, NVIDIA RTX 5090, Intel Arc B580, Apache2, JetBrains Junie, MCP, NexusOCR, PDF, LaTeX, Blender, Code Interpreter, SD_NAS">
+    <meta name="guide-time" content="12 min read">
+    <meta name="guide-cover" content="sd-nas.webp">
+    <meta name="guide-order" content="10">
+    <meta name="guide-colour" content="#f50057">
+    <link rel="preload" href="/fonts/BRLNSR.TTF" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="/scripts/list_guides.php" as="fetch" crossorigin>
+    <link rel="stylesheet" href="/guides/_shared/layout.css">
+    <link rel="stylesheet" href="/guides/_shared/guide.css">
+    <link rel="stylesheet" href="/guides/documentation/local-ai-infrastructure/infrastructure.css">
+    <script src="/guides/_shared/guide.js"></script>
+    <script type="module" src="/guides/_shared/site.js"></script>
+</head>
+<body>
+<div id="site-header"></div>
+<div class="guide-layout">
+    <div id="guide-nav"></div>
+    <main>
+        <nav class="toolbar" aria-label="Guide tools">
+            <span class="breadcrumbs"><a href="/guides/">Guides</a></span>
+        </nav>
+        <header>
+            <div>
+                <p class="byline">Documentation · December 2026</p>
+                <h1>How I Built My Local AI Infrastructure</h1>
+                <p class="details">I built my own alternative to ChatGPT that I can use in my browser and my IDE. When I shut down my desktop, my homelab takes over.</p>
+                <p class="ai-jump"><a href="#architecture">View the infrastructure diagram ↓</a></p>
+            </div>
+            <a class="photo" href="/SD_NAS.JPG" title="SD_NAS, my homelab">
+                <img src="sd-nas.webp" width="1920" height="1280" alt="My SD_NAS tower with its blue power light on, next to the printer.">
+            </a>
+        </header>
+
+        <article class="prose ai-guide">
+            <h2 id="privacy">Why I wanted to run AI locally</h2>
+            <p>One of my biggest concerns with using AI is privacy. When I ask JetBrains Junie to make a change to one of my projects, I might type a sentence or two. By the time Junie has read through the code to figure out what needs changing, the request it sends to the model can include the contents of several source files.</p>
+
+            <p>Working at Cerio has made me more conscious of how I handle sensitive information. As much as I like using ChatGPT, I don’t think we should be feeding it everything. I wanted the option to work with my own code and documents without having to send them to a third party for processing.</p>
+
+            <p>It also sounded like a fun project. I already had a server running 24/7, and between that and my desktop I had two fairly capable GPUs to play around with.</p>
+
+            <p>A special thanks to my friend <a href="https://gilcx.ca/">Christopher Gil</a> for teaching me a lot about running AI models locally. He built his own inference server using four RTX 3060s. I’d recommend reading <a href="https://gilcx.ca/projects/kari-ai/">his write-up on Kari AI</a>, especially the part about getting all four cards to talk to each other.</p>
+
+            <h2 id="models">Choosing the models and inference backends</h2>
+            <p>My desktop has an NVIDIA GeForce RTX 5090, which is considerably faster than the Intel Arc B580 in SD_NAS. The downside to running everything on my desktop is that I’d be taking everyone’s AI server offline every time I shut down my computer. I wanted SD_NAS to be able to handle inference on its own.</p>
+
+            <table aria-label="Hardware and inference settings for each computer">
+                <thead>
+                    <tr><th scope="col">Hardware &amp; software</th><th scope="col">Desktop</th><th scope="col">SD_NAS</th></tr>
+                </thead>
+                <tbody>
+                    <tr><th scope="row">Operating system</th><td>Windows</td><td>Ubuntu</td></tr>
+                    <tr><th scope="row">GPU</th><td>RTX 5090</td><td>Arc B580</td></tr>
+                    <tr><th scope="row">VRAM</th><td>32 GB</td><td>12 GB</td></tr>
+                    <tr><th scope="row">System memory</th><td>64 GB DDR5</td><td>128 GB</td></tr>
+                    <tr><th scope="row">Model</th><td>Qwen4-35B-A3B</td><td>Ternary Bonsai 2.5 27B</td></tr>
+                    <tr><th scope="row">Inference engine</th><td>Basalt</td><td>llama.cpp with SYCL</td></tr>
+                    <tr><th scope="row">Context window</th><td>1,048,576 tokens</td><td>98,304 tokens</td></tr>
+                </tbody>
+            </table>
+
+            <h3 id="desktop">Qwen4 on the RTX 5090</h3>
+            <p>I used to run Qwen3.8-27B through HyperQwen with vLLM. My favourite combination for this PC so far has been Qwen4-35B-A3B running through <a href="https://basalt.jgulfo.com/">Basalt</a>.</p>
+
+            <p>Qwen4-35B-A3B is a mixture-of-experts model with 35 billion parameters, roughly 3 billion of which are active for each token it generates. The particular version I’m running takes up 44.6 GB on disk. That’s a fair bit more than the <a href="https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/">32 GB of VRAM on my 5090</a>.</p>
+
+            <p>Almost half of that file is a lookup table for Qwen4’s n-gram embeddings. Basalt can read individual rows from my SSD as it needs them, or it can load the entire table into system memory at startup. I have 64 GB of DDR5, so I’m happy to spare about 20.3 GiB of it to avoid those disk reads.</p>
+
+            <p>These are some of the settings I’m using for that model in <code>basalt_config.json</code>.</p>
+            <pre><code>{
+    "model": "models/Qwen4-35B-A3B-Unbound-NVFP4-PLE-Q8_0.basalt",
+    "kv": "int8",
+    "max-context": 1048576,
+    "max-running": 1,
+    "expert-cache": "auto",
+    "ple-io": "ram",
+    "drafter": "dflash2",
+    "spec": 8,
+    "vision": "dynamic"
+}</code></pre>
+
+            <p>My favourite part of Qwen4 is the million-token context window. For programming in particular, the files an agent reads, the patches it writes and the output of the tests it runs can account for a good chunk of a conversation. It’s nice to have room for all of that when I’m working on a larger project.</p>
+
+            <p>I’ve set Basalt’s context limit to the full 1,048,576 tokens and use an 8-bit key-value cache to reduce the memory required to keep track of that context. I also have speculative decoding enabled. A smaller model, DFlash 2, proposes a sequence of tokens that Qwen4 can check in a single pass.</p>
+
+            <h3 id="homelab">Ternary Bonsai on the Intel Arc B580</h3>
+            <p>Getting a useful model running on my B580 took considerably more effort. When I first tried vLLM and Ollama on the Intel GPU, I had trouble getting either of them to run anything beyond the smallest models. SD_NAS is also my file server and runs Jellyfin, so I couldn’t dedicate the whole machine to inference.</p>
+
+            <p>I eventually came across a Reddit comment mentioning <code>llama-cpp-b580</code> and Ternary Bonsai. I’m now running <a href="https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF">Ternary Bonsai 2.5</a>, which is based on the same Qwen3.8-27B model I used to run on my desktop.</p>
+
+            <p>With ternary quantization, most of the weights take one of three values, −1, 0 or 1, with a scale factor shared across a group of weights. PrismML’s standard 27B release averages 1.76 bits per weight and takes up 5.93 GB, compared to 53.8 GB for the FP16 version. That leaves enough room on a 12 GB card for a fairly large context window.</p>
+
+            <p>The build I use is <code>Ternary-Bonsai-2.5-27B-Uncensored-PTQ1_0-mtp.gguf</code>. I run it in Docker with a version of llama.cpp built for the B580 using SYCL. This is an excerpt from <code>compose-bonsai.yml</code>.</p>
+
+            <pre><code>devices:
+  - /dev/dri:/dev/dri
+
+command:
+  - --ctx-size
+  - "98304"
+  - --cache-type-k
+  - q4_0
+  - --cache-type-v
+  - q4_0
+  - --parallel
+  - "1"</code></pre>
+
+            <p>Mapping <code>/dev/dri</code> into the container gives llama.cpp access to the GPU. The model weights and the key-value cache have separate memory requirements, so I’ve also quantized both halves of the cache to 4 bits. I run one request at a time with a 96K context window.</p>
+
+            <p>I’m pretty happy with what I can get out of the B580. Bonsai is much slower than Qwen4 on the 5090, but it can make tool calls, so I can still have it look up documentation or run Python code when my desktop is off. Jellyfin and the rest of my homelab services keep running alongside it.</p>
+
+            <h2 id="frontend">Choosing a frontend</h2>
+            <p>I spent a lot more time than I would’ve liked trying different chat interfaces. I started with Open WebUI and found it frustratingly slow. The settings menu was buggy at the time, and there were so many settings spread throughout the application that I had a hard time figuring out which ones I needed to change.</p>
+
+            <p>If I were the only person using my AI server, I probably would’ve been happy with DeepSeek Harness. I wanted my brother and my friends to have their own accounts, though, so we could keep our conversations and files separate. Running an instance per person would’ve eaten into the resources I had available on SD_NAS, and I wasn’t particularly interested in maintaining three copies of the same application.</p>
+
+            <p>After trying a few more frontends, including Odysseus, I settled on <a href="https://www.librechat.ai/">LibreChat</a>. One of the things I like most about it is how much of the application I can configure in <code>librechat.yaml</code>. I even had ChatGPT help me put together the configuration for my own alternative to ChatGPT.</p>
+
+            <p>For example, I have a preset called <strong>Course tutor</strong>. It tells the model to use my course material first, cite the page or slide a particular answer came from and quiz me one question at a time. The instructions, model selection and permissions to search files and run code are all in the same YAML entry. I can edit that file and restart LibreChat without going through an admin panel or making changes to its database.</p>
+
+            <p>We share one installation, and LibreChat keeps our chats, uploads and Projects under our respective accounts. It stores saved memories in MongoDB by user, so my preferences don’t end up in my brother’s conversations. I’ve disabled public sharing links and set temporary chats to expire 72 hours after their last save.</p>
+
+            <h3 id="mcp">Connecting tools to LibreChat</h3>
+            <p>I connected five tools to LibreChat through the Model Context Protocol (MCP). Both Qwen4 and Bonsai can ask LibreChat to run a tool and send back the result, so I only had to set each one up once.</p>
+
+            <p>For programming, I use <strong>Context7</strong> to look up documentation for the version of a library I’m using. The <strong>GitHub</strong> integration gives me read-only access to repositories, issues and pull requests. Everyone uses their own GitHub token.</p>
+
+            <p>For web searches, SearXNG finds the results and Keenable fetches the pages. If a site needs JavaScript, <strong>Playwright</strong> can open it in Chromium on SD_NAS. Search queries and requests to hosted tools like GitHub and Context7 can leave my network, so I’m careful about what I include in them.</p>
+
+            <p>Voice input and playback run locally on the server’s CPU. I use Speaches with Whisper for transcription and Kokoro to read replies aloud.</p>
+
+            <h3 id="tools">Running code and downloading files</h3>
+            <p>If I ask for a spreadsheet, I want to be able to download it from the conversation and open it in Excel. LibreChat’s Code Interpreter runs the Python the model writes in a Linux virtual machine on SD_NAS. I use KVM to isolate it from the rest of my server.</p>
+
+            <p>LibreChat picks up files saved in <code>/mnt/data</code> inside the sandbox and attaches them to the reply. My other two MCP servers, <strong>LaTeX</strong> and <strong>Blender</strong>, produce files in separate containers, so I set up a LibreChat agent called <strong>Native Downloads</strong> to bring those files back into the sandbox.</p>
+
+            <p>For example, when LaTeX finishes compiling a PDF, the agent uses Blender’s Python tool to read it from a shared folder. I get both the PDF and the editable <code>.tex</code> file in the same reply. The rendering containers are shared between users, so I keep sensitive documents out of them.</p>
+
+            <h3 id="pdfs">Lecture slides and LibreChat Projects</h3>
+            <p>For a question about a single lecture, I attach the PDF to my chat. NexusOCR extracts the text on SD_NAS, even from scanned pages, and LibreChat includes it in the prompt.</p>
+
+            <p>For a whole semester’s worth of notes, I use a LibreChat Project. The retrieval service splits the material into passages and uses a small model called <a href="https://huggingface.co/BAAI/bge-small-en-v1.5">BGE</a> to generate an embedding for each one. I store those embeddings in PostgreSQL using pgvector.</p>
+
+            <p>When I ask a question, the same model embeds it so LibreChat can find the most relevant passages. That way I can keep an entire course in a Project without having to fit every lecture into Bonsai’s 96K context window.</p>
+
+            <h2 id="routing">Model routing and API access</h2>
+            <p>Both Basalt and llama.cpp expose OpenAI-compatible APIs. I wanted to be able to use either one from LibreChat or JetBrains Junie without changing the server address in every application each time I switched models.</p>
+
+            <p>I run <a href="https://docs.litellm.ai/">LiteLLM</a> on SD_NAS and give my clients a single API endpoint. They can request a specific computer by selecting <strong>Desktop</strong> or <strong>Homelab</strong>. The default in LibreChat is <strong>Auto</strong>, which lets LiteLLM make that decision for me.</p>
+
+            <h3 id="failover">Automatic failover and context limits</h3>
+            <p>Auto is one model name with two deployments. These are the routing fields from <code>LiteLLM/config.yaml</code>.</p>
+
+            <pre><code>model_list:
+  - model_name: SD_NAS-AI-auto
+    litellm_params:
+      model: openai/qwen4-35b
+      order: 1
+
+  - model_name: SD_NAS-AI-auto
+    litellm_params:
+      model: openai/bonsai-2.5-27b
+      order: 2</code></pre>
+
+            <p>The <code>openai/</code> prefix tells LiteLLM which API format to use. I’ve assigned Qwen4 first priority and Bonsai second.</p>
+
+            <p>LiteLLM checks the health of both Auto deployments every 10 seconds. It prefers Qwen4 whenever the desktop is available. Once it detects that the desktop is offline, it routes new requests to Bonsai. When the desktop comes back online and passes its health check, Auto starts using Qwen4 again.</p>
+
+            <p>LibreChat has the conversation history on SD_NAS and includes it with the next request, so I can continue the same chat on either model. If I shut down the desktop halfway through a reply, I can still lose the rest of that reply. Bonsai only gets involved on a new request.</p>
+
+            <p>The catch is the difference in context windows. With a million tokens available on the desktop, it’s possible to build up a conversation that’s too large for Bonsai to pick up. I’ve given Auto the same limits as Homelab in <code>librechat.yaml</code> so the request will fit on either machine.</p>
+
+            <table aria-label="Token limits configured in LibreChat">
+                <thead>
+                    <tr><th scope="col">LibreChat preset</th><th scope="col">Context window</th><th scope="col">Tokens per file</th></tr>
+                </thead>
+                <tbody>
+                    <tr><th scope="row">Auto</th><td>98,304</td><td>70,000</td></tr>
+                    <tr><th scope="row">Desktop</th><td>1,048,576</td><td>500,000</td></tr>
+                    <tr><th scope="row">Homelab</th><td>98,304</td><td>70,000</td></tr>
+                </tbody>
+            </table>
+
+            <p>Even if my desktop is on and both presets would send the request to the same GPU, I still need to select Desktop to use the full million-token window. For a long coding session I’m happy to give up automatic failover in exchange for the extra context.</p>
+
+            <h3 id="apache">Apache2 as a reverse proxy</h3>
+            <p>All incoming HTTPS requests go through Apache2 on SD_NAS. I use one domain and let Apache2 route each request by its path.</p>
+
+            <p>When I open <code>/</code> in my browser, Apache2 forwards the request to LibreChat. LibreChat handles my login, loads the conversation and talks to LiteLLM over the Docker network.</p>
+
+            <h3 id="junie">Using JetBrains Junie in my IDEs</h3>
+            <p>For programming, I use <strong>JetBrains Junie</strong> as my coding agent. It can read and edit the files in the project I have open and run tests from my IDE. I don’t have to copy code into a chat or paste a patch back into my editor.</p>
+
+            <p>I’ve pointed Junie at <code>/v1</code>, which Apache2 forwards directly to LiteLLM. LibreChat never sees those requests. Junie handles the project files and tools, and selecting <code>SD_NAS-AI-auto</code> gives me the same automatic failover I get in the browser.</p>
+
+            <p>Since LiteLLM exposes an OpenAI-compatible API, I can use the same endpoint with any coding agent that supports a custom OpenAI base URL. All it needs is the URL, a LiteLLM API key and the model name.</p>
+
+            <h3 id="status">The AI status website</h3>
+            <p>Before starting a long coding session on my laptop, I can check whether the 5090 is available. Apache2 serves my React status page at <code>/status/</code>. A PHP endpoint reads LiteLLM’s health checks and model information, then returns a cached summary to the browser.</p>
+
+            <p>The page shows which machine Auto would prefer based on the last check. It doesn’t track individual conversations, so I can still choose Homelab and use Bonsai while the page shows Desktop.</p>
+
+            <h2 id="setup">Infrastructure overview</h2>
+            <p>SD_NAS handles the incoming connections, model routing and all of LibreChat’s tools. The only part I run on my desktop is Basalt, so shutting it down leaves the rest of the infrastructure available.</p>
+
+            <figure class="ai-map" id="architecture" aria-label="Local AI infrastructure diagram">
+                <div class="ai-flow">
+                    <div class="ai-clients">
+                        <div class="ai-chat">
+                            <svg viewBox="0 0 32 28" aria-hidden="true"><rect x="2" y="3" width="28" height="22" rx="3"/><path d="M2 10h28M7 6.5h1m4 0h1"/></svg>
+                            Browser
+                        </div>
+                        <div class="ai-ide">
+                            <svg viewBox="0 0 32 28" aria-hidden="true"><path d="m9 7-7 7 7 7m14-14 7 7-7 7M19 3l-6 22"/></svg>
+                            IDE Agent
+                        </div>
+                        <div class="ai-monitor">
+                            <svg viewBox="0 0 32 28" aria-hidden="true"><path d="M1 15h7l5-12 6 22 5-13 3 3h4"/></svg>
+                            Status<span class="ai-extra"> page</span>
+                        </div>
+                    </div>
+                    <div class="ai-proxy">
+                        <strong>Apache2 on SD_NAS</strong>
+                        <span>HTTPS reverse proxy</span>
+                    </div>
+                    <div class="ai-routes">
+                        <div class="ai-chat"><code>/</code></div>
+                        <div class="ai-router"><code>/v1</code></div>
+                        <div class="ai-monitor"><code>/status/</code></div>
+                    </div>
+                    <div class="ai-apps">
+                        <div class="ai-chat">
+                            <strong>LibreChat</strong>
+                            <span class="ai-extra">Accounts, chats &amp; uploads</span>
+                        </div>
+                        <span class="ai-call"><span class="ai-extra">Model call</span>→</span>
+                        <div class="ai-router">
+                            <strong>LiteLLM</strong>
+                            <span class="ai-extra">OpenAI-compatible API</span>
+                        </div>
+                        <span class="ai-call"><span class="ai-extra">Health</span>←</span>
+                        <div class="ai-monitor">
+                            <strong>React + PHP</strong>
+                            <span class="ai-extra">Cached status</span>
+                        </div>
+                    </div>
+                    <svg class="ai-branches" viewBox="0 0 1000 42" preserveAspectRatio="none" aria-hidden="true">
+                        <path class="ai-chat" d="M133 0V20H250V40m-6-7 6 7 6-7"/>
+                        <path class="ai-router" d="M500 0V20H750V40m-6-7 6 7 6-7"/>
+                    </svg>
+                    <div class="ai-systems">
+                        <div class="ai-chat">
+                            <strong>LibreChat services on SD_NAS</strong>
+                            <dl>
+                                <dt><a href="#frontend">User data</a></dt>
+                                <dd>Chats, memories &amp; uploads</dd>
+                                <dt><a href="#pdfs">Chat PDFs</a></dt>
+                                <dd>Text extraction with NexusOCR</dd>
+                                <dt><a href="#pdfs">Projects</a></dt>
+                                <dd>File search with BGE embeddings &amp; pgvector</dd>
+                                <dt><a href="#tools">Code Interpreter</a></dt>
+                                <dd>KVM sandbox → downloadable files</dd>
+                                <dt><a href="#mcp">Local MCP servers</a></dt>
+                                <dd>Playwright, LaTeX &amp; Blender</dd>
+                                <dt><a href="#mcp">Speech</a></dt>
+                                <dd>Whisper for input, Kokoro for playback</dd>
+                            </dl>
+                        </div>
+                        <div class="ai-router">
+                            <strong>LiteLLM model routing</strong>
+                            <p>LiteLLM checks both servers every 10 seconds for Auto. The other presets each select one server directly.</p>
+                            <dl>
+                                <dt><a href="#desktop">Desktop</a> · Auto’s first choice</dt>
+                                <dd>Basalt on Windows<br><b>Qwen4-35B-A3B</b><br><span class="ai-nvidia">NVIDIA RTX 5090</span> · 1M context</dd>
+                                <dt><a href="#homelab">Homelab</a> · Auto’s fallback</dt>
+                                <dd>llama.cpp with SYCL on SD_NAS<br><b>Ternary Bonsai 2.5 27B</b><br><span class="ai-intel">Intel Arc B580</span> · 96K context</dd>
+                            </dl>
+                        </div>
+                        <div class="ai-external">
+                            <strong>LibreChat connections outside my network</strong>
+                            <p>GitHub &amp; Context7 for development<br>Search engines, Keenable &amp; websites</p>
+                        </div>
+                    </div>
+                </div>
+                <figcaption>I use <a href="#junie">JetBrains Junie</a> in my IDEs. Any agent that supports a custom OpenAI-compatible endpoint can use <code>/v1</code> to reach LiteLLM without going through LibreChat. <a href="architecture.svg" target="_blank" rel="noopener">Open the standalone diagram</a></figcaption>
+            </figure>
+
+            <h3>Docker Compose and networking</h3>
+            <p>I’ve split the AI services on SD_NAS into five Docker Compose projects. Bonsai, LiteLLM, LibreChat and Code Interpreter each have their own project. I keep the MCP servers together with the smaller services for search, speech and OCR. I can restart that whole group without unloading Bonsai from the B580.</p>
+
+            <p>My boot script creates the shared <code>localai</code> network if it’s missing and validates the Compose files before starting any of them. It starts Bonsai first, followed by the tools, LiteLLM, Code Interpreter and finally LibreChat. The order matters because LibreChat joins several networks that the other projects create.</p>
+
+            <p>For LibreChat and Code Interpreter, I keep my own Compose overrides separate from the files that come with each project. That saves me from having to go through an upstream deployment file after an update to figure out which parts I changed myself.</p>
+
+            <h2 id="final-thoughts">Final thoughts</h2>
+            <p>I’m particularly happy with how the B580 worked out. I went from barely being able to run a small model on it to having a 27B model available around the clock alongside Jellyfin and the rest of my homelab services.</p>
+
+            <p>There are still limits to what I can host for everyone. I’ve configured each inference server to generate one response at a time. If two of us are using Qwen4, one of us has to wait, even if Bonsai is sitting idle. I can always select Homelab manually if I’d rather take the slower model than wait for the faster one.</p>
+
+            <p>For me, the biggest benefit is having a choice about where my data goes. I’m happy to ask ChatGPT for help configuring LibreChat. When I want to work through a private document, I can have SD_NAS read it, look up the relevant passages and answer my questions without sending the document to a hosted model.</p>
+        </article>
+    </main>
+</div>
+</body>
+</html>

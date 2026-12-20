@@ -1,6 +1,8 @@
 import styled from 'styled-components';
 
 export const Sidebar = styled.nav`
+    --toggle-width: 2.125rem;
+    --hover: color-mix(in srgb, ${({theme}) => theme.colors.bodyText} 7%, transparent);
     position: fixed;
     top: var(--header-height);
     bottom: 0;
@@ -13,7 +15,6 @@ export const Sidebar = styled.nav`
         display: flex;
         flex-direction: column;
         height: 100%;
-        padding-top: 2rem;
     }
     #guide-tree {
         flex: 1 1 auto;
@@ -24,11 +25,16 @@ export const Sidebar = styled.nav`
         scrollbar-gutter: stable;
         scrollbar-width: thin;
         scrollbar-color: ${({theme}) => theme.colors.muted} transparent;
-        padding: .8rem .75rem 2rem 1rem;
+        padding: .55rem .65rem 2rem .75rem;
     }
-    ul { list-style: none; margin: .3rem 0 .6rem .75rem; padding-left: .45rem; border-left: 1px solid ${({theme}) => theme.colors.border}; }
+    ul {
+        list-style: none;
+        margin: .125rem 0 .4rem calc(var(--toggle-width) / 2);
+        padding-left: .375rem;
+        border-left: 1px solid ${({theme}) => theme.colors.border};
+    }
     .sections {
-        margin-left: .83rem;
+        margin-left: .625rem;
         font-family: 'Noto Canada Emoji', system-ui, sans-serif;
         font-size: .86rem;
         color: ${({theme}) => theme.colors.muted};
@@ -45,78 +51,94 @@ export const Sidebar = styled.nav`
         font: inherit;
         text-align: left;
         color: inherit;
-        padding: .55rem .7rem;
+        padding: .45rem .65rem;
         cursor: pointer;
         background: transparent;
         overflow-wrap: anywhere;
     }
-    a:not([aria-current]):hover, button:hover {
-        background: ${({theme}) => theme.mode === 'dark' ? '#ffffff10' : '#00000009'};
+    @media (hover: hover) {
+        .sections > :hover, .toggle:hover, #guide-tree > button:hover {
+            background: var(--hover);
+            color: ${({theme}) => theme.colors.bodyText};
+        }
     }
-    a:focus-visible, button:focus-visible { outline: 2px solid ${({theme}) => theme.colors.gold}; }
+    a:focus-visible, button:focus-visible { outline: 2px solid ${({theme}) => theme.colors.blue}; outline-offset: -2px; }
     .site-info {
         display: flex;
         flex: none;
         align-items: center;
         justify-content: space-between;
         gap: .5rem;
-        padding: .35rem .7rem 1rem;
+        min-height: var(--guide-toolbar-height);
+        padding: .375rem .5rem;
         border-bottom: 1px solid ${({theme}) => theme.colors.border};
-        margin-inline: 1rem 1.25rem;
+        margin-inline: .75rem 1rem;
         color: ${({theme}) => theme.colors.muted};
         font-size: .82rem;
         text-align: right;
     }
+    .site-info > span { color: ${({theme}) => theme.colors.green}; border-color: currentColor; }
     .group, .toggle { font-weight: 600; }
-    .group span, .toggle span { font-size: .85rem; opacity: .75; }
-    .group { display: flex; align-items: center; }
-    .group > :last-child { min-width: 0; }
-    .group > button:first-child { width: auto; padding-inline: .45rem; flex-shrink: 0; }
-    .group > button[aria-expanded=true] svg { transform: rotate(90deg); }
+    .group span, .toggle span { font-size: .85rem; color: ${({theme}) => theme.colors.muted}; }
     .toggle { display: none; }
     @media (max-width: 960px) {
+        --toggle-width: 2.625rem;
         position: static;
         width: auto;
-        padding: .4rem .75rem;
+        padding: 0 .5rem;
         border-right: none;
         border-bottom: 1px solid ${({theme}) => theme.colors.border};
-        .toggle { display: flex; }
+        .toggle { display: flex; min-height: calc(var(--guide-toolbar-height) - 1px); }
         #guide-panel:not(.open) { display: none; }
         #guide-panel {
             height: auto;
-            max-height: calc(100dvh - var(--header-height) - 4rem);
-            padding-top: .5rem;
+            max-height: calc(100dvh - var(--header-height) - var(--guide-toolbar-height));
         }
         .site-info { margin-inline: 0; }
         #guide-tree {
             scrollbar-gutter: auto;
-            padding: .8rem 0 .5rem;
+            padding: .4rem 0 .5rem;
         }
+        #guide-tree :is(a, button) { min-height: 2.625rem; }
     }
     @media print { display: none; }
 `;
 
-export const PageRow = styled.div<{$colour: string}>`
-    --link-accent: color-mix(in srgb, ${({$colour}) => $colour} ${({theme}) => theme.mode === 'dark' ? '88%, white' : '54%, black'});
-    --marker-column: 1.8rem;
+export const PageRow = styled.div<{$colour?: string}>`
+    --row-colour: ${({$colour, theme}) => $colour ?? theme.colors.gold};
+    --row-accent: color-mix(in srgb, var(--row-colour) ${({theme}) => theme.mode === 'dark' ? '68%, white' : '48%, black'});
     display: flex;
     border-radius: 6px;
-    &:has(a[aria-current='page']) {
-        color: var(--link-accent);
-        background: color-mix(in srgb, currentColor 11%, transparent);
+    margin-block: .125rem;
+    > :last-child {
+        flex: 1;
+        min-width: 0;
+        padding-inline-start: .25rem;
     }
-    a { flex: 1; min-width: 0; padding-inline-start: 0; }
-    a:only-child { padding-inline-start: var(--marker-column); }
-    button { flex: 0 0 var(--marker-column); padding-inline: 0; justify-content: center; }
-    button::before {
-        content: '';
-        width: .55rem;
-        height: .55rem;
-        background: var(--link-accent);
-        clip-path: polygon(0 0, 100% 50%, 0 100%);
+    > :only-child { padding-inline-start: calc(var(--toggle-width) + .25rem); }
+    > button[aria-expanded] {
+        flex: 0 0 var(--toggle-width);
+        justify-content: center;
+        padding-inline: 0;
+        color: var(--row-accent);
     }
-    button[aria-expanded=true]::before { transform: rotate(90deg); }
+    &.group > button[aria-expanded] { color: inherit; }
+    button[aria-expanded] svg { width: 22px; height: 22px; padding: 3px; border-radius: 4px; }
+    button[aria-expanded=true] svg { transform: rotate(90deg); }
+    @media (hover: hover) {
+        &:hover { background: var(--hover); }
+        button[aria-expanded]:hover svg { background: var(--hover); }
+    }
+    &:has(> [aria-current='page']) {
+        color: var(--row-accent);
+        font-weight: 600;
+        background: color-mix(in srgb, var(--row-accent) 12%, transparent);
+        box-shadow: inset 3px 0 var(--row-colour);
+        @media (hover: hover) {
+            &:hover { background: color-mix(in srgb, var(--row-accent) 18%, transparent); }
+        }
+    }
     @media (prefers-reduced-motion: no-preference) {
-        button::before { transition: transform .16s ease; }
+        svg { transition: transform .16s ease; }
     }
 `;

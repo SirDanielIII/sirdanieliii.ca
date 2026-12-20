@@ -29,6 +29,7 @@ function guideChapters(DOMDocument $doc): array
     $chapters = [];
     $main = $xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " guide-layout ")]/main')->item(0);
     if (!$main) return [];
+    $numbered = !$main->hasAttribute('data-unnumbered');
     // Only the instructions belong in the recipe chapter list.
     $recipe = $xpath->query('.//*[contains(concat(" ", normalize-space(@class), " "), " recipe ")]', $main)->item(0);
     $headings = $recipe ? $xpath->query('.//article//h2', $recipe) : $xpath->query('.//h2', $main);
@@ -39,7 +40,7 @@ function guideChapters(DOMDocument $doc): array
         $chapters[] = [
             'id' => $id,
             'title' => trim($heading->textContent),
-            'number' => count($chapters) + 1,
+            'number' => $numbered ? count($chapters) + 1 : null,
         ];
     }
     return $chapters;

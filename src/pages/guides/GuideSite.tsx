@@ -88,12 +88,15 @@ export function StandaloneGuide({path}: {path: string}) {
     </main>;
 }
 
+export function CategoryLinks({folders}: {folders: string[]}) {
+    return folders.map((name, index) => {
+        const category = folders.slice(0, index + 1).join('/');
+        return <Link key={category} to={'/guides/?category=' + category}>{categoryLabel(name)}</Link>;
+    });
+}
+
 export function GuideBreadcrumbs({guide}: {guide: GuideDocument}) {
     const {path, breadcrumbs} = guide;
     if (!breadcrumbs) return null;
-    const folders = path.split('/').slice(2, -2);
-    return createPortal(folders.map((name, index) => {
-        const category = folders.slice(0, index + 1).join('/');
-        return <Link key={category} to={'/guides/?category=' + category}>{categoryLabel(name)}</Link>;
-    }), breadcrumbs);
+    return createPortal(<CategoryLinks folders={path.split('/').slice(2, -2)}/>, breadcrumbs);
 }

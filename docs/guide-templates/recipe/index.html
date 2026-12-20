@@ -18,6 +18,7 @@
     <!-- Lower numbers appear first in the library and sidebar. The default is 100. -->
     <meta name="guide-order" content="100">
     <!-- Six-digit hex accent (#RRGGBB) for the card, sidebar and page. Light mode darkens it automatically. -->
+    <!-- Family colours for recipes by 爸爸 (#55cabb) and 妈妈 (#ff926b). -->
     <meta name="guide-colour" content="#ff926b">
     <link rel="preload" href="/fonts/BRLNSR.TTF" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="/scripts/list_guides.php" as="fetch" crossorigin>
@@ -31,6 +32,9 @@
 <div class="guide-layout">
     <div id="guide-nav"></div>
     <main>
+        <nav class="toolbar" aria-label="Guide tools">
+            <span class="breadcrumbs"><a href="/guides/">Guides</a></span>
+        </nav>
         <header class="recipe-intro">
             <div>
                 <h1>English recipe name</h1>

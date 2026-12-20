@@ -5,14 +5,20 @@ import type {GuideChapter} from './guideCatalog';
 
 function readSections(main: HTMLElement) {
     const sections: GuideChapter[] = [];
+    const numbered = !main.hasAttribute('data-unnumbered');
     const recipe = main.querySelector('.recipe');
     const headings = recipe ? recipe.querySelectorAll<HTMLHeadingElement>('article h2') : main.querySelectorAll('h2');
     for (const heading of headings) {
         const id = heading.id || heading.parentElement?.id;
         if (!id) continue;
         const title = heading.textContent.trim();
-        const number = sections.length + 1;
-        heading.prepend(`${String(number)}. `);
+        const number = numbered ? sections.length + 1 : null;
+        if (number !== null) {
+            const prefix = heading.ownerDocument.createElement('span');
+            prefix.className = 'section-number';
+            prefix.textContent = `${String(number)}. `;
+            heading.prepend(prefix);
+        }
         sections.push({id, title, number});
     }
     return sections;

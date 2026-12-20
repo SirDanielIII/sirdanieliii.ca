@@ -9,6 +9,7 @@
 }
 .guide-layout {
     --header-height: var(--site-header-height);
+    --guide-toolbar-height: 3.25rem;
     --guide-width: 94rem;
     --sidebar-width: clamp(19rem, 24vw, 21rem);
     --guide-inset: max(0px, (100% - var(--guide-width)) / 2);
@@ -22,18 +23,59 @@
 .guide-layout > main {
     grid-column: 2;
     min-width: 0;
-    padding: 2.5rem clamp(1.25rem, 2.5vw, 2.75rem) 4rem;
+    padding: 1.25rem clamp(1.25rem, 2.5vw, 2.75rem) 4rem;
 }
+/* The breadcrumb bar and the sidebar's version row share a baseline and divider. */
+.guide-layout > main:has(> .toolbar) { padding-top: 0; }
+.guide-layout .toolbar {
+    position: sticky;
+    top: var(--header-height);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-height: var(--guide-toolbar-height);
+    padding-block: .375rem;
+    background: var(--paper);
+    /* Cover the subpixel gap below the site header at fractional zoom levels. */
+    box-shadow: 0 -1px var(--paper);
+    border-bottom: 1px solid var(--line);
+    font: 1.1rem/1.4 BRLNSR, sans-serif;
+}
+.guide-layout .breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+    font: inherit;
+    overflow-x: auto;
+}
+.guide-layout .breadcrumbs a {
+    flex: none;
+    padding-block: .35rem;
+    color: var(--accent);
+    text-decoration: none;
+    text-underline-offset: .2em;
+}
+.guide-layout .breadcrumbs a:hover { text-decoration: underline; }
+.guide-layout .breadcrumbs a:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.guide-layout .breadcrumbs a + a::before { content: '/' / ''; color: var(--muted); margin-right: .65rem; }
 .guide-layout > main.standalone-guide { padding: 0; }
 .standalone-guide iframe { display: block; width: 100%; min-height: calc(100dvh - var(--header-height)); border: 0; }
 :root[data-embedded] .guide-layout { display: block; --header-height: 0px; }
 :root[data-embedded] :is(#site-header, #guide-nav) { display: none; }
 @media (max-width: 960px) {
-    .guide-layout { display: block; }
-    #guide-nav { min-height: 3.3rem; }
-    .guide-layout > main { padding: 1.5rem 1.1rem 3rem; }
+    .guide-layout { display: block; --guide-toolbar-height: 2.875rem; }
+    #guide-nav { min-height: var(--guide-toolbar-height); }
+    .guide-layout > main { padding: 1rem 1.1rem 3rem; }
+    .guide-layout .toolbar { font-size: 1rem; gap: .4rem; }
+    .guide-layout .breadcrumbs { gap: .45rem; }
+    .guide-layout .breadcrumbs a + a::before { margin-right: .45rem; }
 }
 @media print {
     .guide-layout { padding: 0; display: block; }
+    .guide-layout .toolbar { display: none; }
     .guide-layout > main { padding: 0; }
 }

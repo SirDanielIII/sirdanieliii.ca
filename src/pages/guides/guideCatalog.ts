@@ -3,7 +3,7 @@ import type {Photo} from '../portfolio/photography/photography';
 export interface GuideChapter {
     id: string;
     title: string;
-    number: number;
+    number: number | null;
 }
 
 export interface Guide {

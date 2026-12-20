@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 830" width="1120" height="830" role="img" aria-labelledby="title description">
+  <title id="title">My local AI infrastructure</title>
+  <desc id="description">Any IDE agent that supports a custom OpenAI-compatible endpoint can use this API. Apache2 forwards /v1 requests directly to LiteLLM, bypassing LibreChat. Apache2 routes browser chats to LibreChat and serves the React status page with a PHP health check. LibreChat uses LiteLLM for inference and calls its own tools for PDFs, Projects, code, MCP, search and speech. LiteLLM prefers Qwen4 on my desktop and can use Bonsai on SD_NAS.</desc>
+  <defs>
+    <style>
+      text { font: 19px 'Segoe UI', Arial, sans-serif; fill: #232129 }
+      .strong { font-weight: 650 }
+      .heading { font-size: 26px; font-weight: 700 }
+      .small { font-size: 17px; fill: #66616d }
+      .route { font: 600 17px Consolas, monospace }
+      .tool { fill: #705397; font-weight: 650 }
+      .model { fill: #88601b; font-weight: 650 }
+      .status { fill: #205eae }
+      .icon, .wire { fill: none; stroke: #66616d; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
+      .wire { marker-end: url(#arrow) }
+      .chat-arrow { stroke: #705397; marker-end: url(#chat-arrow) }
+      .model-arrow { stroke: #88601b; marker-end: url(#model-arrow) }
+      .status-arrow { stroke: #205eae; marker-end: url(#status-arrow) }
+      .divider { stroke: #dad5df }
+    </style>
+    <marker id="arrow" markerWidth="11" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path fill="#66616d" d="M0 0 11 6 0 12Z"/></marker>
+    <marker id="chat-arrow" markerWidth="11" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path fill="#705397" d="M0 0 11 6 0 12Z"/></marker>
+    <marker id="model-arrow" markerWidth="11" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path fill="#88601b" d="M0 0 11 6 0 12Z"/></marker>
+    <marker id="status-arrow" markerWidth="11" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path fill="#205eae" d="M0 0 11 6 0 12Z"/></marker>
+  </defs>
+
+  <rect width="1120" height="830" fill="#faf9f6"/>
+  <!-- Each column follows a path on the same HTTPS host. -->
+  <g class="icon" style="stroke:#705397">
+    <rect x="98" y="26" width="33" height="25" rx="4"/>
+    <path d="M98 34h33m-26-4h1m5 0h1"/>
+  </g>
+  <g class="icon" style="stroke:#247345" transform="translate(8 1)">
+    <rect x="564" y="26" width="33" height="25" rx="4"/>
+    <path d="m575 34-5 5 5 5m11-10 5 5-5 5m-4-12-3 14"/>
+  </g>
+  <g class="icon" style="stroke:#205eae">
+    <path d="M885 40h9l5-13 8 23 5-10h9"/>
+  </g>
+  <g class="clients">
+    <text x="144" y="46" class="strong">Chat in my browser</text>
+    <text x="620" y="46" class="strong">IDE Agent</text>
+    <text x="933" y="46" class="strong">Status page</text>
+  </g>
+  <path class="wire" d="M206 63v26"/>
+  <path class="wire" d="M654 63v26"/>
+  <path class="wire" d="M962 63v26"/>
+  <rect x="30" y="90" width="1060" height="58" rx="10" fill="#fae5e9" stroke="#F50057"/>
+  <g class="icon" style="stroke:#b51c54" transform="translate(52 104)">
+    <rect x="0" y="11" width="21" height="16" rx="3"/>
+    <path d="M4 11V7a6.5 6.5 0 0 1 13 0v4m-6.5 6v4"/>
+  </g>
+  <text x="89" y="126" style="font-size:21px;font-weight:650">Apache2 on SD_NAS</text>
+  <text x="1066" y="126" text-anchor="end">HTTPS reverse proxy</text>
+
+  <path class="wire chat-arrow" d="M206 149v61"/>
+  <text x="222" y="185" class="route tool">/</text>
+  <path class="wire model-arrow" d="M654 149v61"/>
+  <text x="670" y="185" class="route model">/v1</text>
+  <text x="714" y="185" class="small">OpenAI-compatible API</text>
+  <path class="wire status-arrow" d="M962 149v61"/>
+  <text x="978" y="185" class="route status">/status/</text>
+
+  <rect x="30" y="212" width="352" height="99" rx="11" stroke="#705397" stroke-width="2" fill="#eee7f5"/>
+  <text x="55" y="253" class="heading tool">LibreChat</text>
+  <text x="55" y="286">Chats, uploads &amp; memory</text>
+  <path class="wire model-arrow" d="M383 263h144"/>
+  <text x="453" y="249" text-anchor="middle" class="small">Model call</text>
+  <text x="453" y="288" text-anchor="middle" class="route model">Docker network</text>
+
+  <rect x="529" y="212" width="250" height="99" rx="11" stroke="#88601b" stroke-width="2" fill="#fcf4e3"/>
+  <text x="554" y="253" class="heading model">LiteLLM</text>
+  <text x="554" y="286">Model selection</text>
+  <path class="wire status-arrow" stroke-dasharray="5 6" d="M847 263h-66"/>
+  <rect x="848" y="212" width="242" height="99" rx="11" stroke="#205eae" stroke-width="2" fill="#e6effe"/>
+  <text x="869" y="253" class="heading status">React + PHP</text>
+  <text x="869" y="286">Cached health data</text>
+
+  <!-- LibreChat calls each of these services independently. -->
+  <path d="M52 312v460" fill="none" stroke="#705397" stroke-width="2.4"/>
+  <g class="wire chat-arrow">
+    <path d="M52 375h41"/><path d="M52 444h41"/><path d="M52 523h41"/>
+    <path d="M52 623h41"/><path d="M52 707h41"/><path d="M52 772h41"/>
+  </g>
+  <g class="divider">
+    <path d="M109 406h502m-502 77h502m-502 81h502m-502 113h502m-502 62h502"/>
+  </g>
+  <g class="services">
+    <text x="109" y="381" class="tool">Chat PDFs</text>
+    <text x="286" y="381">Text extraction with NexusOCR</text>
+    <text x="109" y="450" class="tool">Projects</text>
+    <text x="286" y="438">Search across uploaded files</text>
+    <text x="286" y="463" class="small">BGE embeddings → pgvector</text>
+    <text x="109" y="518" class="tool">Code</text>
+    <text x="109" y="542" class="tool">Interpreter</text>
+    <text x="286" y="517">Code runs in a KVM sandbox</text>
+    <text x="286" y="542" class="small">Downloads in LibreChat</text>
+    <text x="109" y="629" class="tool">MCP servers</text>
+    <text x="286" y="596">Playwright on SD_NAS</text>
+    <text x="286" y="625">LaTeX and Blender on SD_NAS</text>
+    <text x="286" y="654" class="small">External MCP · GitHub &amp; Context7</text>
+    <text x="109" y="713" class="tool">Web search</text>
+    <text x="286" y="713">SearXNG links, Keenable pages</text>
+    <text x="109" y="778" class="tool">Speech</text>
+    <text x="286" y="778">Speaches with Whisper &amp; Kokoro</text>
+  </g>
+
+  <!-- Auto picks one endpoint for a request. -->
+  <path class="wire model-arrow" d="M654 312v152h41"/>
+  <path class="wire model-arrow" d="M654 464v246h41"/>
+  <text x="701" y="377" class="model">Auto prefers the desktop</text>
+  <rect x="698" y="395" width="392" height="162" rx="11" fill="#fff" stroke="#b29151" stroke-width="1.5"/>
+  <text x="720" y="432" class="heading">Windows desktop</text>
+  <text x="720" y="469" class="model">Qwen4-35B-A3B</text>
+  <text x="720" y="499" style="fill:#467315">NVIDIA GeForce RTX 5090</text>
+  <text x="720" y="532" class="small">Basalt over the LAN</text>
+  <text x="701" y="618" class="model">If the desktop is offline</text>
+  <rect x="698" y="636" width="392" height="162" rx="11" fill="#fff" stroke="#b29151" stroke-width="1.5"/>
+  <text x="720" y="673" class="heading">SD_NAS</text>
+  <text x="720" y="710" class="model">Bonsai 2.5 27B</text>
+  <text x="720" y="740" style="fill:#00689c">Intel Arc B580</text>
+  <text x="720" y="773" class="small">llama.cpp with SYCL in Docker</text>
+</svg>

@@ -85,9 +85,10 @@ export default function GuideSidebar({guides, page, category = '', sections, onC
             <button type="button" aria-expanded={expanded} aria-controls={'group-' + path}
                 aria-label={(expanded ? 'Collapse ' : 'Expand ') + (guide?.title ?? label)}
                 onClick={() => { if (guide) toggleDocument(path); else toggleFolder(path); }}>
-                {!guide && <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="m5 2 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6"/>
-                </svg>}
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.8"
+                        strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
             </button>
         );
         const entry = guide ? (
@@ -98,7 +99,7 @@ export default function GuideSidebar({guides, page, category = '', sections, onC
                     onClick={() => { setOpen(false); }}>{guide.title}</Link>
             </PageRow>
         ) : (
-            <div className="group">{toggle}{categoryLink(path, label, count)}</div>
+            <PageRow className="group">{toggle}{categoryLink(path, label, count)}</PageRow>
         );
 
         if (!expandable) return entry;
@@ -106,7 +107,7 @@ export default function GuideSidebar({guides, page, category = '', sections, onC
             {entry}
             <ul id={'group-' + path} hidden={!expanded}>
                 {expanded && guide && chapters?.map(section => {
-                    const title = `${String(section.number)}. ${section.title}`;
+                    const title = section.number === null ? section.title : `${String(section.number)}. ${section.title}`;
                     return <li className="sections" key={section.id}>
                         {current ? (
                             <button type="button" onClick={() => {

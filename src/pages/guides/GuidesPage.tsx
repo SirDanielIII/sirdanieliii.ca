@@ -1,7 +1,7 @@
 import {startTransition, useEffect, useMemo, useRef, useState} from 'react';
 import GuideSidebar from './GuideSidebar';
-import {useLocation, useSearchParams} from 'react-router';
-import {GuideBreadcrumbs, GuidePhotos, StandaloneGuide} from './GuideSite';
+import {Link, useLocation, useSearchParams} from 'react-router';
+import {CategoryLinks, GuideBreadcrumbs, GuidePhotos, StandaloneGuide} from './GuideSite';
 import {retryGuide, useArticle, useGuideDocument} from './guideDocument';
 import {categoryLabel, guideCardTags, guideSearchText, inCategory, type Guide} from './guideCatalog';
 import {useGuides} from './guides';
@@ -88,11 +88,21 @@ const GuidesPage = () => {
                 </EmptyState>
             </Page>}
             {!path && <Page>
-                <Intro>
-                    <h1>{category ? categoryLabel(category) : 'Guides'}</h1>
-                    {!category && <p>Family recipes, things I’ve figured out, and whatever else is worth sharing.</p>}
-                </Intro>
-                {status === 'loading' && <ResultCount role="status">Loading guides…</ResultCount>}
+                <LibraryTools className="toolbar" aria-label="Guide tools">
+                    <h1 className="breadcrumbs">
+                        <Link to="/guides/">Guides</Link>
+                        {category && <CategoryLinks folders={category.split('/')}/>}
+                    </h1>
+                    {status === 'loading' && <ResultCount role="status">Loading guides…</ResultCount>}
+                    {status === 'ready' && <>
+                        <ResultCount role="status">{filtered.length} {filtered.length === 1 ? 'guide' : 'guides'}</ResultCount>
+                        <Search>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>
+                            <input ref={searchInput} type="search" aria-label="Search guides" placeholder="Search guides…" defaultValue={query} onChange={event => { updateFilter('q', event.target.value); }}/>
+                        </Search>
+                    </>}
+                </LibraryTools>
+                {!category && <Intro>Family recipes, things I’ve figured out, and whatever else is worth sharing.</Intro>}
                 {status === 'error' && (
                     <EmptyState role="alert">
                         <p>Couldn’t load the guide library.</p>
@@ -100,13 +110,6 @@ const GuidesPage = () => {
                     </EmptyState>
                 )}
                 {status === 'ready' && <>
-                    <LibraryTools>
-                        <ResultCount role="status">{filtered.length} {filtered.length === 1 ? 'guide' : 'guides'}{category ? ` in ${categoryLabel(category)}` : ''}</ResultCount>
-                        <Search>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>
-                            <input ref={searchInput} type="search" aria-label="Search guides" placeholder="Search guides…" defaultValue={query} onChange={event => { updateFilter('q', event.target.value); }}/>
-                        </Search>
-                    </LibraryTools>
                     {filtered.length ? (
                         <Grid>
                             {filtered.map((guide, index) => (

@@ -2,37 +2,35 @@ import styled from 'styled-components';
 import {Link} from 'react-router';
 
 export const Page = styled.main`
+    --accent: ${({theme}) => theme.colors.gold};
+    --paper: ${({theme}) => theme.colors.background1};
+    --muted: ${({theme}) => theme.colors.muted};
+    --line: ${({theme}) => theme.colors.border};
     overflow-wrap: anywhere;
 `;
 
-export const Intro = styled.div`
-    max-width: 44rem;
-    margin-bottom: 1.6rem;
-    h1 {
-        color: ${({theme}) => theme.mode === 'dark' ? theme.colors.highlight5 : '#85601e'};
-        font-size: clamp(2.5rem, 5vw, 3.5rem);
-        font-weight: 400;
-        letter-spacing: 0.02em;
-    }
-    p { margin-top: .55rem; font-size: 1.15rem; line-height: 1.6; opacity: 0.8; }
+export const Intro = styled.p`
+    margin-top: 1rem;
+    font-size: 1.15rem;
+    line-height: 1.5;
+    color: ${({theme}) => theme.colors.bodyText};
 `;
 
-export const LibraryTools = styled.div`
-    display: flex;
-    align-items: center;
+export const LibraryTools = styled.nav`
     flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 1.25rem;
-    padding: 1.25rem 0;
-    border-block: 1px solid ${({theme}) => theme.mode === 'dark' ? '#35332c' : '#ddd7cc'};
+    @media (max-width: 650px) {
+        &.toolbar { position: static; padding-bottom: .75rem; }
+    }
 `;
 
 export const Search = styled.label`
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    width: min(100%, 23rem);
-    padding: 0.75rem 1rem;
+    width: min(36%, 21rem);
+    padding: .35rem .75rem;
+    font-size: 1rem;
+    @media (max-width: 650px) { width: 100%; }
     border: 1px solid ${({theme}) => theme.mode === 'dark' ? '#4a4438' : '#c8baa3'};
     border-radius: 9px;
     background: ${({theme}) => theme.colors.background2};
@@ -47,25 +45,25 @@ export const Search = styled.label`
         outline: none;
     }
     input::placeholder { color: inherit; opacity: 0.6; }
-    &:focus-within { outline: 3px solid ${({theme}) => theme.colors.highlight5}; outline-offset: 3px; }
+    &:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 `;
 
 export const ResultCount = styled.p`
     margin: 0;
     font-size: 0.95rem;
-    opacity: 0.7;
+    color: var(--muted);
 `;
 
 export const Grid = styled.div`
     display: grid;
-    margin-top: 1.6rem;
+    margin-top: 1.1rem;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.5rem;
     @media (max-width: 650px) { grid-template-columns: minmax(0, 1fr); }
 `;
 
 export const GuideLink = styled(Link)<{$wide: boolean; $colour: string}>`
-    --accent: color-mix(in srgb, ${({$colour}) => $colour} ${({theme}) => theme.mode === 'dark' ? '88%, white' : '54%, black'});
+    --accent: color-mix(in srgb, ${({$colour}) => $colour} ${({theme}) => theme.mode === 'dark' ? '76%, white' : '54%, black'});
 
     display: flex;
     flex-direction: column;
