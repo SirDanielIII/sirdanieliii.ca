@@ -105,7 +105,7 @@ export const PhotoCard = styled.figure`
         line-height: 1.4;
     }
     small {
-        color: var(--portfolio-muted);
+        color: var(--portfolio-accent);
         font-size: 0.7rem;
         text-align: right;
     }

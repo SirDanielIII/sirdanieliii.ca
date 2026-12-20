@@ -4,23 +4,18 @@ The portfolio starts at `/portfolio/`. All collections load editable public JSON
 
 ## Overview image choices
 
-Choose the three collection thumbnails in `collections` and the two pictures beside “A little life. A different lens.” in `portfolioSpotlight`, both in **`public/portfolio/portfolio.json`**. Each image is independent of the photography gallery and video/film project images. The overview loads these chosen files directly and does not request gallery data.
+Edit [public/portfolio/portfolio.json](../public/portfolio/portfolio.json) to change the overview and collection navigation. The browser checks the following fields before rendering.
 
-The current AI-generated placeholders are saved directly under `public/portfolio/`:
+| Field | Expected value |
+| --- | --- |
+| `portfolio.name`, `portfolio.email` | Strings |
+| `portfolio.about` | An array of exactly two strings, one per paragraph |
+| `portfolioSpotlight.primary`, `portfolioSpotlight.secondary` | Each image needs a nonempty `image` path, a nonempty CSS `position` for cropping and an `alt` string |
+| `collections` | An ordered array of cards. Each needs a unique `id` from `photography`, `videography` or `short-films`, string fields `title`, `label` and `description`, and the same image fields as the spotlight. Card `alt` is optional and defaults to an empty string. |
 
-| Use | File | Configuration |
-| --- | --- | --- |
-| Photography thumbnail | `collection-photography.webp` | `collections`: photography |
-| Videography thumbnail | `collection-videography.webp` | `collections`: videography |
-| Short Films thumbnail | `collection-short-films.webp` | `collections`: short-films |
-| Main spotlight | `spotlight-street.webp` | `portfolioSpotlight.primary` |
-| Overlapping spotlight | `spotlight-portrait.webp` | `portfolioSpotlight.secondary` |
+Relative paths resolve beside `portfolio.json`. For example, `video/thumbnail-echos_of_my_silence.webp` and `/portfolio/video/thumbnail-echos_of_my_silence.webp` load the same image. The layout sets the image dimensions. You can reuse a photography preview or a video thumbnail without loading either gallery. Keep the chosen file available even if you later remove its gallery entry.
 
-To use your own pictures, add web-sized images under `public/portfolio/` and update the relevant `image` URL (for example `/portfolio/my-cover.webp`), original pixel `width`/`height`, and `position` crop setting. Update each spotlight image's `alt` to describe your chosen picture. Collection thumbnails have empty alt text because the surrounding link already names the collection. Their fixed layout reserves space; spotlight dimensions and placement preserve the existing overlapping presentation.
-
-These overview assets are outside the photography category folders, so they do not need photo JSON or metadata generation and never become gallery records. Back them up/deploy them with the other public portfolio assets.
-
-The browser validates the overview JSON before rendering. Keep `portfolio.name`, `about`, and `email` as strings; each image needs a nonempty `image` URL and `position`, plus positive integer `width` and `height`. Both spotlight images require string `alt` text. Collections need string `title`, `label`, and `description`, and a unique supported `id` (`photography`, `videography`, or `short-films`). Their authored order is retained. Invalid JSON or an invalid shape shows the existing retry message; correct the public file and choose **Try again**, or refresh. This validation checks data structure, not whether an image URL exists.
+Invalid JSON or missing required fields show a retry message. Correct the public file and choose **Try again**, or refresh. Check image URLs separately because validation only checks the data structure.
 
 ## Photography workflow
 
@@ -31,10 +26,10 @@ portraiture/
   DSC01234.jpg
   DSC01234.json
   previews/
-    DSC01234.webp
+    preview-DSC01234.webp
 ```
 
-1. Add an original directly inside its category, using a unique basename.
+1. Add an original directly inside its category. Use a unique basename starting with an ASCII letter or digit. The remaining characters can include ASCII letters, digits, spaces, underscores, hyphens and single periods. Avoid consecutive periods and parentheses. The generator accepts parentheses, but the PHP catalog skips those filenames.
 2. Generate its JSON with Python. Add `--previews` to also create a missing or stale WebP preview (maximum 1920px, EXIF orientation applied, original unchanged):
 
    ```sh
@@ -47,9 +42,9 @@ portraiture/
 
 Run `python tools/photography/generate.py --all --previews` to process all configured originals. Running the file without arguments also processes all originals, generating JSON only. Batch generation recreates missing JSON, including deliberately unpublished photos; use explicit image paths when adding individual photos. It never scans inside `previews/`.
 
-Regeneration preserves editorial fields and existing preview choices. `--overwrite-curated` explicitly resets editorial fields. Malformed existing JSON is reported and preserved unless that flag is supplied. Identical JSON and current previews are not rewritten. Production only requires PHP 8; Python/Pillow is an authoring dependency.
+Regeneration preserves editorial fields and existing preview paths. `--overwrite-curated` explicitly resets editorial fields. Malformed existing JSON is reported and preserved unless that flag is supplied. Identical JSON and current previews are not rewritten. Python and Pillow are only needed for authoring.
 
-To remove a photo from the page, delete its JSON; the original may remain for safekeeping. Restore the JSON to publish it again. Editing categories in `public/scripts/photography/config.json` also takes effect on refresh. Images without JSON are not published.
+To unlist a photo from the gallery, delete its JSON. Restore the JSON to list it again. The original and preview remain accessible by URL while they are on the public server. Editing categories in `public/scripts/photography/config.json` also takes effect on refresh.
 
 The home page uses the same viewer with `public/SD_NAS.JPG`, `public/preview-SD_NAS.webp` and `public/SD_NAS.json`. Regenerate its metadata directly:
 
@@ -64,7 +59,7 @@ The preview loads on the page; the original loads only when opening the dialog. 
 ```json
 {
   "filename": "DSC01234.jpg",
-  "preview_filename": "previews/DSC01234.webp",
+  "preview_filename": "previews/preview-DSC01234.webp",
   "title": "A moment together",
   "description": "",
   "alt": "A couple share a kiss in a warmly lit room.",
@@ -99,7 +94,7 @@ Browsers cannot display every original format (notably TIFF) natively. JPEG, PNG
 
 ## Categories and URLs
 
-Edit `public/scripts/photography/config.json` to change labels, order or publication status, then refresh the page. Japan Trip is `coming-soon`: its category is selectable and displays Coming Soon, while its photographs are excluded from All work and the public gallery. Change it to `published` when it is ready.
+Edit `public/scripts/photography/config.json` to change labels, order or publication status, then refresh the page. Japan (2026) is marked `coming-soon`. Its category is selectable and displays Coming Soon, while its photographs are excluded from All work and the public gallery. Change it to `published` when it is ready.
 
 Category links use `/portfolio/photography/?category=portraiture`. Reload, direct links, browser back and forward restore the selected category. Removing the query parameter selects All work. Unknown categories show an explanation and All work.
 
@@ -107,23 +102,25 @@ Opening a photograph adds `&photo=<stable-photo-id>` (or `?photo=<stable-photo-i
 
 ## Runtime loading and deployment
 
-The PHP endpoint `/scripts/list_photography.php` reads the category configuration and direct JSON sidecars on each request. It reads file stats, never EXIF or full image pixels. Missing/malformed sidecars and missing originals are skipped and logged; valid photos remain available. Invalid/missing referenced previews fall back to originals. Preview folders are never scanned for independent entries.
+The PHP endpoint `/scripts/list_photography.php` reads the category configuration and direct JSON sidecars on each request. It reads file stats, never EXIF or full image pixels. Malformed sidecars and missing originals are skipped and logged. Valid photos remain available. Invalid or missing referenced previews fall back to originals. Preview folders are never scanned for independent entries.
 
 There is no generated gallery manifest, disk cache, lock file or publishing command. Responses use content-based ETags with revalidation (`304` when unchanged). File modification time/size versions on asset URLs update when images change. Endpoints accept GET/HEAD without parameters and return generic errors without leaking server paths.
 
 Photography still benefits from browser caching: `Cache-Control: public, no-cache` allows storing the JSON but requires revalidation before reuse. PHP reads the current sidecars on each request, including conditional requests that return `304`. React shares only in-flight requests and keeps loaded data while the page is mounted; revisiting or refreshing requests it again. Previews and originals use versioned URLs and the web server's normal image-cache policy. Content edits are picked up on the next request, rather than being pushed into an already-open gallery.
 
-Photography assets and sidecars remain Git-ignored; back them up and include them when deploying a fresh checkout. Build/deploy the website once for code changes, including the PHP endpoints and all public assets. Later content edits can be uploaded straight to the deployed `portfolio/` paths (there is no `public/` prefix in browser URLs). Removing a local JSON also requires deleting its deployed copy. Keep local and deployed source JSON in sync before future deployments. Production must run PHP and retain its existing SPA fallback.
+Git tracks JSON sidecars under `public/portfolio/`. Back up the originals, previews and other artwork separately and restore them before building from a fresh checkout. Deploy the full build, including the PHP endpoints, to a server with PHP 8.1 or later, the DOM extension for Guides and the existing SPA fallback. Later content edits can be uploaded straight to the deployed `portfolio/` paths (there is no `public/` prefix in browser URLs). Removing a local JSON also requires deleting its deployed copy. Keep local and deployed source JSON in sync before future deployments.
 
 ## Styling and viewer
 
-Change Photography, Videography and Short Film colours in **`src/css/theme.ts`**, in each mode's `portfolio` palettes. Photography uses green, Videography blue, and Short Films violet. All three collection pages select their palette through `$medium`, while the overview retains the shared site treatment. Shared semantic values include `accent`, `accentHover`, `accentSubtle`, `onAccent`, `border`, `controlBorder`, `focus`, `surface`, and `muted`. `Page` in `src/css/portfolio/PortfolioPage.styles.ts` maps these to the existing portfolio CSS custom properties. Keep text/control contrast against both page backgrounds and subtle surfaces when adjusting colours.
+The overview uses `theme.colors.pink`. Its collection cards match their destination pages, with green for Photography, blue for Videography and violet for Short Films. Film dates and the featured label use `theme.colors.gold`.
+
+Edit both modes in **`src/css/theme.ts`**. The collection pages and cards select a `portfolio` palette through `$medium`. `Page` in `src/css/portfolio/layout/PortfolioLayout.styles.ts` maps the palette to CSS custom properties. Check text and control contrast against page backgrounds and tinted panels when adjusting colours.
 
 The same theme file's **`portfolioViewer`** values control `surface`, `sidebarSurface`, `backdrop` and `shadow`. The viewer and metadata sidebar use solid surfaces that follow light/dark mode, with the original dark backdrop and no blur. The native backdrop reads its mode tokens directly; viewer text and controls use the existing section variables.
 
 `src/css/portfolio/variables.css` declares the runtime custom-property names for WebStorm's CSS resolver. Its `initial` values preserve the existing theme fallbacks; actual section colours still come from `Page` and the theme. A few selectors have local `CssUnusedSymbol` inspection comments because WebStorm cannot trace their descendants across React components. The adjacent comments identify their JSX owners; check those references before removing a selector.
 
-The current masonry presentation and name/category captions are retained, without circular arrow decorations on thumbnails. Photography grids use the explicit preview, falling back to the original when null; overview covers use the independently chosen images described above. Offscreen images are lazy loaded, with reserved aspect ratios and static decorative gallery skeletons. `PhotographyGallery.tsx` handles gallery/error states; `PhotographySection.tsx` owns URL selection.
+Photography grids use the explicit preview, falling back to the original when null. Overview covers use the independently chosen images described above. Offscreen images are lazy loaded, with reserved aspect ratios and static decorative gallery skeletons. `PhotographyGallery.tsx` handles gallery and error states. `PhotographySection.tsx` applies the category filter and uses `usePhotoSelection.ts` for photo links and history.
 
 `PhotoViewer.tsx` loads only the original image, with a static skeleton until it arrives and a retry control if it fails. Its image pane uses the full available height. The right sidebar contains the photo name/category, counter, navigation, Close, description and all metadata, visible by default. The sidebar scrolls independently and stacks below the image on narrow screens/zoom. The native dialog provides inert background, focus containment and Escape; focus returns to the opening card (or the matching card/category link after opening a shared URL). Previous/next buttons and arrow keys work by keyboard. The sidebar's definition list associates each label with its value; focus the sidebar to scroll it with the keyboard.
 
@@ -134,7 +131,7 @@ Previous/next controls use `src/assets/icons/arrow-left-square.svg` and `arrow-r
 The overview validation test uses Node.js 24's built-in TypeScript support and test runner.
 
 ```sh
-node --test tools/portfolio/test_overview.mjs
+node --test tools/portfolio/test_overview.mjs tools/portfolio/test_selection.mjs
 python tools/photography/test_generate.py
 php tools/photography/test_catalog.php
 npm run lint

@@ -1,5 +1,5 @@
 import React, {lazy, Suspense, useEffect, useState} from 'react';
-import {Route, Routes} from 'react-router';
+import {Route, Routes, useMatch} from 'react-router';
 import {ThemeProvider} from 'styled-components';
 import {GlobalStyles} from './css/GlobalStyles';
 import {darkTheme, lightTheme} from './css/theme';
@@ -17,9 +17,10 @@ import {AppWrapper, RouteLoading} from './css/App.styles';
 const ProjectsPage = lazy(() => import('./pages/projects/ProjectsPage'));
 const PortfolioPage = lazy(() => import('./pages/portfolio/PortfolioPage'));
 const MerchPage = lazy(() => import('./pages/merch/MerchPage'));
-const GuidesRoutes = lazy(() => import('./pages/guides/GuidesRoutes'));
+const GuidesPage = lazy(() => import('./pages/guides/GuidesPage'));
 
-const App: React.FC = () => {
+const App: React.FC<{guides?: React.ReactNode}> = ({guides}) => {
+    const inGuides = useMatch('/guides/*');
     const [colourMode, setColourMode] = useState<SavedTheme>(() => getSavedTheme() ?? 'dark');
     const [showCookieNotice, setShowCookieNotice] = useState(() => !hasVisitedBefore());
     const currentTheme = colourMode === 'dark' ? darkTheme : lightTheme;
@@ -42,7 +43,7 @@ const App: React.FC = () => {
         <ThemeProvider theme={currentTheme}>
             <GlobalStyles/>
             <ScrollRestoration/>
-            <AppWrapper>
+            <AppWrapper className="site-shell">
                 <Header toggleTheme={toggleTheme} profileImage={profileImage}/>
 
                 <Suspense fallback={<RouteLoading role="status">Loading page…</RouteLoading>}>
@@ -51,12 +52,12 @@ const App: React.FC = () => {
                         <Route path="/projects/" element={<ProjectsPage/>}/>
                         <Route path="/portfolio/*" element={<PortfolioPage/>}/>
                         <Route path="/merch/" element={<MerchPage/>}/>
-                        <Route path="/guides/*" element={<GuidesRoutes/>}/>
+                        <Route path="/guides/*" element={guides ?? <GuidesPage/>}/>
                         <Route path="/test/" element={<TestPage/>}/>
                         <Route path="*" element={<NotFoundPage/>}/>
                     </Routes>
                 </Suspense>
-                <Footer/>
+                {!inGuides && <Footer/>}
             </AppWrapper>
             {showCookieNotice && (
                 <CookieNotice onDismiss={() => {

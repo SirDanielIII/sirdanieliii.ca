@@ -26,9 +26,19 @@ __pycache__/
 *.sln
 *.sw?
 /src/assets/images/section_card/Archive/
-/public/projects/
+# Only project metadata and card icons belong in Git.
+!/public/projects/
+/public/projects/**
+!/public/projects/*/
+!/public/projects/*/project.json
+!/public/projects/*/icon.png
+!/public/projects/*/icon.webp
 /other/
 # Ignore everything in public/portfolio except JSON files
 /public/portfolio/**
 !/public/portfolio/**/
 !/public/portfolio/**/*.json
+# Track only JSON metadata inside guide photo folders at any depth.
+/public/guides/**/photos/**
+!/public/guides/**/photos/**/
+!/public/guides/**/photos/**/*.json

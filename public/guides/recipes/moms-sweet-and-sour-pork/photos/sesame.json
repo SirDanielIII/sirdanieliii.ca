@@ -1,0 +1,31 @@
+{
+  "filename": "sesame.jpg",
+  "preview_filename": "previews/preview-sesame.webp",
+  "title": "Toasted Sesame Seeds",
+  "description": "Glazed pork ribs topped with toasted sesame seeds.",
+  "alt": "Glazed pork ribs topped with toasted sesame seeds",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 13425031
+    },
+    "image": {
+      "width": 6240,
+      "height": 4160
+    },
+    "capture": {
+      "date_taken": "2022-03-26T15:46:34",
+      "camera": "FUJIFILM X-T4",
+      "f_stop": 4.0,
+      "exposure_time_seconds": 0.016666666666666666,
+      "iso_speed": 2500,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 80.0,
+      "max_aperture_apex": 4.0,
+      "metering_mode": "Pattern",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 120.0
+    }
+  }
+}

@@ -130,12 +130,15 @@ def display_title(path):
 
 def original_path(path, categories):
     resolved = path.resolve(strict=True)
-    if (path.is_symlink() or path.parent.is_symlink() or (resolved.parent != PUBLIC.resolve() and (resolved.parent.parent != ROOT.resolve()
-            or resolved.parent.name not in categories)) or resolved.parent.is_symlink()
+    folder = resolved.parent
+    portfolio = folder.parent == ROOT.resolve() and folder.name in categories
+    guide = (folder.name == "photos" and folder.is_relative_to(PUBLIC.resolve() / "guides")
+             and (folder.parent / "index.html").is_file())
+    if (path.is_symlink() or path.parent.is_symlink() or not (folder == PUBLIC.resolve() or portfolio or guide)
             or not resolved.is_file() or resolved.suffix.lower() not in EXTENSIONS
             or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_. ()-]*", resolved.name)
             or ".." in resolved.name):
-        raise ValueError("Use an original in public/ or directly inside a configured photography category.")
+        raise ValueError("Use an original in public/, a configured photography category or a guide's photos/ folder.")
     if any(other != resolved and other.suffix.lower() in EXTENSIONS and other.stem.lower() == resolved.stem.lower()
            for other in resolved.parent.iterdir() if other.is_file()):
         raise ValueError("Originals in one category must have unique basenames so their JSON and previews cannot collide.")

@@ -1,0 +1,56 @@
+{
+  "title": "Walking Adventure",
+  "description": "A clone of Trap Adventure 2 I made for my Grade 10 final computer science assignment.",
+  "tags": [
+    "Video Game",
+    "Processing 3",
+    "Platformer",
+    "Ragebait",
+    "Trap Adventure 2 Clone"
+  ],
+  "actions": {
+    "download": "https://github.com/SirDanielIII/WalkingAdventure/releases/download/1.02/WalkingAdventure-v1.02.zip",
+    "github": "https://github.com/SirDanielIII/WalkingAdventure"
+  },
+  "window": {
+    "embed": "embed/index.html",
+    "paragraphs": [
+      "Dodge traps across three levels with 20 lives, or try Last Chance with just one life."
+    ],
+    "controls": {
+      "Walk left": "A or ←",
+      "Walk right": "D or →",
+      "Jump": "W or ↑",
+      "Crouch": "S or ↓",
+      "Pause": "P"
+    },
+    "note": "You must select Arrow Key Controls in the Settings menu to switch from WASD controls."
+  },
+  "thumbnail": "icon.png",
+  "thumbnailAlt": "A pixel art adventurer in a green shirt and brown hat.",
+  "showThumbnailBackground": false,
+  "version": "1.02",
+  "lastUpdated": "2026-12-20",
+  "colors": {
+    "light": {
+      "title": "#903E1C",
+      "version": "#99512D",
+      "background": "#FFF6E8",
+      "description": "#39281D",
+      "accent": "#994A22",
+      "border": "#DC9868",
+      "tagBackground": "#F7D8B5",
+      "tagText": "#542B15"
+    },
+    "dark": {
+      "title": "#FFB982",
+      "version": "#E59B67",
+      "background": "#2A1A13",
+      "description": "#F6E5D6",
+      "accent": "#EFA16C",
+      "border": "#895032",
+      "tagBackground": "#603923",
+      "tagText": "#FFE8CB"
+    }
+  }
+}

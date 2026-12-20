@@ -23,7 +23,7 @@ export const PurchaseDialog = styled.dialog`
 
     h2 {
         margin-top: 0.8rem;
-        color: ${({theme}) => theme.mode === 'dark' ? theme.colors.highlight4 : '#16784f'};
+        color: ${({theme}) => theme.colors.merchAccent};
         font-size: 2rem;
         font-weight: 400;
         line-height: 1.15;

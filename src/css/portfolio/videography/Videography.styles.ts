@@ -15,12 +15,12 @@ export const WorkGrid = styled.div`
 
 export const VideoEntryFrame = styled.article`
     min-width: 0;
-    h3, h4, h5 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 1.6rem; line-height: 1.22; margin: 0.55rem 0; }
+    h3, h4, h5 { font-weight: 400; font-size: 1.6rem; line-height: 1.22; margin: 0.55rem 0; }
     .video-copy { padding-top: 1rem; overflow-wrap: anywhere; }
     .video-description { color: var(--portfolio-muted); font-size: 0.95rem; margin-bottom: 0.8rem; }
     .video-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
     .video-actions .text-link { font-size: 0.85rem; }
-    .video-date { font-size: 0.75rem; color: var(--portfolio-muted); }
+    .video-date { font-size: 0.75rem; color: var(--portfolio-accent); }
     &[data-feature='true'] {
         grid-column: 1 / -1;
         display: grid;

@@ -12,7 +12,7 @@ export const GlobalStyles = createGlobalStyle`
         --merch-card-buttonText: initial;
     }
 
-    *, *::before, *::after {
+    :where(html:not([data-guide])) *, *::before, *::after {
         box-sizing: border-box;
         margin: 0;
         padding: 0;
@@ -21,22 +21,21 @@ export const GlobalStyles = createGlobalStyle`
     html {
         /* Keep centered content from shifting when a route does not need a scrollbar. */
         overflow-y: scroll;
-        scrollbar-gutter: stable;
     }
 
-    html, body {
+    html:where(:not([data-guide])), :where(html:not([data-guide])) body {
         height: 100%;
         background: ${({theme}) => theme.colors.background1};
         color: ${({theme}) => theme.colors.text};
         font-family: ${({theme}) => theme.fonts.regular};
     }
 
-    a {
+    :where(html:not([data-guide])) a {
         color: inherit;
         text-decoration: none;
     }
 
-    button {
+    :where(html:not([data-guide])) button {
         font: inherit;
         cursor: pointer;
         background: none;

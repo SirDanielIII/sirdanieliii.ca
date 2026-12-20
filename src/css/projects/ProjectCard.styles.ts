@@ -1,7 +1,9 @@
-import styled from 'styled-components';
+import styled, {css} from 'styled-components';
+import {monochromeIcon} from '../icon.styles';
 
 export interface CardPalette {
     title: string;
+    version: string;
     background: string;
     description: string;
     accent: string;
@@ -10,47 +12,42 @@ export interface CardPalette {
     tagText: string;
 }
 
-export const Card = styled.article<{ $palette: CardPalette }>`
+// Keep the loading skeleton aligned with real cards at both container widths.
+export const cardGeometry = css`
     width: 100%;
     min-width: 0;
-    min-height: 0;
     aspect-ratio: 484 / 920;
     container-type: inline-size;
+    border-radius: 20px;
+`;
+
+export const Card = styled.article<{ $palette: CardPalette }>`
+    ${cardGeometry};
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    overflow: clip;
     border: clamp(3px, 0.3vw, 5px) solid ${({$palette}) => $palette.border};
     background: ${({$palette}) => $palette.background};
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.18);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
-
-    &:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 22px 44px rgba(0, 0, 0, 0.24);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        transition: none;
-
-        &:hover {
-            transform: none;
-        }
-    }
 `;
 
-export const Artwork = styled.div<{ $background: string }>`
-    position: relative;
+export const artworkGeometry = css`
     width: 76%;
     margin: clamp(1.25rem, 8.25cqw, 2.5rem) auto 0;
-    flex: 0 0 auto;
     aspect-ratio: 1;
-    overflow: hidden;
-    background: ${({$background}) => $background};
 
     @container (max-width: 19rem) {
         width: 68%;
         margin-top: 6cqw;
     }
+`;
+
+export const Artwork = styled.div<{ $background: string }>`
+    ${artworkGeometry};
+    position: relative;
+    flex: 0 0 auto;
+    overflow: hidden;
+    background: ${({$background}) => $background};
 `;
 
 export const ThumbnailImg = styled.img`
@@ -72,14 +69,12 @@ export const ArtworkPlaceholder = styled.div<{ $color: string }>`
 `;
 
 export const Content = styled.div`
-    flex: 1;
+    flex: 1 0 auto;
     min-width: 0;
-    min-height: 0;
     padding: clamp(0.7rem, 4.1cqw, 1.25rem) clamp(1.2rem, 8.25cqw, 2.5rem) clamp(0.65rem, 3.3cqw, 1rem);
     display: flex;
     flex-direction: column;
     align-items: center;
-    overflow: hidden;
     text-align: center;
 `;
 
@@ -121,13 +116,12 @@ export const Description = styled.p<{ $color: string }>`
 
 export const Tags = styled.ul`
     width: 100%;
-    max-height: clamp(3.5rem, 17cqw, 5rem);
+    flex-shrink: 0;
     margin-top: clamp(0.75rem, 5cqw, 1.5rem);
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: clamp(0.4rem, 2.5cqw, 0.75rem);
-    overflow: hidden;
     list-style: none;
 `;
 
@@ -159,11 +153,13 @@ export const Actions = styled.ul`
 `;
 
 export const ActionItem = styled.li`
-    flex: 1 1 clamp(3.75rem, 17cqw, 5rem);
+    flex: 1 1 0;
     max-width: clamp(5.5rem, 25cqw, 7.75rem);
 `;
 
 export const ActionLink = styled.a<{ $background: string; $border: string }>`
+    width: 100%;
+    color: ${({theme}) => theme.colors.text};
     min-height: clamp(3rem, 15.4cqw, 4.65rem);
     display: flex;
     align-items: center;
@@ -199,6 +195,10 @@ export const ActionIcon = styled.img`
     width: clamp(2rem, 10.25cqw, 3.1rem);
     height: clamp(2rem, 10.25cqw, 3.1rem);
     object-fit: contain;
+`;
+
+export const PlayIcon = styled(ActionIcon)`
+    ${monochromeIcon}
 `;
 
 export const LastUpdated = styled.p<{ $color: string }>`

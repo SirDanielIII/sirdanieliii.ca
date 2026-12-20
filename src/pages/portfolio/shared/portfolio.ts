@@ -1,5 +1,8 @@
 import {createContext, useContext} from 'react';
 
+const media = ['photography', 'videography', 'short-films'] as const;
+export type PortfolioMedium = typeof media[number];
+
 interface OverviewImage {
     image: string;
     alt?: string;
@@ -9,7 +12,7 @@ interface OverviewImage {
 export interface PortfolioContent {
     portfolio: {name: string; about: [string, string]; email: string};
     portfolioSpotlight: {primary: OverviewImage & {alt: string}; secondary: OverviewImage & {alt: string}};
-    collections: (OverviewImage & {id: 'photography' | 'videography' | 'short-films'; title: string; label: string; description: string})[];
+    collections: (OverviewImage & {id: PortfolioMedium; title: string; label: string; description: string})[];
 }
 
 /** Resolve relative image paths beside portfolio.json, independent of the page route. */
@@ -31,7 +34,7 @@ function isOverviewImage(value: unknown): value is OverviewImage {
 
 function isCollection(value: unknown): value is PortfolioContent['collections'][number] {
     return isObject(value) && isOverviewImage(value)
-        && (value.id === 'photography' || value.id === 'videography' || value.id === 'short-films')
+        && media.some(id => id === value.id)
         && typeof value.title === 'string' && typeof value.label === 'string' && typeof value.description === 'string';
 }
 

@@ -15,11 +15,12 @@
   "thumbnail": "icon.png",
   "thumbnailAlt": "A hand-drawn red heart outlined in dark burgundy.",
   "showThumbnailBackground": false,
-  "version": "1.0.0",
-  "lastUpdated": "2025-02-14",
+  "version": "1.1.0",
+  "lastUpdated": "2026-12-19",
   "colors": {
     "light": {
       "title": "#D61C4E",
+      "version": "#AF345F",
       "background": "#FFF0F5",
       "description": "#351A23",
       "accent": "#A83046",
@@ -29,6 +30,7 @@
     },
     "dark": {
       "title": "#FFB6C1",
+      "version": "#F28FA9",
       "background": "#2B1A1F",
       "description": "#F0DDE2",
       "accent": "#C36A83",

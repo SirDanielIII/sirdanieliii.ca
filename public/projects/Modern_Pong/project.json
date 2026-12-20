@@ -1,0 +1,59 @@
+{
+  "title": "Modern Pong",
+  "description": "Two players, one keyboard, first to seven wins. Featuring power-ups, four (stolen) soundtracks, and a high-speed God Mode.",
+  "tags": [
+    "Video Game",
+    "Processing 3",
+    "Multiplayer",
+    "Pong Clone"
+  ],
+  "actions": {
+    "download": "https://github.com/SirDanielIII/Modern_Pong/releases/download/v1.1/Modern_Pong-v1.1.zip",
+    "github": "https://github.com/SirDanielIII/Modern_Pong"
+  },
+  "window": {
+    "embed": "embed/index.html",
+    "paragraphs": [
+      "Once your power bar passes the yellow line, hold Defend for a taller, faster paddle. Fill it to the green line to Attack."
+    ],
+    "controls": {
+      "Left player · Move up": "W",
+      "Left player · Move down": "S",
+      "Left player · Attack": "D",
+      "Left player · Defend": "A",
+      "Right player · Move up": "↑",
+      "Right player · Move down": "↓",
+      "Right player · Attack": "←",
+      "Right player · Defend": "→",
+      "Communism": "? ? ?",
+      "Pause": "Space"
+    }
+  },
+  "thumbnail": "icon.png",
+  "thumbnailAlt": "Orange and blue shards collide at the centre of the Modern Pong court.",
+  "showThumbnailBackground": false,
+  "version": "1.1",
+  "lastUpdated": "2026-12-20",
+  "colors": {
+    "light": {
+      "title": "#234992",
+      "version": "#3963A6",
+      "background": "#F1F6FF",
+      "description": "#202F4B",
+      "accent": "#A84016",
+      "border": "#8DAFE4",
+      "tagBackground": "#D4E5FF",
+      "tagText": "#15366C"
+    },
+    "dark": {
+      "title": "#9AC6FF",
+      "version": "#79A8EB",
+      "background": "#101C36",
+      "description": "#DEE9FF",
+      "accent": "#FFAA73",
+      "border": "#395F9F",
+      "tagBackground": "#263E69",
+      "tagText": "#DFECFF"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import styled from 'styled-components';
 import {MediaSection, VideoPoster} from '../media/Media.styles';
 import {mediaAction} from '../shared/MediaAction.styles';
+import {Eyebrow} from '../shared/PortfolioTypography.styles';
 
 export const FeaturedFilmFrame = styled.section`
     margin: 0;
@@ -11,8 +12,8 @@ export const FeaturedFilmFrame = styled.section`
         position: absolute;
         left: 1.25rem;
         top: 1.25rem;
-        color: #fff;
-        background: #111d;
+        color: ${({theme}) => theme.colors.background1};
+        background: ${({theme}) => theme.colors.gold};
         padding: 0.5rem 0.75rem;
         font-size: 0.65rem;
         letter-spacing: 0.18em;
@@ -26,6 +27,7 @@ export const FeaturedFilmFrame = styled.section`
         gap: 3rem;
         padding: 1.75rem 0 0;
     }
+    ${Eyebrow} { color: ${({theme}) => theme.colors.gold}; }
     h2 { font-size: clamp(2.75rem, 6vw, 5rem); line-height: 1.1; letter-spacing: -0.045em; margin: 0.6rem 0; }
     .feature-synopsis { color: var(--portfolio-muted); font-size: 1rem; }
     .feature-actions { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; margin-top: 0.75rem; }
@@ -48,6 +50,7 @@ export const FilmEntryFrame = styled.article`
     scroll-margin-top: 7rem;
     .film-copy { min-width: 0; overflow-wrap: anywhere; }
     .film-heading { grid-column: 1 / -1; }
+    .film-heading ${Eyebrow} { color: ${({theme}) => theme.colors.gold}; }
     .film-media { min-width: 0; }
     &[data-has-media='false'] .film-media:empty { display: none; }
     &[data-has-media='false'] .film-copy { grid-column: 1 / -1; }

@@ -11,7 +11,7 @@ export const Lightbox = styled.dialog`
         clip-path: inset(50%);
         white-space: nowrap;
     }
-    h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; }
+    h2 { font-weight: 400; }
     p { line-height: 1.75; }
     button:focus-visible {
         outline: 2px solid var(--portfolio-focus, ${({theme}) => theme.portfolio.photography.focus});

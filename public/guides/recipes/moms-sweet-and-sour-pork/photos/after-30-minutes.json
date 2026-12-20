@@ -1,0 +1,31 @@
+{
+  "filename": "after-30-minutes.jpg",
+  "preview_filename": "previews/preview-after-30-minutes.webp",
+  "title": "After 30 Minutes",
+  "description": "There was still liquid in the wok, so I turned the induction stove up to P and kept stirring.",
+  "alt": "Uncovered wok with sauce still pooling around the ribs and the stove set to P",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 11363030
+    },
+    "image": {
+      "width": 4160,
+      "height": 6240
+    },
+    "capture": {
+      "date_taken": "2022-03-26T15:32:56",
+      "camera": "FUJIFILM X-T4",
+      "f_stop": 5.0,
+      "exposure_time_seconds": 0.03333333333333333,
+      "iso_speed": 2500,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 33.0,
+      "max_aperture_apex": 1.0,
+      "metering_mode": "Pattern",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 50.0
+    }
+  }
+}

@@ -1,46 +1,22 @@
-import {useMemo, useState} from 'react';
-import {Link, useLocation, useNavigate, useSearchParams} from 'react-router';
+import {useMemo} from 'react';
+import {Link} from 'react-router';
 import {CollectionIntro, Eyebrow, GalleryMessage} from '../../../css/portfolio/shared/PortfolioTypography.styles';
 import {Filters} from '../../../css/portfolio/photography/Photography.styles';
 import {usePhotography} from './photography';
 import PhotographyGallery from './PhotographyGallery';
 import PhotoViewer from './PhotoViewer';
+import {resolvePhotoSelection, usePhotoSelection} from './usePhotoSelection';
 
 export default function PhotographySection() {
     const {data, status, retry} = usePhotography();
-    const [searchParams, setSearchParams] = useSearchParams();
-    const location = useLocation();
-    const navigate = useNavigate();
-    const [opener, setOpener] = useState<HTMLButtonElement | null>(null);
-    const viewerState = location.state as {photographyViewer?: boolean} | null;
+    const {opener, searchParams, requestedPhoto, openPhoto, closePhoto} = usePhotoSelection();
     const requestedCategory = searchParams.get('category') ?? '';
     const category = data?.categories.find(item => item.id === requestedCategory);
     const activeCategory = category?.id ?? '';
     const filtered = useMemo(() => activeCategory
         ? data?.photos.filter(photo => photo.category === activeCategory) ?? []
         : data?.photos ?? [], [data, activeCategory]);
-    const requestedPhoto = searchParams.get('photo');
-    // IDs are resolved against the loaded gallery, never used as client-supplied filesystem paths.
-    // A shared photo link still works if its category filter is missing or no longer matches.
-    const viewerItems = filtered.some(photo => photo.id === requestedPhoto) ? filtered : data?.photos ?? [];
-    const selectedIndex = viewerItems.findIndex(photo => photo.id === requestedPhoto);
-    const openPhoto = (id: string, button?: HTMLButtonElement) => {
-        if (button) setOpener(button);
-        const next = new URLSearchParams(searchParams);
-        next.set('photo', id);
-        // One history entry per viewer session: Back closes it; Next/Previous update that entry.
-        setSearchParams(next, {replace: Boolean(requestedPhoto), state: requestedPhoto ? viewerState : {photographyViewer: true}});
-    };
-    const closePhoto = () => {
-        if (viewerState?.photographyViewer) {
-            void navigate(-1);
-        } else {
-            // Closing a direct/shared URL must keep the visitor on Photography.
-            const next = new URLSearchParams(searchParams);
-            next.delete('photo');
-            setSearchParams(next, {replace: true});
-        }
-    };
+    const selection = data && resolvePhotoSelection(requestedPhoto, filtered, data.photos);
     const categoryUrl = (id: string) => {
         const next = new URLSearchParams(searchParams);
         next.delete('photo');
@@ -64,8 +40,8 @@ export default function PhotographySection() {
             <span role="status">{status === 'loading' ? 'Loading photography…' : status === 'error' ? 'Photography unavailable' : category?.status === 'coming-soon' ? 'Coming Soon' : `${String(filtered.length)} photographs`}</span>
         </Filters>
         {status === 'ready' && requestedCategory && !category && <GalleryMessage><p>This category was not found. Showing all work.</p></GalleryMessage>}
-        {status === 'ready' && requestedPhoto && selectedIndex < 0 && <GalleryMessage role="status"><p>This photograph is no longer available.</p><button type="button" onClick={closePhoto}>Return to gallery</button></GalleryMessage>}
+        {status === 'ready' && requestedPhoto && !selection && <GalleryMessage role="status"><p>This photograph is no longer available.</p><button type="button" onClick={closePhoto}>Return to gallery</button></GalleryMessage>}
         <PhotographyGallery key={activeCategory} items={filtered} category={category} status={status} retry={retry} onOpen={openPhoto} />
-        {selectedIndex >= 0 && <PhotoViewer items={viewerItems} index={selectedIndex} opener={opener} onNavigate={openPhoto} onClose={closePhoto} />}
+        {selection && <PhotoViewer items={selection.items} index={selection.index} opener={opener} onNavigate={openPhoto} onClose={closePhoto} />}
     </>;
 }

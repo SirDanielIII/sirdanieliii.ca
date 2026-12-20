@@ -4,7 +4,7 @@ import styled from 'styled-components';
 export const Page = styled.main`
     flex: 1;
     width: 100%;
-    padding: 140px 20px 60px;
+    padding: 60px 20px;
     display: flex;
     align-items: center;
     justify-content: center;

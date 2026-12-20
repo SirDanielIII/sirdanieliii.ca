@@ -53,7 +53,7 @@ Fonts, spacing, dimensions, borders, and popup colours are shared component styl
 
 ## Basic card colours
 
-To change **every card**, edit `cardColours` inside `export const merch` in `src/pages/merch/merch.ts`. Replace the empty object with any of these seven keys:
+To change **every card**, edit `merch.cardColours` in `src/pages/merch/merch.ts`. The shared settings already specify price and button colours. This example shows all seven supported keys.
 
 ```ts
 cardColours: {
@@ -99,9 +99,9 @@ Keep `dialog.message` as the fallback when the link is not selected. For an alwa
 
 ## Native missing-file error
 
-The upload-schedule item uses `action: 'file-not-found'`, with no `dialog` or `link`. It navigates to a randomly generated, nonexistent `blob:` URL in the current tab. No files on the visitor's device are accessed or deleted.
+The upload-schedule item uses `action: 'file-not-found'`, with no `dialog` or `link`. It navigates the current tab to `blob:<site origin>/HA_YOU_THOUGHT`. This fixed address has no associated blob. The action does not access or delete files on the visitor's device.
 
-In the Chrome version tested, this displays the browser's own error page: “Your file couldn’t be accessed” with `ERR_FILE_NOT_FOUND`. Older versions use “Your file was not found”; wording and appearance depend on the browser. The address is a generated `blob:` URL, not a downloadable PDF or an HTTP 404 endpoint.
+Chrome can display its own error page with `ERR_FILE_NOT_FOUND`. The wording and appearance depend on the browser.
 
 Browser Back returns to merch. Refresh retries the missing file and still fails. To switch back to a popup or link, replace `action` with `dialog` or `link`. It works without PHP.
 

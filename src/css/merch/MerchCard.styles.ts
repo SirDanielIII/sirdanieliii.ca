@@ -5,7 +5,7 @@ export const Card = styled.article`
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border: 1px solid ${({theme}) => theme.mode === 'dark' ? '#353535' : '#dedede'};
+    border: 1px solid ${({theme}) => theme.colors.merchBorder};
     border-radius: 18px;
     background: var(--merch-card-background, ${({theme}) => theme.colors.background2});
     color: var(--merch-card-text, ${({theme}) => theme.colors.text});
@@ -100,7 +100,7 @@ export const PriceBlock = styled.div`
 `;
 
 export const Price = styled.p`
-    color: var(--merch-card-price, ${({theme}) => theme.mode === 'dark' ? theme.colors.highlight4 : '#16784f'});
+    color: var(--merch-card-price, ${({theme}) => theme.colors.merchAccent});
     font-size: 1.8rem;
     line-height: 1.15;
 `;

@@ -41,7 +41,9 @@ function persistPositions(positions: Positions) {
 
 /** Restore visited pages, refreshes and history entries, including asynchronously loaded content. */
 export default function ScrollRestoration() {
-    const {pathname, search, hash, key} = useLocation();
+    const location = useLocation();
+    const {pathname, search, hash, key} = location;
+    const {guideTop, guideSection} = (location.state ?? {}) as {guideTop?: boolean; guideSection?: string};
     const navigationType = useNavigationType();
     const positions = useRef<Positions | null>(null);
     const previous = useRef<{pathname: string; hash: string; position: Position} | null>(null);
@@ -55,14 +57,16 @@ export default function ScrollRestoration() {
     useLayoutEffect(() => {
         const saved = positions.current ??= readPositions();
         // Header links and collection links use both trailing-slash forms of the same routes.
-        const pagePath = pathname.replace(/\/+$/, '') || '/';
+        const pagePath = pathname.replace(/\/+(?:index\.html)?$/, '') || '/';
         const url = pagePath + search + hash;
         const entryKey = key + ':' + url;
         const last = previous.current;
         const samePage = last?.pathname === pagePath;
         const newAnchor = Boolean(hash && hash !== last?.hash);
+        const guide = pagePath.startsWith('/guides/');
+        const openingGuide = guide && !samePage && navigationType === NavigationType.Push;
         const target = saved.entries[entryKey]
-            ?? ((!last || !samePage) && (!newAnchor || navigationType === NavigationType.Pop || !last)
+            ?? (!openingGuide && (!last || !samePage) && (!newAnchor || navigationType === NavigationType.Pop || !last)
                 ? saved.pages[url] ?? (!hash ? saved.pages[pagePath] : undefined) : undefined)
             ?? (samePage && !newAnchor ? last.position : undefined);
         const current = {pathname: pagePath, hash, position: target ?? windowPosition()};
@@ -70,8 +74,9 @@ export default function ScrollRestoration() {
         let restoring = true;
         let frame = 0;
         let persistTimer: number | undefined;
-        let anchor: string | null = null;
-        if (!target && hash) {
+        // A chapter request is for the initial visit. Reload and Back use the saved position.
+        let anchor = openingGuide ? guideSection : undefined;
+        if (!anchor && !target && hash) {
             try { anchor = decodeURIComponent(hash.slice(1)); }
             catch { /* Ignore malformed anchors. */ }
         }
@@ -100,7 +105,7 @@ export default function ScrollRestoration() {
             if (anchor) {
                 const element = document.getElementById(anchor);
                 if (!element) return;
-                element.scrollIntoView({block: 'start', behavior: 'instant'});
+                element.scrollIntoView({block: 'start', behavior: openingGuide ? 'auto' : 'instant'});
                 finish();
                 return;
             }
@@ -128,7 +133,14 @@ export default function ScrollRestoration() {
         window.addEventListener('wheel', stopOnIntent, {passive: true});
         window.addEventListener('touchstart', stopOnIntent, {passive: true});
         window.addEventListener('keydown', stopOnIntent);
-        attempt();
+        if (guideTop && samePage && navigationType === NavigationType.Replace) {
+            // Reselecting the current guide returns to the top in the same history entry.
+            finish();
+            window.scrollTo({top: 0, behavior: 'auto'});
+        } else if (guide && samePage && newAnchor) {
+            // Leave ordinary in-page anchors in control.
+            finish();
+        } else attempt();
 
         return () => {
             // Scroll events/click capture retain the outgoing position before React replaces its DOM.
@@ -149,7 +161,7 @@ export default function ScrollRestoration() {
             window.removeEventListener('touchstart', stopOnIntent);
             window.removeEventListener('keydown', stopOnIntent);
         };
-    }, [pathname, search, hash, key, navigationType]);
+    }, [pathname, search, hash, key, navigationType, guideTop, guideSection]);
 
     return null;
 }

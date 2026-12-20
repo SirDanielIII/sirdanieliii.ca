@@ -1,0 +1,53 @@
+{
+  "title": "Snooze. Lose. Repeat",
+  "description": "A 2D ragebait platformer featuring deceptive traps, sarcastic dialogue, and four challenging levels on a stupidly difficult journey to school.",
+  "tags": ["Video Game", "C++", "Raylib", "Platformer", "Ragebait"],
+  "version": "1.2",
+  "lastUpdated": "2026-12-08",
+  "thumbnail": "icon.png",
+  "thumbnailAlt": "A pixel art portrait of a brown-haired character in a navy jacket.",
+  "showThumbnailBackground": false,
+  "actions": {
+    "download": "snooze-lose-repeat.exe",
+    "github": "https://github.com/SirDanielIII/snooze-loose-repeat"
+  },
+  "window": {
+    "embed": "embed/snooze-lose-repeat.html",
+    "paragraphs": [
+      "Just how far are you willing to go in order to make it to class?"
+    ],
+    "launchLabel": "Play in browser",
+    "controls": {
+      "Move left": "A or ←",
+      "Move right": "D or →",
+      "Jump": "Space or W or ↑",
+      "Crouch": "Shift or S or ↓",
+      "Climb": "W or ↑",
+      "Interact": "E",
+      "Pause": "Esc or P"
+    },
+    "note": ""
+  },
+  "colors": {
+    "light": {
+      "title": "#422F67",
+      "version": "#7051A8",
+      "background": "#F6F3FF",
+      "description": "#29223B",
+      "accent": "#60459C",
+      "border": "#B4A3DD",
+      "tagBackground": "#E3DBF7",
+      "tagText": "#382957"
+    },
+    "dark": {
+      "title": "#E3D8FF",
+      "version": "#AD95E3",
+      "background": "#19162C",
+      "description": "#E3DFEF",
+      "accent": "#C1ABFF",
+      "border": "#594688",
+      "tagBackground": "#413460",
+      "tagText": "#F6F2FF"
+    }
+  }
+}

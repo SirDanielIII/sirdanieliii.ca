@@ -1,21 +1,16 @@
-import type {ProjectData} from './types';
-
-import React from 'react';
-
+import {memo, useId} from 'react';
+import {Link, useLocation} from 'react-router';
 import {useTheme} from 'styled-components';
-
+import ProjectWindow from './ProjectWindow';
+import {formatDate, formatVersion, projectAssetUrl, projectWindowSearch} from './projects';
+import type {ProjectData} from './types';
 import downloadBlack from '../../assets/icons/download-black.svg';
-
 import downloadWhite from '../../assets/icons/download-white.svg';
-
 import githubBlack from '../../assets/icons/github-black.svg';
-
 import githubWhite from '../../assets/icons/github-white.svg';
-
 import linkBlack from '../../assets/icons/link-black.svg';
-
 import linkWhite from '../../assets/icons/link-white.svg';
-
+import playIcon from '../../assets/icons/play.svg';
 import {
     type CardPalette,
     Card,
@@ -33,42 +28,24 @@ import {
     ActionItem,
     ActionLink,
     ActionIcon,
+    PlayIcon,
     LastUpdated,
 } from '../../css/projects/ProjectCard.styles';
 
 interface ProjectCardProps {
     project: ProjectData;
+    selected: boolean;
 }
 
-const isAbsoluteUrl = (value: string) => /^(?:[a-z][a-z\d+.-]*:|\/)/i.test(value);
-
-const projectAssetUrl = (folder: string, asset: string) => {
-    if (isAbsoluteUrl(asset)) {
-        return asset;
-    }
-
-    const encodedFolder = encodeURIComponent(folder);
-    const encodedAsset = asset.split('/').map(encodeURIComponent).join('/');
-    return `/projects/${encodedFolder}/${encodedAsset}`;
-};
-
-const formatVersion = (version: string) => /^v/i.test(version) ? version : `v${version}`;
-
-const formatDate = (date?: string) => {
-    if (!date) {
-        return null;
-    }
-
-    const isoDate = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
-    return isoDate ? `${isoDate[2]}/${isoDate[3]}/${isoDate[1]}` : date;
-};
-
-const ProjectCard: React.FC<ProjectCardProps> = ({project}) => {
+function ProjectCard({project, selected}: ProjectCardProps) {
+    const openerId = useId();
+    const {search, hash} = useLocation();
     const theme = useTheme();
     const isDarkMode = theme.mode === 'dark';
     const scheme = isDarkMode ? project.colors.dark : project.colors.light;
     const palette: CardPalette = {
         title: scheme.title,
+        version: scheme.version ?? scheme.accent ?? scheme.title,
         background: scheme.background,
         description: scheme.description,
         accent: scheme.accent ?? scheme.title,
@@ -84,8 +61,13 @@ const ProjectCard: React.FC<ProjectCardProps> = ({project}) => {
         ? {download: downloadWhite, github: githubWhite, visit: linkWhite}
         : {download: downloadBlack, github: githubBlack, visit: linkBlack};
     const updatedDate = formatDate(project.lastUpdated);
+    const version = project.version && formatVersion(project.version);
     const actions = project.actions ?? {};
-    const hasActions = [actions.download, actions.github, actions.visit].some(Boolean);
+    const thumbnail = project.thumbnail ? projectAssetUrl(project.folder, project.thumbnail) : undefined;
+    const download = actions.download && projectAssetUrl(project.folder, actions.download);
+    const embed = project.window?.embed && projectAssetUrl(project.folder, project.window.embed);
+    const hasActions = [download, actions.github, actions.visit, project.window].some(Boolean);
+    const playLabel = `${project.window?.launchLabel ?? 'Play in browser'} – ${project.title}`;
     const artworkBackground = project.thumbnail && project.showThumbnailBackground === false
         ? 'transparent'
         : palette.tagBackground;
@@ -93,9 +75,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({project}) => {
     return (
         <Card $palette={palette}>
             <Artwork $background={artworkBackground}>
-                {project.thumbnail ? (
+                {thumbnail ? (
                     <ThumbnailImg
-                        src={projectAssetUrl(project.folder, project.thumbnail)}
+                        src={thumbnail}
                         alt={project.thumbnailAlt ?? `${project.title} project artwork`}
                         loading="lazy"
                     />
@@ -108,8 +90,8 @@ const ProjectCard: React.FC<ProjectCardProps> = ({project}) => {
 
             <Content>
                 <Title $color={palette.title}>{project.title}</Title>
-                {project.version && (
-                    <Version $color={palette.accent}>{formatVersion(project.version)}</Version>
+                {version && (
+                    <Version $color={palette.version}>{version}</Version>
                 )}
                 <Description $color={palette.description}>{project.description}</Description>
 
@@ -131,10 +113,34 @@ const ProjectCard: React.FC<ProjectCardProps> = ({project}) => {
                     <CardFooter>
                         {hasActions && (
                             <Actions aria-label={`${project.title} links`}>
-                                {actions.download && (
+                                {project.window && (
                                     <ActionItem>
                                         <ActionLink
-                                            href={projectAssetUrl(project.folder, actions.download)}
+                                            as={Link}
+                                            id={openerId}
+                                            to={{search: projectWindowSearch(search, project.folder), hash}}
+                                            state={{projectWindow: true}}
+                                            aria-haspopup="dialog"
+                                            aria-label={embed ? playLabel : `View details for ${project.title}`}
+                                            $background={embed ? theme.colors.greenFill : actionBackgrounds.visit}
+                                            $border={embed ? theme.colors.greenBorder : palette.border}
+                                        >
+                                            {embed ? (
+                                                <PlayIcon src={playIcon} alt="" aria-hidden="true"/>
+                                            ) : (
+                                                <ActionIcon as="svg" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+                                                    <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" strokeWidth="2"/>
+                                                    <circle cx="16" cy="10" r="2"/>
+                                                    <path d="M14 14h4v10h-4z"/>
+                                                </ActionIcon>
+                                            )}
+                                        </ActionLink>
+                                    </ActionItem>
+                                )}
+                                {download && (
+                                    <ActionItem>
+                                        <ActionLink
+                                            href={download}
                                             download
                                             aria-label={`Download ${project.title}`}
                                             title={`Download ${project.title}`}
@@ -183,8 +189,20 @@ const ProjectCard: React.FC<ProjectCardProps> = ({project}) => {
                     </CardFooter>
                 )}
             </Content>
+            {selected && project.window && (
+                <ProjectWindow
+                    project={project}
+                    palette={palette}
+                    thumbnail={thumbnail}
+                    download={download}
+                    embed={embed}
+                    version={version}
+                    updatedDate={updatedDate}
+                    openerId={openerId}
+                />
+            )}
         </Card>
     );
-};
+}
 
-export default ProjectCard;
+export default memo(ProjectCard);

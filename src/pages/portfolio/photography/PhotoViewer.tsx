@@ -5,10 +5,13 @@ import ViewerImage from '../../../shared/media/ViewerImage';
 import {useImageViewer} from '../../../shared/media/useImageViewer';
 import ViewerNavigation from '../../../shared/media/ViewerNavigation';
 
+export type ViewerPhoto = Pick<Photo, 'id' | 'src' | 'alt' | 'title' | 'category_title' | 'description' | 'width' | 'height'>
+    & Partial<Pick<Photo, 'metadata'>>;
+
 export default function PhotoViewer({items, index, opener, onNavigate, onClose}: {
-    items: Photo[];
+    items: ViewerPhoto[];
     index: number;
-    opener: HTMLButtonElement | null;
+    opener: HTMLElement | null;
     onNavigate?: (id: string) => void;
     onClose: () => void;
 }) {
@@ -39,7 +42,8 @@ export default function PhotoViewer({items, index, opener, onNavigate, onClose}:
                 </header>
                 <div className="viewer-metadata">
                     <p>{selected.description || 'No description added.'}</p>
-                    <dl>{metadataRows(selected).map(([label, value]) => <Fragment key={label}><dt>{label}</dt><dd>{value}</dd></Fragment>)}</dl>
+                    {selected.metadata && <dl>{metadataRows({metadata: selected.metadata}).map(([label, value]) =>
+                        <Fragment key={label}><dt>{label}</dt><dd>{value}</dd></Fragment>)}</dl>}
                 </div>
             </aside>
         </Lightbox>

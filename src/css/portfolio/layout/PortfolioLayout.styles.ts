@@ -1,13 +1,13 @@
 import styled, {css} from 'styled-components';
 import {monochromeIcon} from '../../icon.styles';
-import type {PortfolioMedium} from '../../theme';
+import type {PortfolioMedium} from '../../../pages/portfolio/shared/portfolio';
 
 export const Page = styled.main<{$medium?: PortfolioMedium}>`
     ${({$medium}) => ($medium === 'videography' || $medium === 'short-films') && css`
         --portfolio-divider-space: 2.5rem;
         @media (max-width: 700px) { --portfolio-divider-space: 2rem; }
     `}
-    --portfolio-accent: ${({theme}) => theme.portfolioBase.accent};
+    --portfolio-accent: ${({theme}) => theme.colors.pink};
     --portfolio-muted: ${({theme}) => theme.portfolioBase.muted};
     --portfolio-line: ${({theme}) => theme.portfolioBase.border};
     --portfolio-panel: ${({theme}) => theme.portfolioBase.surface};
@@ -34,15 +34,16 @@ export const Page = styled.main<{$medium?: PortfolioMedium}>`
     width: 100%;
     max-width: 1240px;
     margin: 0 auto;
-    padding: 9rem 2rem 0;
+    padding: 4rem 2rem 0;
+    color: ${({theme}) => theme.colors.bodyText};
     h1,
     h2,
     h3 {
-        font-family: Georgia, 'Times New Roman', serif;
         font-weight: 400;
     }
     em {
         color: var(--portfolio-accent);
+        font-style: normal;
         font-weight: 400;
     }
     p {
@@ -104,7 +105,7 @@ export const Page = styled.main<{$medium?: PortfolioMedium}>`
         }
     }
     @media (max-width: 700px) {
-        padding: 7rem 1.25rem 0;
+        padding: 2.5rem 1.25rem 0;
     }
 `;
 

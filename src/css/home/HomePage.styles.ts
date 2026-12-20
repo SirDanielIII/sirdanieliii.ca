@@ -2,7 +2,7 @@ import styled from 'styled-components';
 import {monochromeIcon} from '../icon.styles';
 
 export const MainContent = styled.main`
-    margin-top: 80px; /* Space for fixed header */
+    flex: 1;
 `;
 
 export const AboutMeSection = styled.section`

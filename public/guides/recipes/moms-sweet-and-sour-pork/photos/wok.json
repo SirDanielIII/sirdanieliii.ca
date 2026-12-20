@@ -1,0 +1,31 @@
+{
+  "filename": "wok.jpg",
+  "preview_filename": "previews/preview-wok.webp",
+  "title": "Ready to Stir-Fry",
+  "description": "I set out the oil and a plate for the ribs before turning on the stove.",
+  "alt": "Marinated ribs, oil and an empty plate beside the wok on the stove",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 10472824
+    },
+    "image": {
+      "width": 6240,
+      "height": 4160
+    },
+    "capture": {
+      "date_taken": "2022-03-26T14:29:29",
+      "camera": "FUJIFILM X-T4",
+      "f_stop": 5.6,
+      "exposure_time_seconds": 0.016666666666666666,
+      "iso_speed": 3200,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 33.0,
+      "max_aperture_apex": 1.0,
+      "metering_mode": "Pattern",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 50.0
+    }
+  }
+}

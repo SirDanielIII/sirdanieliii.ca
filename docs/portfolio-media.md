@@ -20,7 +20,7 @@ python tools/portfolio_media/previews.py
 
 Non-WebP posters, stills and logos get a maximum 1600px WebP at quality 82 under `previews/`, retaining the full composition and EXIF orientation. Originals are untouched. Thumbnails always use their original files: preview generation and runtime detection skip thumbnails. Existing WebP artwork is used directly; missing previews fall back to originals. Unchanged previews are reused; add `--force` to regenerate them. Preview generation never rewrites source JSON or compiles website code.
 
-Build/deploy once for website code changes with `npm run build`. Copy the complete `dist/`, including public PHP scripts, JSON and assets. Later content changes need only the edited JSON/assets; synchronize local source before future deployments. `npm run dev` serves live source content through PHP with no generation step. Production requires PHP 8. Source video/film JSON is tracked; artwork is backed up and deployed separately.
+Build and deploy website code changes with `npm run build`. Copy the complete `dist/`, including public PHP scripts, JSON and assets. Later content changes need only the edited JSON and assets. Keep local source in sync before future deployments. `npm run dev` serves live source content through PHP with no generation step. The media catalog uses `array_is_list` and requires PHP 8.1 or later. The Guides library also needs the DOM extension. Git tracks the source JSON. Back up artwork separately and restore it before building from a fresh checkout.
 
 ## Manual ordering and featured films
 
@@ -32,8 +32,9 @@ Short Films has a top-level `featuredFilm` **slug reference**, followed by order
 {
   "featuredFilm": "k_town_noir",
   "collections": [
-    {"slug": "street-drugs", "title": "STREET DRUGS", "films": []},
-    {"slug": "filmography", "title": "The filmography", "films": []}
+    {"slug": "filmography", "title": "Filmography", "films": [
+      {"slug": "k_town_noir", "title": "K-Town Noir", "year": 2024, "type": "Short Film"}
+    ]}
   ]
 }
 ```
@@ -89,13 +90,15 @@ Add its artwork under `public/portfolio/short_film/`, then insert a film object 
 }
 ```
 
-Required fields: `slug`, `title`, `year` (a four-digit number or nonempty display text such as `"2027 (estimated)"` or `"TBD"`), and `type` (`Short Film` or `Documentary`). The page displays no availability/status labels; no planned flag is needed. Omit unavailable media: the presence of `video`, `trailer`, thumbnail and gallery fields determines which features appear. Synopsis and production notes remain visible for upcoming films. `trailer` uses the same `{ "type": "hls" | "youtube", "url": "..." }` format as `video`; `?trailer=FILM_SLUG` opens it directly. Watch Trailer, Watch Film and View Gallery share an action row directly under the player, wrapping on narrow screens. The main artwork opens the full film when available, otherwise its trailer, including in the featured presentation. With neither source, it remains a static image. Video, trailer, thumbnail, synopsis, production note and gallery fields are optional. Do not use strings such as `"None"` as media placeholders.
+Each film needs a `slug`, `title`, `year` and `type`. Use an integer from 1888 through 2200 or nonempty display text such as `"2027 (estimated)"` or `"TBD"` for the year. Set `type` to `Short Film` or `Documentary`.
 
-Collections have `slug`, `title`, optional `label` and external `link`, and an ordered `films` array. The current collection sequence is STREET DRUGS → filmography. The normal film sequence is K-Town Noir → Shelter → The Bachelorette Party.
+Video, trailer, thumbnail, synopsis, production note and gallery fields are optional. Omit unavailable media instead of using placeholders such as `"None"`. The page shows available actions and keeps the synopsis and production notes visible for upcoming films. The `trailer` field takes the same video object as `video`. Open a trailer directly with `?trailer=FILM_SLUG`. The main artwork opens the full film when available, otherwise its trailer, including in the featured presentation. With neither source, it remains a static image.
 
-Set a collection's `presentation` to `series` to keep related films together in one visually unified section, including upcoming entries. STREET DRUGS and STREET DRUGS 3 share this treatment. The default `filmography` presentation uses editorial rows. Collection titles are slightly larger and bold; dividers separate collections, sections and sibling films within a collection. Synopsis and Production Note headings share the same accent color, typography and spacing. This only changes presentation; the authored film order remains the same.
+Collections have `slug`, `title`, optional `label` and external `link`, and an ordered `films` array. The current collection sequence is STREET DRUGS SAGA → Filmography. The Filmography sequence is K-Town Noir → Shelter → The Bachelorette Party.
 
-Film entries place the title above a player/actions and synopsis row. The synopsis has a readable line length; production notes sit directly beneath the synopsis in the same column, with artwork below the main row. Below 850px the main row stacks. This hierarchy draws on the separate viewing actions, synopsis, metadata and artwork sections in [A24?s Past Lives page](https://a24films.com/films/past-lives) and [Criterion?s Following page](https://www.criterion.com/films/28030-following).
+Set a collection's `presentation` to `series` to keep related films together in one visually unified section, including upcoming entries. The STREET DRUGS SAGA collection uses this treatment. The default `filmography` presentation uses individual rows. Collection titles are slightly larger and bold. Dividers separate collections, sections and sibling films within a collection. Synopsis and Production Note headings share the same accent color, typography and spacing. The authored film order stays the same in either presentation.
+
+Film entries place the title above a player/actions and synopsis row. Production notes sit directly beneath the synopsis in the same column, with artwork below the main row. Below 850px the main row stacks. This hierarchy draws on the separate viewing actions, synopsis, metadata and artwork sections in [A24’s Past Lives page](https://a24films.com/films/past-lives) and [Criterion’s Following page](https://www.criterion.com/films/28030-following).
 
 ## Posters and screenshots
 
@@ -125,7 +128,9 @@ Shared `ScrollRestoration` stores positions per history entry and visited URL in
 - **YouTube:** provide `type: "youtube"` with an HTTPS `youtu.be`, watch, shorts or embed URL. The runtime loader validates the host and 11-character ID. A `youtube-nocookie.com` iframe mounts only when the visitor opens the video. The dialog includes a link to watch on YouTube.
 - **HLS:** provide `type: "hls"` and an HTTPS or `/media/` URL ending in `.m3u8`. Same-site `https://sirdanieliii.ca/media/…` URLs normalize to `/media/…`. The dev server proxies `/media` to the existing production Apache setup. Native HLS is preferred when supported; other compatible browsers dynamically import `hls.js`. Only an opened video gets a player. Closing/unmounting destroys the HLS instance and releases the native media element. Failed streams offer a retry.
 
-The frontend's data contains public stream URLs only; it has no Jellyfin IDs, tokens, credentials or client API. Server-generated playlists and segment URLs are browser-visible; any desired rewriting of those URLs belongs in Apache/Jellyfin's existing server setup. Remote HLS providers must supply appropriate CORS headers. Publishing a new film's public `/media/` route remains a server task; see [the streaming setup](jellyfin_portfolio_streaming_documentation.md).
+The frontend uses public stream URLs. Keep Jellyfin IDs, tokens and credentials on the server. Server-generated playlists and segment URLs are browser-visible. Remote HLS providers must supply appropriate CORS headers.
+
+**Deployment check** — Compare each catalog URL with the active Apache rewrite rules and media map. The [streaming setup example](jellyfin_portfolio_streaming_documentation.md) uses hyphenated paths such as `/media/k-town-noir/master.m3u8`. Its example rule excludes underscores, while the film catalog requests `/media/k_town_noir/master.m3u8`. Check the exact paths used by both catalogs and confirm playback of the playlist and its segments before deploying. The PHP validator checks URL syntax only.
 
 No subtitle files were supplied. YouTube/native video controls support their available captions; add subtitles to the stream or extend the schema with WebVTT tracks for locally hosted caption files when available. The full `hls.js` build is loaded on demand to retain codec/audio/subtitle support. Vite may report its size above 500kB; it is not downloaded on page mount.
 
@@ -137,9 +142,12 @@ python tools/portfolio_media/test_runtime.py
 python tools/portfolio_media/test_previews.py
 php tools/photography/test_catalog.php
 python tools/photography/test_generate.py
+node --test tools/portfolio/test_selection.mjs
 npm run lint
 npm run build
 ```
+
+Run `npm audit` from the project root to check the current dependency tree against registry advisories. Use `npm audit --omit=dev` for a production dependency check.
 
 Media checks use isolated fixture assets, leaving portfolio originals untouched. They cover exact supplied order, reordering, canonical featured references, URL encoding, screenshot discovery, coming-soon/optional media, duplicate/missing slugs, invalid types/providers/URLs, malformed JSON, missing thumbnails/posters/directories, path traversal and legacy assets. Invalid content produces a retryable error in that collection; PHP logs identify the source/entry/field. Correct the JSON and refresh to recover.
 
@@ -151,18 +159,14 @@ Browser review should include desktop/tablet/mobile, both themes, reduced motion
 
 | Files | Purpose |
 | --- | --- |
-| `public/portfolio/video/videography.json`, `public/portfolio/short_film/short-films.json`; `src/pages/portfolio/media.ts` | Authored public content and normalized TypeScript schema. |
-| `public/scripts/portfolio_media/catalog.php`, `tools/portfolio_media/previews.py`, `test_catalog.php` | Live validation/normalization, optional Python artwork previews, isolated regression checks. |
-| `src/pages/portfolio/VideographySection.tsx`, `ShortFilmsSection.tsx`, `VideoThumbnail.tsx`, `FilmGallery.tsx` | Editorial video collections, cinematic filmography, thumbnail actions and artwork. |
-| `src/pages/portfolio/MediaViewer.tsx`, `PortfolioVideoPlayer.tsx`, `useMediaViewer.ts`, `ExternalLink.tsx` | Reusable galleries/players, selection state and consistent external links. |
-| `src/shared/media/ViewerImage.tsx`, `useModalDialog.ts`; `src/pages/portfolio/PhotoViewer.tsx` | Shared original-image loading and accessible modal lifecycle, reused by Photography. |
-| `src/shared/navigation/ScrollRestoration.tsx`, `src/App.tsx`; `src/pages/guides/GuideArticle.tsx` | Site-wide saved scroll positions and shared anchor restoration, replacing unconditional scroll-to-top. |
+| [Videography JSON](../public/portfolio/video/videography.json), [Short Films JSON](../public/portfolio/short_film/short-films.json), [media.ts](../src/pages/portfolio/media/media.ts) | Authored public content, normalized TypeScript schema and gallery ordering. |
+| [catalog.php](../public/scripts/portfolio_media/catalog.php), [media tools](../tools/portfolio_media/) | PHP validation, optional Python artwork previews and regression checks. |
+| [Videography](../src/pages/portfolio/videography/), [Films](../src/pages/portfolio/films/) | Collection pages and film galleries. |
+| [Media components](../src/pages/portfolio/media/), [ExternalLink.tsx](../src/pages/portfolio/shared/ExternalLink.tsx) | Thumbnails, players, viewer selection and external links. |
+| [Shared viewers](../src/shared/media/), [PhotoViewer.tsx](../src/pages/portfolio/photography/PhotoViewer.tsx) | Image loading, navigation, focus management and dialog controls. |
+| `src/shared/navigation/ScrollRestoration.tsx`, `src/App.tsx` | Saved scroll positions and anchor restoration for React routes. |
 | `src/pages/home/PhotoItem.tsx` | Home preview uses the Photography viewer and its shared dialog lifecycle with generated SD_NAS JSON. |
-| `src/css/portfolio/PortfolioMedia.styles.ts`, `MediaViewer.styles.ts`, `PortfolioPage.styles.ts` | New layouts and viewer styles; obsolete legacy video/film styles removed. |
-| `src/pages/portfolio/PortfolioPage.tsx`, `portfolio.ts` | Existing routes wired to the new sections; legacy hard-coded video/film data removed. |
+| [Portfolio styles](../src/css/portfolio/) | Layouts and viewer styles organized by feature. |
+| [PortfolioPage.tsx](../src/pages/portfolio/PortfolioPage.tsx), [portfolio.ts](../src/pages/portfolio/shared/portfolio.ts) | Collection routes, overview context and validation. |
 | `package.json`, `package-lock.json`, `vite.config.ts`, `.gitignore` | Build/dev commands, `hls.js`, and local PHP/media proxies. |
 | `docs/portfolio-media.md`, `docs/portfolio.md`, `README.md` | Editing and build documentation. |
-
-Current implementation retains the supplied copy, including the Lost Tribe heading and its `2021 Dec` S3 date. The screenshot directory in the brief is interpreted relative to `public/portfolio/short_film/`. Existing collection routes and in-page film anchors are retained instead of adding detail routes.
-
-The existing dependency audit reports a `brace-expansion` advisory in the development toolchain. Adding `hls.js` does not change that package; resolving the unrelated tooling advisory is outside this redesign.

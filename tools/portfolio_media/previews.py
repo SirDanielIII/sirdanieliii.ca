@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import sys
+import tempfile
 
 from PIL import Image, ImageOps
 
@@ -48,19 +49,25 @@ def main():
                 continue
             relative_path = Path(relative)
             output = asset_root / "previews" / relative_path.parent / f"preview-{relative_path.name}.webp"
+            if output.is_symlink() or not output.parent.resolve().is_relative_to(asset_root):
+                raise ValueError(f"Preview directory escapes asset root: {output}")
             if output.is_file() and output.stat().st_mtime_ns >= image_path.stat().st_mtime_ns and "--force" not in sys.argv:
                 continue
-            if output.parent.exists() and not output.parent.resolve().is_relative_to(asset_root):
-                raise ValueError(f"Preview directory escapes asset root: {output}")
             output.parent.mkdir(parents=True, exist_ok=True)
             with Image.open(image_path) as original:
                 image = ImageOps.exif_transpose(original)
                 image.thumbnail((1600, 1600), Image.Resampling.LANCZOS)
                 if image.mode not in ("RGB", "RGBA"):
                     image = image.convert("RGB")
-                temporary = output.with_suffix(".tmp")
-                image.save(temporary, format="WEBP", quality=82, method=6)
-                temporary.replace(output)
+                # Use a private sibling so failed or concurrent exports cannot clobber each other.
+                with tempfile.NamedTemporaryFile(dir=output.parent, suffix=".tmp", delete=False) as handle:
+                    temporary = Path(handle.name)
+                try:
+                    image.save(temporary, format="WEBP", quality=82, method=6)
+                    temporary.chmod(0o644)
+                    temporary.replace(output)
+                finally:
+                    temporary.unlink(missing_ok=True)
                 count += 1
     print(f"Portfolio media: generated {count} display previews (unchanged previews reused).")
 

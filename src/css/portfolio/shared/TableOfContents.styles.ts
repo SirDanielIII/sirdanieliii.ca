@@ -14,7 +14,7 @@ export const SectionIndex = styled.nav`
     li { min-width: 0; }
     > ol > li { border-left: 1px solid var(--portfolio-line); padding-left: 1rem; }
     a { display: flex; align-items: center; min-height: 44px; padding: 0.4rem 0; line-height: 1.4; text-decoration: none; text-underline-offset: 0.25em; }
-    > ol > li > a { font-family: Georgia, 'Times New Roman', serif; font-size: 1.2rem; color: var(--portfolio-accent); }
+    > ol > li > a { font-size: 1.2rem; color: var(--portfolio-accent); }
     li ol a { font-size: 0.85rem; }
     a:hover { color: var(--portfolio-accent); text-decoration: underline; }
     a:focus-visible { outline: 2px solid var(--portfolio-accent); outline-offset: 3px; }

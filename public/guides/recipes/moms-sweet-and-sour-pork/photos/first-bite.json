@@ -1,0 +1,31 @@
+{
+  "filename": "first-bite.jpg",
+  "preview_filename": "previews/preview-first-bite.webp",
+  "title": "The First Bite",
+  "description": "A close look at a finished rib held up with chopsticks.",
+  "alt": "A close look at a finished rib held up with chopsticks",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 10299874
+    },
+    "image": {
+      "width": 6240,
+      "height": 4160
+    },
+    "capture": {
+      "date_taken": "2022-03-26T15:44:30",
+      "camera": "FUJIFILM X-T4",
+      "f_stop": 4.0,
+      "exposure_time_seconds": 0.016666666666666666,
+      "iso_speed": 3200,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 80.0,
+      "max_aperture_apex": 4.0,
+      "metering_mode": "Pattern",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 120.0
+    }
+  }
+}

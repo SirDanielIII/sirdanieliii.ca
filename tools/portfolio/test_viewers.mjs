@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 
-const [cli, page = '1'] = process.argv.slice(2);
+const [cli, page = '1', origin = 'http://localhost:5173'] = process.argv.slice(2);
 assert.ok(cli, 'Pass the Chrome DevTools CLI JavaScript entry point.');
 const browser = (...args) => JSON.parse(execFileSync(process.execPath, [cli, ...args, '--output-format', 'json'], {encoding: 'utf8'}));
 
@@ -112,7 +112,7 @@ let total = 0;
 for (const viewport of ['1440x1000x1', '390x844x1,mobile,touch']) {
     browser('emulate', page, '--viewport', viewport);
     for (const photo of [false, true]) {
-        browser('navigate_page', page, '--url', `http://localhost:5173/portfolio/${photo ? 'photography' : 'short-films'}/`);
+        browser('navigate_page', page, '--url', `${origin}/portfolio/${photo ? 'photography' : 'short-films'}/`);
         const result = browser('evaluate_script', `() => (${checkViewer.toString()})(${photo})`, '--pageId', page);
         const match = result.message?.match(/```json\n([\s\S]*?)\n```/);
         assert.ok(match, JSON.stringify(result));
@@ -123,5 +123,5 @@ for (const viewport of ['1440x1000x1', '390x844x1,mobile,touch']) {
     }
 }
 browser('emulate', page, '--viewport', '1440x1000x1');
-browser('navigate_page', page, '--url', 'http://localhost:5173/portfolio/short-films/');
+browser('navigate_page', page, '--url', origin + '/portfolio/short-films/');
 console.log(`${total} viewer checks passed.`);

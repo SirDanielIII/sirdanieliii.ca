@@ -1,5 +1,6 @@
 import styled from 'styled-components';
 import {Link} from 'react-router';
+import type {PortfolioMedium} from '../../../pages/portfolio/shared/portfolio';
 
 export const About = styled.section`
     display: grid;
@@ -73,15 +74,6 @@ export const AboutImages = styled.div`
         font-size: 0.75rem;
         letter-spacing: 0.04em;
     }
-    .frame-number {
-        position: absolute;
-        left: 8%;
-        top: 7%;
-        writing-mode: vertical-rl;
-        font-size: 0.7rem;
-        letter-spacing: 0.2em;
-        color: var(--portfolio-accent);
-    }
     @media (max-width: 800px) {
         height: 410px;
     }
@@ -130,7 +122,9 @@ export const CollectionGrid = styled.div`
     }
 `;
 
-export const CollectionCard = styled(Link)`
+export const CollectionCard = styled(Link)<{$medium: PortfolioMedium}>`
+    --portfolio-accent: ${({theme, $medium}) => theme.portfolio[$medium].accent};
+    --portfolio-accent-hover: ${({theme, $medium}) => theme.portfolio[$medium].accentHover};
     display: block;
     /* PortfolioOverview renders these collection-card descendants. */
     /*noinspection CssUnusedSymbol*/
@@ -165,6 +159,7 @@ export const CollectionCard = styled(Link)`
         letter-spacing: 0.12em;
     }
     h3 {
+        color: var(--portfolio-accent);
         font-size: 2rem;
         margin: 0.35rem 0 0.55rem;
     }
@@ -176,7 +171,7 @@ export const CollectionCard = styled(Link)`
         transform: scale(1.035);
     }
     &:hover h3 {
-        color: var(--portfolio-accent);
+        color: var(--portfolio-accent-hover);
     }
     @media (max-width: 850px) {
         h3 {

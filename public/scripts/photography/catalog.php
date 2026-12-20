@@ -189,6 +189,8 @@ function loadGallery(string $root, array $configuration): array
     $photos = [];
     $categories = [];
     foreach ($configuration as $id => $category) {
+        // PHP converts numeric JSON object keys (e.g. a year) to integers.
+        $id = (string) $id;
         $count = 0;
         $directory = $root . DIRECTORY_SEPARATOR . $id;
         if ($category['status'] === 'published' && is_dir($directory)) {

@@ -133,10 +133,14 @@ export function videographyEntries(content: VideographyContent): MediaViewerEntr
     });
 }
 
-export function filmEntries(content: ShortFilmsContent): MediaViewerEntry[] {
+export function filmEntries(content: ShortFilmsContent) {
     return content.collections.flatMap(collection => collection.films.map(work => ({
         work, collection: collection.title, link: collection.link,
-    })));
+    }))) satisfies MediaViewerEntry[];
+}
+
+export function filmImageCount(film: Film) {
+    return (film.thumbnail ? 1 : 0) + film.posters.length + film.screenshots.length;
 }
 
 export function filmImages(film: Film): GalleryImage[] {

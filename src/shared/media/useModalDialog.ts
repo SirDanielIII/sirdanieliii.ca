@@ -1,5 +1,15 @@
 import {useEffect, useRef, type MouseEvent} from 'react';
 
+/** Native dialog clicks can target both the backdrop and the dialog's own padding. */
+export function closeOnBackdropClick(event: MouseEvent<HTMLDialogElement>) {
+    const dialog = event.currentTarget;
+    if (event.target !== dialog) return;
+    const {left, right, top, bottom} = dialog.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+        dialog.close();
+    }
+}
+
 /** Native focus containment, Escape, scroll lock and focus return for portfolio viewers. */
 export function useModalDialog(opener: HTMLElement | null, onClose: () => void, fallbackSelectors: string[] = []) {
     const dialog = useRef<HTMLDialogElement>(null);
@@ -46,12 +56,6 @@ export function useModalDialog(opener: HTMLElement | null, onClose: () => void, 
             // Ignore the queued cleanup event when Strict Mode has already reopened it.
             if (!dialog.current?.open) onClose();
         },
-        onClick: (event: MouseEvent<HTMLDialogElement>) => {
-            if (event.target !== event.currentTarget) return;
-            const {left, right, top, bottom} = event.currentTarget.getBoundingClientRect();
-            if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
-                event.currentTarget.close();
-            }
-        },
+        onClick: closeOnBackdropClick,
     };
 }
