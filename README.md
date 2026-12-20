@@ -1,4 +1,4 @@
-# [sirdanieliii.ca](https://sirdanieliii.ca/)
+# sirdanieliii.ca
 
 > 🍓 My personal website and resource hub, featuring [coding projects and playable games](https://sirdanieliii.ca/projects/), a [photography and film portfolio](https://sirdanieliii.ca/portfolio/), [guides and family recipes](https://sirdanieliii.ca/guides/), and [merch](https://sirdanieliii.ca/merch/).
 
@@ -21,7 +21,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:5173](http://localhost:5173).
+`npm run dev` starts both Vite and PHP’s built-in server. Open [localhost:5173](http://localhost:5173) for the site. Vite forwards `/scripts/` requests to PHP at `localhost:8000`, which serves the project, guide and portfolio data from `public/`.
 
 ## Deploy
 
