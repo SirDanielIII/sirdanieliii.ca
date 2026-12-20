@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 
-export const Container = styled.div`
+export const Container = styled.main`
     flex: 1;
     max-width: 800px;
     margin: 0 auto;

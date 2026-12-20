@@ -1,20 +1,23 @@
 {
   "title": "Chan Wars",
-  "description": "A modular memory-fighting game built with Pygame, featuring customizable arenas and AI opponents.",
+  "description": "Fight your way through the bosses with this unique memory game, loosely based on Westmount C.I. teachers!",
   "tags": [
     "Video Game",
     "Python",
     "Pygame"
   ],
   "actions": {
-    "download": "Chan_Wars-1.0.0.zip",
+    "download": "https://github.com/SirDanielIII/Chan_Wars/releases/download/1.1.0/Chan_Wars-1.1.0.zip",
     "github": "https://github.com/SirDanielIII/Chan_Wars"
   },
-  "thumbnail": "icon.png",
+  "window": {
+    "embed": "embed/index.html"
+  },
+  "thumbnail": "embed/resources/icon.png",
   "thumbnailAlt": "A smiling person's portrait inside an orange circle, used as the Chan Wars icon.",
   "showThumbnailBackground": false,
-  "version": "1.0.0",
-  "lastUpdated": "2025-04-29",
+  "version": "1.1.0",
+  "lastUpdated": "2026-12-19",
   "colors": {
     "light": {
       "title": "#8A2BE2",

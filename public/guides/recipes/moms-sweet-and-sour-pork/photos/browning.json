@@ -1,0 +1,31 @@
+{
+  "filename": "browning.jpg",
+  "preview_filename": "previews/preview-browning.webp",
+  "title": "Browning the Ribs",
+  "description": "Four pounds of ribs took up most of the wok. Mine came out a lot greyer than the ones in the recipe photo.",
+  "alt": "Pale pieces of pork in a crowded wok with a metal spatula",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 12047005
+    },
+    "image": {
+      "width": 6240,
+      "height": 4160
+    },
+    "capture": {
+      "date_taken": "2022-03-26T14:36:12",
+      "camera": "FUJIFILM X-T4",
+      "f_stop": 5.6,
+      "exposure_time_seconds": 0.016666666666666666,
+      "iso_speed": 3200,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 33.0,
+      "max_aperture_apex": 1.0,
+      "metering_mode": "Pattern",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 50.0
+    }
+  }
+}

@@ -34,7 +34,7 @@ export const Page = styled.main<{$medium?: PortfolioMedium}>`
     width: 100%;
     max-width: 1240px;
     margin: 0 auto;
-    padding: 9rem 2rem 0;
+    padding: 4rem 2rem 0;
     color: ${({theme}) => theme.colors.bodyText};
     h1,
     h2,
@@ -105,7 +105,7 @@ export const Page = styled.main<{$medium?: PortfolioMedium}>`
         }
     }
     @media (max-width: 700px) {
-        padding: 7rem 1.25rem 0;
+        padding: 2.5rem 1.25rem 0;
     }
 `;
 

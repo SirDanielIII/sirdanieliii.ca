@@ -1,46 +1,26 @@
-import {useMemo, useState} from 'react';
-import {Link, useLocation, useNavigate, useSearchParams} from 'react-router';
+import {useMemo} from 'react';
+import {Link, useSearchParams} from 'react-router';
 import {CollectionIntro, Eyebrow, GalleryMessage} from '../../../css/portfolio/shared/PortfolioTypography.styles';
 import {Filters} from '../../../css/portfolio/photography/Photography.styles';
 import {usePhotography} from './photography';
 import PhotographyGallery from './PhotographyGallery';
 import PhotoViewer from './PhotoViewer';
+import {usePhotoSelection} from './usePhotoSelection';
 
 export default function PhotographySection() {
     const {data, status, retry} = usePhotography();
-    const [searchParams, setSearchParams] = useSearchParams();
-    const location = useLocation();
-    const navigate = useNavigate();
-    const [opener, setOpener] = useState<HTMLButtonElement | null>(null);
-    const viewerState = location.state as {photographyViewer?: boolean} | null;
+    const [searchParams] = useSearchParams();
+    const {opener, requestedPhoto, openPhoto, closePhoto} = usePhotoSelection();
     const requestedCategory = searchParams.get('category') ?? '';
     const category = data?.categories.find(item => item.id === requestedCategory);
     const activeCategory = category?.id ?? '';
     const filtered = useMemo(() => activeCategory
         ? data?.photos.filter(photo => photo.category === activeCategory) ?? []
         : data?.photos ?? [], [data, activeCategory]);
-    const requestedPhoto = searchParams.get('photo');
     // IDs are resolved against the loaded gallery, never used as client-supplied filesystem paths.
     // A shared photo link still works if its category filter is missing or no longer matches.
     const viewerItems = filtered.some(photo => photo.id === requestedPhoto) ? filtered : data?.photos ?? [];
     const selectedIndex = viewerItems.findIndex(photo => photo.id === requestedPhoto);
-    const openPhoto = (id: string, button?: HTMLButtonElement) => {
-        if (button) setOpener(button);
-        const next = new URLSearchParams(searchParams);
-        next.set('photo', id);
-        // One history entry per viewer session: Back closes it; Next/Previous update that entry.
-        setSearchParams(next, {replace: Boolean(requestedPhoto), state: requestedPhoto ? viewerState : {photographyViewer: true}});
-    };
-    const closePhoto = () => {
-        if (viewerState?.photographyViewer) {
-            void navigate(-1);
-        } else {
-            // Closing a direct/shared URL must keep the visitor on Photography.
-            const next = new URLSearchParams(searchParams);
-            next.delete('photo');
-            setSearchParams(next, {replace: true});
-        }
-    };
     const categoryUrl = (id: string) => {
         const next = new URLSearchParams(searchParams);
         next.delete('photo');

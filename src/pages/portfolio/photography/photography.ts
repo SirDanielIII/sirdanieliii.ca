@@ -69,7 +69,7 @@ const withUnit = (value: number | null, unit: string, prefix = '') => {
 };
 
 /** One missing-value convention, using only the requested fields rather than a raw EXIF dump. */
-export function metadataRows(photo: Photo): [string, string][] {
+export function metadataRows(photo: Pick<Photo, 'metadata'>): [string, string][] {
     const {file, image, capture} = photo.metadata;
     const size = file.size_bytes;
     const exposure = capture.exposure_time_seconds;

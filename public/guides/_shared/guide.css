@@ -1,0 +1,282 @@
+@font-face {
+    font-family: BRLNSR;
+    src: url('/fonts/BRLNSR.TTF') format('truetype');
+    font-display: swap;
+}
+
+@font-face {
+    font-family: BRLNSD;
+    src: url('/fonts/BRLNSD.TTF') format('truetype');
+    font-display: swap;
+}
+
+@font-face {
+    font-family: BRLNSB;
+    src: url('/fonts/BRLNSB.TTF') format('truetype');
+    font-display: swap;
+}
+
+/* Google Fonts subset for 🇨🇦 on systems that otherwise display the letters CA. */
+@font-face {
+    font-family: 'Noto Canada Emoji';
+    src: local('Apple Color Emoji'), local('Noto Color Emoji'), url('/fonts/noto-color-emoji-ca.woff2') format('woff2');
+    unicode-range: U+1F1E6, U+1F1E8;
+    font-display: swap;
+}
+
+/* Standalone HTML and the Guides route share these styles. Keep them off other routes. */
+:where(:root[data-guide], :root:has(#site-header)) {
+    & {
+        color-scheme: dark;
+        overflow-y: scroll;
+        --paper: #121212;
+        --ink: #efece6;
+        --text: #d7d3ce;
+        --muted: #bdb4a7;
+        --reference-link: #ff9393;
+        --guide-colour: #e9c683;
+        --accent: color-mix(in srgb, var(--guide-colour) 88%, white);
+        --panel: color-mix(in srgb, var(--guide-colour) 7%, var(--paper));
+        --line: color-mix(in srgb, var(--accent) 22%, var(--paper));
+        accent-color: var(--accent);
+    }
+
+    &[data-theme="light"] {
+        color-scheme: light;
+        --paper: #faf9f6;
+        --ink: #201f1b;
+        --text: #37332e;
+        --muted: #686055;
+        --reference-link: #a61616;
+        --accent: color-mix(in srgb, var(--guide-colour) 54%, black);
+        --panel: color-mix(in srgb, var(--guide-colour) 7%, var(--paper));
+        --line: color-mix(in srgb, var(--accent) 22%, var(--paper));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        & { scroll-behavior: smooth; }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
+        background: var(--paper);
+        color: var(--text);
+        font: 1.0625rem/1.7 system-ui, sans-serif;
+        overflow-wrap: anywhere;
+    }
+
+    /* Keep the site controls independent of article typography. */
+    :where(.site-shell > header, .guide-layout > nav, .guide-layout > dialog) {
+        font: 1rem BRLNSR, sans-serif;
+        color: var(--text);
+        * { margin: 0; padding: 0; }
+        a { color: inherit; text-decoration: none; }
+        button { background: none; font: inherit; cursor: pointer; }
+    }
+    .guide-layout > main { max-width: 76rem; margin-inline: auto; width: 100%; }
+    /* Static pages still show the sequence if scripting is disabled. */
+    @media (scripting: none) {
+        .guide-layout > main { counter-reset: guide-section; }
+        :is(.guide-layout > main:not(:has(.recipe)), .recipe article) :is(h2[id], [id] > h2)::before {
+            counter-increment: guide-section;
+            content: counter(guide-section) ". ";
+        }
+    }
+    main [id] { scroll-margin-top: calc(var(--header-height) + 1rem); }
+    main:has(> .toolbar) [id] { scroll-margin-top: calc(var(--header-height) + 5rem); }
+    main a { color: var(--accent); text-underline-offset: .25em; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    main button {
+        padding: .45rem .95rem;
+        min-height: 42px;
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: .6rem;
+        background: var(--panel);
+        cursor: pointer;
+        font: inherit;
+    }
+    main button:hover { border-color: var(--accent); }
+    .toolbar {
+        position: sticky;
+        top: var(--header-height);
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        min-height: 4rem;
+        margin-top: -1rem;
+        padding-block: .65rem;
+        background: var(--paper);
+        border-bottom: 1px solid var(--line);
+        font: 1.1rem/1.4 BRLNSR, sans-serif;
+    }
+    .toolbar a { text-decoration: none; }
+    .toolbar a:hover { text-decoration: underline; }
+    .breadcrumbs { display: flex; align-items: center; gap: .7rem; flex: 1 1 0; min-width: 0; overflow-x: auto; }
+    .breadcrumbs a { flex: none; }
+    .breadcrumbs a + a::before { content: '/'; color: var(--muted); margin-right: .7rem; }
+    .references {
+        --flag: #ff0000;
+        margin-top: 2.5rem;
+        padding: 1.35rem clamp(1rem, 2vw, 1.75rem);
+        background: color-mix(in srgb, var(--flag) 5%, var(--paper));
+        border-left: 4px solid var(--flag);
+        border-radius: .5rem;
+        font-size: .96rem;
+        line-height: 1.6;
+    }
+    .references h2 { font-family: 'Noto Canada Emoji', BRLNSR, sans-serif; font-size: 1.5rem; color: var(--ink); }
+    .references ul { list-style: none; margin: 1rem 0 0; padding: 0; }
+    .references li + li { padding-top: .85rem; margin-top: .85rem; border-top: 1px solid color-mix(in srgb, var(--flag) 18%, transparent); }
+    .references a { display: block; width: fit-content; margin-top: .3rem; color: var(--reference-link); font-weight: 600; }
+    .references a::after { content: ' ↗'; }
+
+    main header {
+        display: flex;
+        gap: 4%;
+        align-items: center;
+        justify-content: space-between;
+        padding-block: clamp(1.8rem, 3vw, 3rem);
+    }
+    main > header {
+        padding-bottom: clamp(1.25rem, 2vw, 2rem);
+        border-bottom: 1px solid var(--line);
+        margin-bottom: clamp(1.25rem, 2vw, 2rem);
+    }
+    main header p { margin: 0; }
+    .recipe-intro { padding-top: 0; }
+    .recipe-intro h1 { margin-top: 0; }
+    .recipe-intro .details { max-width: 60ch; margin-top: .7rem; }
+    .byline {
+        font: 1rem/1.5 BRLNSR, sans-serif;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: var(--accent);
+    }
+    main :is(h1, h2, h3) { margin: 0; font: 400 1.4rem/1.2 BRLNSR, sans-serif; color: var(--ink); }
+    main h1 { font-size: clamp(2.5rem, 4.3vw, 4rem); margin: .25em 0 .18em; line-height: 1.07; text-wrap: balance; }
+    main h2 { color: var(--accent); font-size: 2rem; }
+    .subtitle { color: var(--accent); font: clamp(1.3rem, 2.5vw, 1.75rem)/1.5 BRLNSR, sans-serif; }
+    .details { margin-top: 1rem; color: var(--muted); }
+    main header .photo { flex: 0 0 43%; }
+
+    .recipe {
+        display: flow-root;
+    }
+    .ingredients {
+        float: right;
+        width: max(15rem, 32%);
+        margin: 0 0 1.5rem clamp(1.6rem, 3vw, 3rem);
+        border: 1px solid var(--line);
+        background: var(--panel);
+        padding: clamp(1.1rem, 2vw, 1.6rem);
+        border-radius: 1rem;
+        font-size: 1rem;
+        line-height: 1.55;
+    }
+    .ingredients ul { list-style: none; padding: 0; margin-bottom: 0; }
+    .ingredients li { padding: .65rem 0 .65rem 1.95rem; }
+    .ingredients li + li { border-top: 1px solid var(--line); }
+    .ingredients label { display: block; margin-left: -1.95rem; padding-left: 1.95rem; position: relative; cursor: pointer; }
+    .ingredients input { position: absolute; top: .18rem; left: 0; margin: 0; width: 1.15rem; height: 1.15rem; cursor: pointer; }
+    .ingredients label:has(:checked) { text-decoration: line-through; opacity: .65; }
+    .ingredients .photo { margin-top: 1rem; }
+    .prose { max-width: 46rem; }
+    .recipe article h2 { display: flow-root; }
+    article h2:not(:first-child) { margin-top: 2.25rem; border-top: 1px solid var(--line); padding-top: 1.75rem; }
+    .recipe article h3 { margin-top: 1.5rem; }
+    .recipe article h3 + p { margin-top: .5rem; }
+    @media screen and (min-width: 761px) {
+        .recipe .prep-step {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) min(38%, 20rem);
+            align-items: center;
+            gap: clamp(1rem, 2vw, 2rem);
+            margin-top: 1rem;
+        }
+        .prep-step p:first-child { margin-top: 0; }
+        .prep-step p:last-child { margin-bottom: 0; }
+    }
+    article ol, .recipe article ul { padding-left: 1.8rem; }
+    article li { padding-left: .45rem; margin-bottom: .85rem; }
+    article li::marker { color: var(--accent); font: 1.3rem BRLNSR, sans-serif; }
+    strong { color: var(--ink); font-weight: 650; }
+    pre { background: var(--panel); padding: 1rem; border-radius: .6rem; overflow-x: auto; }
+    .prose { margin: 0 auto 4rem; }
+    .prose nav { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; }
+
+    .photos { display: flex; gap: .65rem; }
+    .photos .photo { flex: 1 1 0; }
+    /* One upright shot alongside two stacked landscape photos. */
+    .photos:has(.portrait) {
+        display: grid;
+        grid-template-columns: 1.125fr 1fr;
+        grid-template-rows: 1fr 1fr;
+    }
+    .photos:has(.portrait:first-child) { grid-template-columns: 1fr 1.125fr; }
+    .photos .portrait { grid-row: span 2; min-height: 0; }
+    .photos .portrait img { height: 100%; object-fit: cover; }
+    .photos .photo:has(> span) { position: relative; }
+    .photos .photo > span {
+        position: absolute;
+        bottom: .5rem;
+        left: .5rem;
+        padding: .2rem .55rem;
+        border-radius: .35rem;
+        color: #fff;
+        background: #191715;
+        font-size: .875rem;
+        font-weight: 600;
+    }
+    .photo { display: block; min-width: 0; overflow: hidden; border-radius: .85rem; cursor: pointer; }
+    .photo img { display: block; width: 100%; height: auto; }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .photo img { transition: transform .4s; }
+        .photo:hover img { transform: scale(1.025); }
+    }
+
+    @media (max-width: 760px) {
+        main header { display: block; }
+        main header .photo { margin-top: 1.5rem; }
+        .ingredients { float: none; width: 100%; margin: 0 0 2rem; }
+        .toolbar { font-size: 1rem; gap: .4rem; }
+        .breadcrumbs { gap: .4rem; }
+        .breadcrumbs a + a::before { margin-right: .4rem; }
+        main button { padding-inline: .65rem; }
+        .photos { gap: .4rem; }
+    }
+
+    @media (max-width: 365px) {
+        .breadcrumbs a:not(:first-child) { display: none; }
+    }
+
+    @media print {
+        &, &[data-theme] {
+            --paper: white;
+            --ink: black;
+            --text: black;
+            --accent: black;
+            --line: #aaa;
+            --muted: #333;
+            color-scheme: light;
+        }
+        body { font-size: 11pt; padding: 0; }
+        .site-shell > header, #guide-nav, .toolbar, dialog, .photo, .photos, input, .prose nav { display: none; }
+        main header { padding-block: 0 .75rem; margin-bottom: .75rem; }
+        main h1 { font-size: 24pt; }
+        main h2 { font-size: 16pt; break-after: avoid; }
+        .recipe { display: block; }
+        .ingredients { float: none; width: 100%; background: none; padding: .7rem; margin: 0 0 1rem; font-size: inherit; }
+        .ingredients ul { columns: 2; }
+        .ingredients li { padding: .2rem 0; }
+        .ingredients label, .ingredients label:has(:checked) { margin: 0; padding: 0; opacity: 1; text-decoration: none; }
+        .references a { color: black; }
+        li, .references { break-inside: avoid; }
+    }
+}

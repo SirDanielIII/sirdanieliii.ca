@@ -1,0 +1,31 @@
+{
+  "filename": "reducing.jpg",
+  "preview_filename": "previews/preview-reducing.webp",
+  "title": "Reducing the Sauce",
+  "description": "Sauce still bubbling between the ribs as the water cooks off.",
+  "alt": "Sauce still bubbling between the ribs as the water cooks off",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 12696683
+    },
+    "image": {
+      "width": 6240,
+      "height": 4160
+    },
+    "capture": {
+      "date_taken": "2022-03-26T15:35:46",
+      "camera": "FUJIFILM X-T4",
+      "f_stop": 2.8,
+      "exposure_time_seconds": 0.03333333333333333,
+      "iso_speed": 800,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 33.0,
+      "max_aperture_apex": 1.0,
+      "metering_mode": "Pattern",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 50.0
+    }
+  }
+}

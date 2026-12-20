@@ -2,7 +2,8 @@ import {Link, NavLink as RouterNavLink} from 'react-router';
 import styled from 'styled-components';
 
 export const HeaderContainer = styled.header`
-    position: fixed;
+    position: sticky;
+    flex: none;
     top: 0;
     width: 100%;
     background: ${({theme}) => theme.colors.header};
@@ -22,11 +23,11 @@ export const HeaderContent = styled.div`
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 20px;
-    height: 80px;
+    height: calc(var(--site-header-height) - 1px);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    @media (max-width: 720px) { height: 72px; padding: 0 1rem; }
+    @media (max-width: 720px) { padding: 0 1rem; }
 `;
 
 export const LogoLink = styled(Link)`
@@ -159,7 +160,7 @@ export const MobileMenuContainer = styled.nav`
     top: 100%;
     left: 0;
     right: 0;
-    max-height: calc(100dvh - 73px);
+    max-height: calc(100dvh - var(--site-header-height));
     overflow-y: auto;
     overscroll-behavior: contain;
     background: ${({theme}) => theme.colors.header};

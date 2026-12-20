@@ -1,68 +1,88 @@
-import type {ComponentType} from 'react';
-import type {MDXProps} from 'mdx/types';
+import {useEffect, useState} from 'react';
+import type {Photo} from '../portfolio/photography/photography';
 
-// Folder names under content/ match these IDs. Add a category here to extend the library.
-export const guideCategories = {
-    recipes: {label: 'Recipes', singular: 'Recipe'},
-    tutorials: {label: 'Tutorials', singular: 'Tutorial'},
-    blog: {label: 'Blog', singular: 'Post'},
-    resources: {label: 'Resources', singular: 'Resource'},
-} as const;
-
-export type GuideCategory = keyof typeof guideCategories;
-
-export interface GuideMetadata {
+export interface GuideChapter {
+    id: string;
     title: string;
+    number: number;
+}
+
+export interface Guide {
+    url: string;
+    category: string;
+    title: string;
+    chapters: GuideChapter[];
+    photos: Photo[];
     description: string;
-    tags?: string[];
-    author?: string;
-    time?: string;
-    servings?: string;
-    /** Lower numbers appear first; otherwise articles sort by title. */
-    order?: number;
+    tags: string[];
+    author: string;
+    time: string;
+    colour: string;
+    cover: string | null;
 }
 
-export interface Guide extends GuideMetadata {
-    slug: string;
-    category: GuideCategory;
-    Content: ComponentType<MDXProps>;
-    searchText: string;
+export function categoryLabel(id: string) {
+    return id.split('/').map(folder => folder.split('-').map(word =>
+        word === 'ai' ? 'AI' : word.charAt(0).toUpperCase() + word.slice(1),
+    ).join(' ')).join(' / ');
 }
 
-export const isGuideCategory = (value: string): value is GuideCategory =>
-    Object.prototype.hasOwnProperty.call(guideCategories, value);
-
-function validateMetadata(value: unknown, file: string): asserts value is GuideMetadata {
-    if (typeof value !== 'object' || value === null) throw new Error(`${file}: export a meta object.`);
-    const meta = value as Record<string, unknown>;
-    const valid = typeof meta.title === 'string' && meta.title.trim() !== ''
-        && typeof meta.description === 'string' && meta.description.trim() !== ''
-        && (meta.tags === undefined || (Array.isArray(meta.tags) && meta.tags.every((tag: unknown) => typeof tag === 'string')))
-        && ['author', 'time', 'servings'].every(key => meta[key] === undefined || typeof meta[key] === 'string')
-        && (meta.order === undefined || (typeof meta.order === 'number' && Number.isFinite(meta.order)));
-    if (!valid) throw new Error(`${file}: check the guide metadata fields (see docs/guides.md).`);
+export function inCategory(guide: Guide, path: string) {
+    return !path || guide.category === path || guide.category.startsWith(path + '/');
 }
 
-// Vite compiles trusted local MDX at build time. The whole guides section is route-split
-// from the home page; there is no Markdown compiler or content fetching in the browser.
-const modules = import.meta.glob<{default: ComponentType<MDXProps>; meta?: unknown}>('./content/*/*.mdx', {eager: true});
+export interface GuideNode {
+    path: string;
+    label: string;
+    guide?: Guide;
+    children: Map<string, GuideNode>;
+    count: number;
+}
 
-export const guides: Guide[] = Object.entries(modules).map(([file, module]) => {
-    const slug = file.replace('./content/', '').replace(/\.mdx$/, '');
-    const [category, filename] = slug.split('/');
-    if (!isGuideCategory(category) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(filename)) {
-        throw new Error(`${file}: use a supported category folder and a lowercase-hyphenated filename.`);
+export function guideTree(guides: Guide[]) {
+    const root = new Map<string, GuideNode>();
+    for (const guide of guides) {
+        let siblings = root;
+        let path = '';
+        for (const part of guide.url.slice('/guides/'.length, -1).split('/')) {
+            path = path ? path + '/' + part : part;
+            let node = siblings.get(part);
+            if (!node) {
+                node = {path, label: categoryLabel(part), children: new Map(), count: 0};
+                siblings.set(part, node);
+            }
+            node.count++;
+            if ('/guides/' + path + '/' === guide.url) node.guide = guide;
+            siblings = node.children;
+        }
     }
-    validateMetadata(module.meta, file);
-    return {
-        ...module.meta,
-        slug,
-        category,
-        Content: module.default,
-        searchText: [module.meta.title, module.meta.description, ...(module.meta.tags ?? [])].join(' ').toLocaleLowerCase(),
-    };
-}).sort((a, b) => (a.order ?? 100) - (b.order ?? 100) || a.title.localeCompare(b.title));
+    return root;
+}
 
-export const guideCounts = Object.fromEntries(
-    Object.keys(guideCategories).map(category => [category, guides.filter(guide => guide.category === category).length]),
-);
+async function loadGuides(signal: AbortSignal): Promise<Guide[]> {
+    const response = await fetch('/scripts/list_guides.php', {signal});
+    if (!response.ok) throw new Error('Could not load guides.');
+    const data: unknown = await response.json();
+    if (!Array.isArray(data)) throw new Error('Unexpected guides response.');
+    return data as Guide[];
+}
+
+export function useGuides() {
+    const [guides, setGuides] = useState<Guide[]>([]);
+    const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+
+    useEffect(() => {
+        if (status !== 'loading') return;
+        const controller = new AbortController();
+        loadGuides(controller.signal).then(entries => {
+            if (controller.signal.aborted) return;
+            setGuides(entries);
+            setStatus('ready');
+        }).catch(() => {
+            if (!controller.signal.aborted) setStatus('error');
+        });
+        return () => { controller.abort(); };
+    }, [status]);
+
+    return {guides, status, retry: () => { setStatus('loading'); }};
+}

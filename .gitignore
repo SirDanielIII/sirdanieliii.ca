@@ -36,3 +36,7 @@ __pycache__/
 /public/portfolio/**
 !/public/portfolio/**/
 !/public/portfolio/**/*.json
+# Track only JSON metadata inside guide photo folders at any depth.
+/public/guides/**/photos/**
+!/public/guides/**/photos/**/
+!/public/guides/**/photos/**/*.json

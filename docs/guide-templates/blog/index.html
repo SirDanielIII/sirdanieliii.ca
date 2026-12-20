@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- The browser tab, library card and sidebar all use this title. -->
+    <title>Post title</title>
+    <!-- Short summary displayed on the card and included in search. -->
+    <meta name="description" content="A short introduction for the library.">
+    <!-- Searchable byline. Also appears on the card if guide-time is empty. -->
+    <meta name="author" content="Daniel">
+    <!-- Comma-separated search terms. The first three appear as tags on the card. -->
+    <meta name="keywords" content="Notes, Projects">
+    <!-- Short card footer, such as cooking time, servings or reading time. -->
+    <meta name="guide-time" content="5 min read">
+    <!-- Optional image path relative to this folder, for example photos/cover.webp. Leave empty for a text card. -->
+    <meta name="guide-cover" content="">
+    <!-- Lower numbers appear first in the library and sidebar. The default is 100. -->
+    <meta name="guide-order" content="100">
+    <!-- Six-digit hex accent (#RRGGBB) for the card, sidebar and page. Light mode darkens it automatically. -->
+    <meta name="guide-colour" content="#c4a2ff">
+    <link rel="preload" href="/fonts/BRLNSR.TTF" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="/scripts/list_guides.php" as="fetch" crossorigin>
+    <link rel="stylesheet" href="/guides/_shared/layout.css">
+    <link rel="stylesheet" href="/guides/_shared/guide.css">
+    <script src="/guides/_shared/guide.js"></script>
+    <script type="module" src="/guides/_shared/site.js"></script>
+</head>
+<body>
+<div id="site-header"></div>
+<div class="guide-layout">
+    <div id="guide-nav"></div>
+    <main>
+        <nav class="toolbar" aria-label="Guide tools">
+            <span class="breadcrumbs"><a href="/guides/">Guides</a></span>
+        </nav>
+        <header>
+            <div>
+                <p class="byline">Blog · Daniel</p>
+                <h1>Post title</h1>
+                <p class="details"><time datetime="2026-12-19">December 19, 2026</time></p>
+            </div>
+        </header>
+        <article class="prose">
+            <p>Start with the story.</p>
+            <h2 id="step-1">What I learned</h2>
+            <p>Write the rest here.</p>
+        </article>
+    </main>
+</div>
+</body>
+</html>

@@ -109,6 +109,22 @@ class GeneratorTests(unittest.TestCase):
             generate.original_path(outside, {"portraiture": {}})
         self.assertEqual(generate.original_path(self.photo, {"portraiture": {}}), self.photo.resolve())
 
+    def test_guide_photos_are_explicit_inputs_only(self):
+        folder = self.root / "guides" / "recipes" / "ribs" / "photos"
+        folder.mkdir(parents=True)
+        photo = folder / "ribs.jpg"
+        photo.write_bytes(self.photo.read_bytes())
+        with patch.object(generate, "PUBLIC", self.root):
+            with self.assertRaises(ValueError):
+                generate.original_path(photo, {})
+            (folder.parent / "index.html").touch()
+            generate.generate(generate.original_path(photo, {}), create_previews=True)
+            preview = folder / "previews" / "preview-ribs.webp"
+            self.assertTrue(preview.is_file())
+            self.assertNotIn(photo, generate.originals({"portraiture": {}}))
+            with self.assertRaises(ValueError):
+                generate.original_path(preview, {})
+
     def test_invalid_numbers_and_dates_are_null(self):
         for value in (float("nan"), float("inf"), "broken", TiffImagePlugin.IFDRational(1, 0)):
             self.assertIsNone(generate.number(value))

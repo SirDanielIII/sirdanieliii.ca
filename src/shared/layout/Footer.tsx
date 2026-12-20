@@ -83,9 +83,15 @@ const FooterItemContent: React.FC<{ item: FooterItem }> = ({item}) => {
     );
 };
 
-const Footer: React.FC = () => {
-    const currentYear = new Date().getFullYear();
+export function WebsiteVersion() {
+    return <VersionBadge aria-label={`Website version ${pkg.version}`}>v{pkg.version}</VersionBadge>;
+}
 
+export function SiteCopyright() {
+    return <Copyright>© {new Date().getFullYear()} Sir Daniel III</Copyright>;
+}
+
+const Footer: React.FC = () => {
     return (
         <FooterContainer>
             <FooterContent>
@@ -93,9 +99,7 @@ const Footer: React.FC = () => {
                     <Brand>
                         <BrandTop>
                             <BrandLink to="/">sirdanieliii.ca</BrandLink>
-                            <VersionBadge aria-label={`Website version ${pkg.version}`}>
-                                v{pkg.version}
-                            </VersionBadge>
+                            <WebsiteVersion/>
                         </BrandTop>
                         <BrandDescription>
                             A collection of stuff made by me.
@@ -124,7 +128,7 @@ const Footer: React.FC = () => {
                     <WorkInProgress>
                         This website is still a work in progress as I continue building it in my free time. 😁
                     </WorkInProgress>
-                    <Copyright>© {currentYear} Sir Daniel III</Copyright>
+                    <SiteCopyright/>
                 </BottomBar>
             </FooterContent>
         </FooterContainer>

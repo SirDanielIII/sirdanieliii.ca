@@ -63,7 +63,7 @@ Keep the build's files together with their original names. Git tracks project me
 
 ## Project structure
 
-Guides are written as MDX files in `src/pages/guides/content/`. See [Writing guides](docs/guides.md) to add recipes, tutorials, posts, or resources.
+Guides are standalone sites under `public/guides/<category>/`. PHP discovers nested page folders and reads their `index.html` metadata on each library request. See [Publishing guides](docs/guides.md) for templates, discovery and deployment.
 
 - `src/pages/<category>/`: each page's components, editable data, and helpers. Home card configuration is in `home/homeSections.ts`; merch configuration is in `merch/merch.ts`.
 - `src/css/`: all styled-components definitions (`*.styles.ts`), global styles, fonts, and theme settings. Category folders mirror the page folders; shared styles live in `layout/` and `feedback/`.

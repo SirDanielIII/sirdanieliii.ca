@@ -5,10 +5,10 @@ export const PageContainer = styled.main`
     width: 100%;
     max-width: 100rem;
     margin: 0 auto;
-    padding: 7.5rem clamp(2rem, 5vw, 5rem) 6rem;
+    padding: 2.5rem clamp(2rem, 5vw, 5rem) 6rem;
 
     @media (max-width: 720px) {
-        padding: 6.5rem clamp(1rem, 5vw, 2rem) 4rem;
+        padding: 2rem clamp(1rem, 5vw, 2rem) 4rem;
     }
 `;
 

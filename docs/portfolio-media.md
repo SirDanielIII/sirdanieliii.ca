@@ -156,7 +156,7 @@ Browser review should include desktop/tablet/mobile, both themes, reduced motion
 | `src/pages/portfolio/VideographySection.tsx`, `ShortFilmsSection.tsx`, `VideoThumbnail.tsx`, `FilmGallery.tsx` | Editorial video collections, cinematic filmography, thumbnail actions and artwork. |
 | `src/pages/portfolio/MediaViewer.tsx`, `PortfolioVideoPlayer.tsx`, `useMediaViewer.ts`, `ExternalLink.tsx` | Reusable galleries/players, selection state and consistent external links. |
 | `src/shared/media/ViewerImage.tsx`, `useModalDialog.ts`; `src/pages/portfolio/PhotoViewer.tsx` | Shared original-image loading and accessible modal lifecycle, reused by Photography. |
-| `src/shared/navigation/ScrollRestoration.tsx`, `src/App.tsx`; `src/pages/guides/GuideArticle.tsx` | Site-wide saved scroll positions and shared anchor restoration, replacing unconditional scroll-to-top. |
+| `src/shared/navigation/ScrollRestoration.tsx`, `src/App.tsx` | Saved scroll positions and anchor restoration for React routes. |
 | `src/pages/home/PhotoItem.tsx` | Home preview uses the Photography viewer and its shared dialog lifecycle with generated SD_NAS JSON. |
 | `src/css/portfolio/PortfolioMedia.styles.ts`, `MediaViewer.styles.ts`, `PortfolioPage.styles.ts` | New layouts and viewer styles; obsolete legacy video/film styles removed. |
 | `src/pages/portfolio/PortfolioPage.tsx`, `portfolio.ts` | Existing routes wired to the new sections; legacy hard-coded video/film data removed. |

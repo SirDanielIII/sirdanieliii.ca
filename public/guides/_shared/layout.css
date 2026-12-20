@@ -1,0 +1,39 @@
+/* Shared by React routes and standalone guides before the first paint. */
+:root { --site-header-height: 81px; }
+@media (max-width: 720px) { :root { --site-header-height: 73px; } }
+
+/* Keep the sticky header in the same flow as the article, even while it loads. */
+@media screen {
+    #site-header:empty { min-height: var(--site-header-height); }
+    #site-header:not(:empty) { display: contents; }
+}
+.guide-layout {
+    --header-height: var(--site-header-height);
+    --guide-width: 94rem;
+    --sidebar-width: clamp(19rem, 24vw, 21rem);
+    --guide-inset: max(0px, (100% - var(--guide-width)) / 2);
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    width: 100%;
+    max-width: var(--guide-width);
+    margin: 0 auto;
+    flex: 1;
+}
+.guide-layout > main {
+    grid-column: 2;
+    min-width: 0;
+    padding: 2.5rem clamp(1.25rem, 2.5vw, 2.75rem) 4rem;
+}
+.guide-layout > main.standalone-guide { padding: 0; }
+.standalone-guide iframe { display: block; width: 100%; min-height: calc(100dvh - var(--header-height)); border: 0; }
+:root[data-embedded] .guide-layout { display: block; --header-height: 0px; }
+:root[data-embedded] :is(#site-header, #guide-nav) { display: none; }
+@media (max-width: 960px) {
+    .guide-layout { display: block; }
+    #guide-nav { min-height: 3.3rem; }
+    .guide-layout > main { padding: 1.5rem 1.1rem 3rem; }
+}
+@media print {
+    .guide-layout { padding: 0; display: block; }
+    .guide-layout > main { padding: 0; }
+}

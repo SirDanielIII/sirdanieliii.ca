@@ -5,10 +5,10 @@ export const Page = styled.main`
     width: 100%;
     max-width: 1240px;
     margin: 0 auto;
-    padding: 8.25rem 1.5rem 4.5rem;
+    padding: 3.25rem 1.5rem 4.5rem;
 
     @media (max-width: 600px) {
-        padding: 7rem 1.25rem 3rem;
+        padding: 2.5rem 1.25rem 3rem;
     }
 `;
 

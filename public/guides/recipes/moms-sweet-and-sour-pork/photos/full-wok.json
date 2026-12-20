@@ -1,0 +1,31 @@
+{
+  "filename": "full-wok.jpg",
+  "preview_filename": "previews/preview-full-wok.webp",
+  "title": "Four Cups of Water Later",
+  "description": "With all four cups of water in, the liquid almost covered the ribs.",
+  "alt": "A wok full of ribs and braising liquid on the induction stove",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 11631081
+    },
+    "image": {
+      "width": 4160,
+      "height": 6240
+    },
+    "capture": {
+      "date_taken": "2022-03-26T14:59:26",
+      "camera": "FUJIFILM X-T4",
+      "f_stop": 2.8,
+      "exposure_time_seconds": 0.016666666666666666,
+      "iso_speed": 640,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 33.0,
+      "max_aperture_apex": 1.0,
+      "metering_mode": "Pattern",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 50.0
+    }
+  }
+}

@@ -2,18 +2,16 @@ import {Link} from 'react-router';
 import styled, {css} from 'styled-components';
 
 export const FooterContainer = styled.footer`
+    flex: none;
+    width: 100%;
     margin-top: auto;
     padding: clamp(2rem, 4vw, 3.25rem) clamp(1.25rem, 5vw, 3rem) 1.25rem;
     border-top: 3px solid ${({theme}) => theme.colors.highlight1};
-    background: linear-gradient(
-        135deg,
-        ${({theme}) => theme.colors.footer} 0%,
-        ${({theme}) => theme.colors.background2} 100%
-    );
-    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+    background: ${({theme}) => theme.colors.footer};
 `;
 
 export const FooterContent = styled.div`
+    container-type: inline-size;
     width: 100%;
     max-width: 75rem;
     margin: 0 auto;
@@ -25,7 +23,7 @@ export const FooterMain = styled.div`
     align-items: start;
     gap: clamp(2.5rem, 6vw, 5rem);
 
-    @media (max-width: 900px) {
+    @container (max-width: 60rem) {
         grid-template-columns: minmax(0, 1fr);
         gap: 1.75rem;
     }
@@ -88,7 +86,7 @@ export const BrandDescription = styled.p`
 export const FooterNav = styled.nav`
     min-width: 0;
 
-    @media (max-width: 900px) {
+    @container (max-width: 60rem) {
         padding-top: 1.5rem;
         border-top: 1px solid rgba(127, 127, 127, 0.28);
     }
@@ -97,7 +95,7 @@ export const FooterNav = styled.nav`
 export const SectionsGrid = styled.div`
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(1.5rem, 3vw, 3rem);
+    gap: clamp(1.5rem, 2.25vw, 2.5rem);
 
     @media (max-width: 600px) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
