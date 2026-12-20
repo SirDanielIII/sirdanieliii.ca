@@ -34,6 +34,7 @@
   "colors": {
     "light": {
       "title": "#903E1C",
+      "version": "#99512D",
       "background": "#FFF6E8",
       "description": "#39281D",
       "accent": "#994A22",
@@ -43,6 +44,7 @@
     },
     "dark": {
       "title": "#FFB982",
+      "version": "#E59B67",
       "background": "#2A1A13",
       "description": "#F6E5D6",
       "accent": "#EFA16C",

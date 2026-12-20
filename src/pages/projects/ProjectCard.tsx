@@ -45,6 +45,7 @@ function ProjectCard({project, selected}: ProjectCardProps) {
     const scheme = isDarkMode ? project.colors.dark : project.colors.light;
     const palette: CardPalette = {
         title: scheme.title,
+        version: scheme.version ?? scheme.accent ?? scheme.title,
         background: scheme.background,
         description: scheme.description,
         accent: scheme.accent ?? scheme.title,
@@ -90,7 +91,7 @@ function ProjectCard({project, selected}: ProjectCardProps) {
             <Content>
                 <Title $color={palette.title}>{project.title}</Title>
                 {version && (
-                    <Version $color={palette.accent}>{version}</Version>
+                    <Version $color={palette.version}>{version}</Version>
                 )}
                 <Description $color={palette.description}>{project.description}</Description>
 

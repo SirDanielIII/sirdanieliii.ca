@@ -3,6 +3,7 @@ import {monochromeIcon} from '../icon.styles';
 
 export interface CardPalette {
     title: string;
+    version: string;
     background: string;
     description: string;
     accent: string;

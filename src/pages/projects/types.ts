@@ -6,6 +6,7 @@ export interface ProjectActions {
 
 export interface ProjectColorScheme {
     title: string;
+    version?: string;
     background: string;
     description: string;
     accent?: string;

@@ -94,10 +94,10 @@ export const ProjectDialog = styled.dialog<{ $palette: CardPalette }>`
         border-bottom: 2px solid var(--edge);
     }
     .project-meta img { width: 3.5rem; height: 3.5rem; object-fit: contain; }
-    strong {
+    .project-meta strong {
         display: block;
         font: 1.25rem/1.3 ${({theme}) => theme.fonts.demi};
-        color: var(--blue);
+        color: ${({$palette}) => $palette.version};
     }
     time { font-size: 0.95rem; }
     [data-viewer-close] {

@@ -88,7 +88,7 @@ function normalizeColors(mixed $colors, array $defaults): array
 
     foreach ($defaults as $mode => $palette) {
         $values = is_array($colors[$mode] ?? null) ? $colors[$mode] : [];
-        foreach (['title', 'background', 'description', 'accent', 'border', 'tagBackground', 'tagText'] as $key) {
+        foreach (['title', 'version', 'background', 'description', 'accent', 'border', 'tagBackground', 'tagText'] as $key) {
             if (! is_string($values[$key] ?? null)) unset($values[$key]);
         }
         $colors[$mode] = array_replace($palette, $values);

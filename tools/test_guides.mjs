@@ -1,6 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {categoryLabel, guideCardTags, guideSearchText, guideTree, inCategory} from '../src/pages/guides/guideCatalog.ts';
+import {isCustomGuideScript} from '../src/pages/guides/guideDocument.ts';
+
+test('Cloudflare additions keep template guides inline with the photo viewer', () => {
+    assert.equal(isCustomGuideScript('/guides/_shared/guide.js', ''), false);
+    assert.equal(isCustomGuideScript('/guides/_shared/site.js', ''), false);
+    assert.equal(isCustomGuideScript('https://static.cloudflareinsights.com/beacon.min.js/v123', ''), false);
+    assert.equal(isCustomGuideScript(null, "window.__CF$cv$params={};var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js'"), false);
+});
+
+test('independent guide scripts still require a separate frame', () => {
+    assert.equal(isCustomGuideScript('./custom.js', ''), true);
+    assert.equal(isCustomGuideScript(null, 'startRecipe();'), true);
+    assert.equal(isCustomGuideScript('https://static.cloudflareinsights.com/beacon.min.js.extra', ''), true);
+});
 
 const guide = (category, slug, title) => ({
     url: `/guides/${category}/${slug}/`, category, title,

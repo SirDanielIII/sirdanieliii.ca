@@ -18,11 +18,19 @@ function readSections(main: HTMLElement) {
     return sections;
 }
 
+// Cloudflare adds these scripts in transit. They don't belong to the article
+// and mustn't move it into a frame where the shared photo viewer can't attach.
+export function isCustomGuideScript(src: string | null, content: string) {
+    if (src === '/guides/_shared/guide.js' || src === '/guides/_shared/site.js') return false;
+    if (src !== null) return !/^https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js(?:[/?]|$)/.test(src);
+    return !(content.includes('window.__CF$cv$params') && content.includes('/cdn-cgi/challenge-platform/'));
+}
+
 export function readGuide(source: Document, path: string) {
     const main = source.querySelector<HTMLElement>('.guide-layout > main');
     // Independent sites with their own startup scripts need their normal browser lifecycle.
     const customScript = Array.from(source.scripts).some(script =>
-        !['/guides/_shared/guide.js', '/guides/_shared/site.js'].includes(script.getAttribute('src') ?? ''),
+        isCustomGuideScript(script.getAttribute('src'), script.textContent),
     );
     if (!main || (source !== document && (customScript || source.querySelector('base')))) return null;
     const sections = readSections(main);
