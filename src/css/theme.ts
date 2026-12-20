@@ -1,4 +1,4 @@
-export type PortfolioMedium = 'photography' | 'videography' | 'short-films';
+import type {PortfolioMedium} from '../pages/portfolio/shared/portfolio';
 
 export interface PortfolioPalette {
     accent: string;
@@ -21,40 +21,47 @@ export interface PortfolioViewerTheme {
     closeHoverSurface: string;
 }
 
+const fonts = {
+    regular: "'BRLNSR', sans-serif",
+    demi: "'BRLNSD', sans-serif",
+    bold: "'BRLNSB', sans-serif",
+};
+
+const highlights = {
+    highlight1: '#f50057',
+    highlight2: '#38C4E7',
+    highlight3: '#AA9EEA',
+    highlight4: '#3FD49A',
+    highlight5: '#E9C683',
+};
+
 // Mode-aware text and accents shared across pages. The brighter brand highlights stay separate.
 const lightPalette = {
     bodyText: '#232129', muted: '#66616d', border: '#dad5df',
-    pink: '#b51c54', blue: '#11677d', violet: '#705397', green: '#22674e', gold: '#88601b', red: '#a5232d',
-    violetSoft: '#eee7f5', redSoft: '#fbe9e9', greenSoft: '#e4f0e9', greenBorder: '#567566',
+    pink: '#b51c54', blue: '#11677d', violet: '#705397', green: '#22674e', gold: '#88601b',
+    violetSoft: '#eee7f5', greenSoft: '#e4f0e9', greenBorder: '#567566',
+    merchAccent: '#16784f', merchBorder: '#dedede',
 };
 
 const darkPalette: typeof lightPalette = {
     bodyText: '#e0dfe4', muted: '#aaa5b1', border: '#343039',
-    pink: '#ff8ab0', blue: '#73cfe5', violet: '#c4b3ef', green: '#80cbb4', gold: '#e9c683', red: '#ff8992',
-    violetSoft: '#30253d', redSoft: '#382125', greenSoft: '#20392f', greenBorder: '#688f7e',
+    pink: '#ff8ab0', blue: '#73cfe5', violet: '#c4b3ef', green: '#80cbb4', gold: '#e9c683',
+    violetSoft: '#30253d', greenSoft: '#20392f', greenBorder: '#688f7e',
+    merchAccent: highlights.highlight4, merchBorder: '#353535',
 };
 
 export interface AppTheme {
     mode: 'light' | 'dark';
-    colors: typeof lightPalette & {
+    colors: typeof lightPalette & typeof highlights & {
         background1: string;
         background2: string;
         text: string;
-        highlight1: string;
-        highlight2: string;
-        highlight3: string;
-        highlight4: string;
-        highlight5: string;
         sectionCard: string;
         header: string;
         footer: string;
         themeButton: string;
     };
-    fonts: {
-        regular: string;
-        demi: string;
-        bold: string;
-    };
+    fonts: typeof fonts;
     portfolio: Record<PortfolioMedium, PortfolioPalette>;
     portfolioViewer: PortfolioViewerTheme;
     // Shared header and overview surfaces. Collection pages select a palette by medium.
@@ -64,27 +71,19 @@ export interface AppTheme {
 // Edit the medium palettes here; they share semantic tokens and the existing ThemeProvider.
 // Photography uses green, Videography blue, and Short Films violet in both site modes.
 export const lightTheme: AppTheme = {
-    mode: 'light' as const,
+    mode: 'light',
     colors: {
         ...lightPalette,
         background1: '#F7F7F7',
         background2: '#FFFFFF',
         text: '#000000',
-        highlight1: '#f50057',
-        highlight2: '#38C4E7',
-        highlight3: '#AA9EEA',
-        highlight4: '#3FD49A',
-        highlight5: '#E9C683',
+        ...highlights,
         sectionCard: '#F2F2F2',
         header: '#FFFFFF',
         footer: '#FFFFFF',
         themeButton: '#282828',
     },
-    fonts: {
-        regular: "'BRLNSR', sans-serif",
-        demi: "'BRLNSD', sans-serif",
-        bold: "'BRLNSB', sans-serif",
-    },
+    fonts,
     portfolio: {
         photography: {
             accent: lightPalette.green, accentHover: '#164b38', accentSubtle: lightPalette.greenSoft, onAccent: '#ffffff',
@@ -111,27 +110,19 @@ export const lightTheme: AppTheme = {
 };
 
 export const darkTheme: AppTheme = {
-    mode: 'dark' as const,
+    mode: 'dark',
     colors: {
         ...darkPalette,
         background1: '#121212',
         background2: '#141414',
         text: '#D9D9D9',
-        highlight1: '#f50057',
-        highlight2: '#38C4E7',
-        highlight3: '#AA9EEA',
-        highlight4: '#3FD49A',
-        highlight5: '#E9C683',
+        ...highlights,
         sectionCard: '#2F334D',
         header: '#121212',
         footer: '#000000',
         themeButton: '#FFFFFF',
     },
-    fonts: {
-        regular: "'BRLNSR', sans-serif",
-        demi: "'BRLNSD', sans-serif",
-        bold: "'BRLNSB', sans-serif",
-    },
+    fonts,
     portfolio: {
         photography: {
             accent: darkPalette.green, accentHover: '#a4dfcc', accentSubtle: darkPalette.greenSoft, onAccent: '#10271e',

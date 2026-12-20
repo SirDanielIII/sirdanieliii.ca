@@ -17,8 +17,13 @@ const getCookie = (name: string): string | null => {
         return null;
     }
     const prefix = `${encodeURIComponent(name)}=`;
-    const cookie = document.cookie.split('; ').find(entry => entry.startsWith(prefix));
-    return cookie ? decodeURIComponent(cookie.slice(prefix.length)) : null;
+    try {
+        const cookie = document.cookie.split('; ').find(entry => entry.startsWith(prefix));
+        return cookie ? decodeURIComponent(cookie.slice(prefix.length)) : null;
+    } catch {
+        // A blocked cookie store or malformed escape should only lose this preference.
+        return null;
+    }
 };
 
 const setCookie = (name: string, value: string, maxAgeDays: number): void => {
@@ -27,7 +32,11 @@ const setCookie = (name: string, value: string, maxAgeDays: number): void => {
     }
     const maxAge = Math.round(maxAgeDays * 24 * 60 * 60);
     const secure = window.location.protocol === 'https:' ? '; Secure' : '';
-    document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; Path=/; Max-Age=${String(maxAge)}; SameSite=Lax${secure}`;
+    try {
+        document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; Path=/; Max-Age=${String(maxAge)}; SameSite=Lax${secure}`;
+    } catch {
+        // React keeps the current choice in memory when persistence is unavailable.
+    }
 };
 
 export const getSavedTheme = (): SavedTheme | null => {

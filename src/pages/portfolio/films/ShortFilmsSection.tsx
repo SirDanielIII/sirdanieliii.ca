@@ -4,7 +4,7 @@ import {FeaturedFilmFrame, FilmCollectionFrame, FilmEntryFrame, FilmSectionDivid
 import {WatchButton} from '../../../css/portfolio/media/Media.styles';
 import {useJson} from '../../../shared/media/useJson';
 import ContentStatus from '../shared/ContentStatus';
-import {filmEntries, type Film, type ShortFilmsContent} from '../media/media';
+import {filmEntries, filmImageCount, type Film, type ShortFilmsContent} from '../media/media';
 import {useMediaViewer, type OpenGallery, type OpenTrailer, type OpenVideo} from '../media/useMediaViewer';
 import ExternalLink from '../shared/ExternalLink';
 import VideoThumbnail from '../media/VideoThumbnail';
@@ -30,7 +30,7 @@ function FeaturedFilm({film, onOpen, onTrailer}: {film: Film; onOpen: OpenVideo;
 }
 
 function FilmEntry({film, index, onVideo, onTrailer, onGallery}: {film: Film; index: number; onVideo: OpenVideo; onTrailer: OpenTrailer; onGallery: OpenGallery}) {
-    const imageCount = (film.thumbnail ? 1 : 0) + film.posters.length + film.screenshots.length;
+    const imageCount = filmImageCount(film);
     return <FilmEntryFrame id={`film-${film.slug}`} aria-labelledby={`${film.slug}-title`} data-has-media={Boolean(film.video ?? film.trailer ?? film.thumbnail)}>
         <header className="film-heading">
             <span className="film-index" aria-hidden="true">{String(index + 1).padStart(2, '0')} /</span>
@@ -65,7 +65,7 @@ function ShortFilmsContent({shortFilms}: {shortFilms: ShortFilmsContent}) {
     const viewerEntries = useMemo(() => filmEntries(shortFilms), [shortFilms]);
     const viewer = useMediaViewer(viewerEntries);
     // Lookup only. The featured film and its ordered listing share this exact object.
-    const featured = shortFilms.collections.flatMap(collection => collection.films).find(film => film.slug === shortFilms.featuredFilm);
+    const featured = viewerEntries.find(entry => entry.work.slug === shortFilms.featuredFilm)?.work;
     return <>
         <CollectionIntro><Eyebrow>03 / Short films</Eyebrow><h1>"One Man <em>Crew</em>"</h1>
             <p>Is something you <b>DO NOT</b> accidentally call yourself when making a short film with your friends. 😭</p></CollectionIntro>

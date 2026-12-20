@@ -1,7 +1,7 @@
 import {use, useLayoutEffect, useRef} from 'react';
 import {useNavigate} from 'react-router';
 import {useTheme} from 'styled-components';
-import type {GuideChapter} from './guides';
+import type {GuideChapter} from './guideCatalog';
 
 function readSections(main: HTMLElement) {
     const sections: GuideChapter[] = [];

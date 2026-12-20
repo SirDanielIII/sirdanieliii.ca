@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {categoryLabel, guideSearchText, guideTree, inCategory} from '../src/pages/guides/guideCatalog.ts';
+
+const guide = (category, slug, title) => ({
+    url: `/guides/${category}/${slug}/`, category, title,
+    description: '', author: '', tags: [], chapters: [], photos: [],
+});
+const parent = guide('local-ai', 'models', 'Models');
+const child = guide('local-ai/models', 'getting-started', 'Getting started');
+const sibling = guide('local-ai', 'models-v2', 'Models 2');
+
+test('search includes formatted category, author and all keywords in their original field order', () => {
+    const item = {...child, description: 'Quick tour', author: 'Daniel', tags: ['One', 'Two', 'Three', '食谱']};
+    assert.equal(guideSearchText(item), 'Getting started Quick tour Local AI / Models Daniel One Two Three 食谱'.toLocaleLowerCase());
+});
+
+test('guide category labels and descendant checks respect folder boundaries', () => {
+    assert.equal(categoryLabel('local-ai/models/getting-started'), 'Local AI / Models / Getting Started');
+    assert.ok(inCategory(child, ''));
+    assert.ok(inCategory(child, 'local-ai/models'));
+    assert.ok(inCategory(child, 'local-ai'));
+    assert.equal(inCategory(child, 'local-ai/model'), false);
+    assert.equal(inCategory(sibling, 'local-ai/models'), false);
+});
+
+test('the guide tree retains discovery order, page identities and descendant counts', () => {
+    const root = guideTree([child, sibling, parent]);
+    const category = root.get('local-ai');
+    assert.equal(category.label, 'Local AI');
+    assert.equal(category.count, 3);
+    assert.deepEqual([...category.children.keys()], ['models', 'models-v2']);
+    const models = category.children.get('models');
+    assert.equal(models.guide, parent);
+    assert.equal(models.count, 2);
+    assert.equal(models.children.get('getting-started').guide, child);
+    assert.equal(guideTree([]).size, 0);
+});

@@ -1,6 +1,6 @@
 import {useMemo, useState} from 'react';
 import {useLocation, useNavigate, useSearchParams} from 'react-router';
-import {filmImages, type Film, type GalleryImage, type MediaViewerEntry, type VideoSource, type WatchableWork} from './media';
+import {filmImageCount, filmImages, type Film, type GalleryImage, type MediaViewerEntry, type VideoSource, type WatchableWork} from './media';
 
 export type ViewerSelection =
     | {kind: 'video'; entry: MediaViewerEntry; video: VideoSource; isTrailer: boolean; opener: HTMLButtonElement | null}
@@ -19,7 +19,9 @@ export function useMediaViewer(entries: MediaViewerEntry[]) {
     const requestedVideo = params.get('watch');
     const requestedTrailer = params.get('trailer');
     const requestedGallery = params.get('gallery');
-    const entry = entries.find(item => item.work.slug === (requestedVideo ?? requestedTrailer ?? requestedGallery));
+    const requestedSlug = requestedVideo ?? requestedTrailer ?? requestedGallery;
+    const entry = useMemo(() => requestedSlug === null ? undefined : entries.find(item => item.work.slug === requestedSlug),
+        [entries, requestedSlug]);
     const images = useMemo(() => requestedGallery && entry && 'year' in entry.work ? filmImages(entry.work) : [], [entry, requestedGallery]);
     let selection: ViewerSelection | null = null;
     if (requestedVideo && entry?.work.video) selection = {kind: 'video', entry, video: entry.work.video, isTrailer: false, opener};
@@ -37,7 +39,7 @@ export function useMediaViewer(entries: MediaViewerEntry[]) {
     const open = (next: URLSearchParams, button: HTMLButtonElement) => {
         setOpener(button);
         // One history entry per session, just like Photography; retain in-page anchors.
-        const alreadyOpen = Boolean(requestedVideo ?? requestedTrailer ?? requestedGallery);
+        const alreadyOpen = Boolean(requestedSlug);
         update(next, alreadyOpen, alreadyOpen ? viewerState : {portfolioMediaViewer: true});
     };
     const openVideo: OpenVideo = (work, opener) => {
@@ -59,7 +61,7 @@ export function useMediaViewer(entries: MediaViewerEntry[]) {
         open(next, opener);
     };
     const openGallery: OpenGallery = (film, index, opener) => {
-        if (!filmImages(film)[index]) return;
+        if (!Number.isInteger(index) || index < 0 || index >= filmImageCount(film)) return;
         const next = new URLSearchParams(params);
         next.delete('watch');
         next.delete('trailer');

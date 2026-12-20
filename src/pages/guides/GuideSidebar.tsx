@@ -1,7 +1,7 @@
 import {useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {Link} from 'react-router';
 import {SiteCopyright, WebsiteVersion} from '../../shared/layout/Footer';
-import {guideTree, type Guide, type GuideChapter, type GuideNode} from './guides';
+import {guideTree, type Guide, type GuideChapter, type GuideNode} from './guideCatalog';
 import {Sidebar, PageRow} from '../../css/guides/GuideSidebar.styles';
 
 interface SidebarProps {

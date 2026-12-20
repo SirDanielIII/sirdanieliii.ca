@@ -3,7 +3,11 @@
 if (!document.currentScript.defer) {
     const root = document.documentElement;
     root.dataset.guide = '';
-    root.dataset.theme = document.cookie.split('; ').includes('sd_theme=light') ? 'light' : 'dark';
+    try {
+        root.dataset.theme = document.cookie.split('; ').includes('sd_theme=light') ? 'light' : 'dark';
+    } catch {
+        root.dataset.theme = 'dark';
+    }
     const colour = document.querySelector('meta[name="guide-colour"]')?.content;
     if (/^#[0-9a-f]{6}$/i.test(colour)) root.style.setProperty('--guide-colour', colour);
 }

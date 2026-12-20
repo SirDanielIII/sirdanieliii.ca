@@ -68,6 +68,7 @@ try {
     assetFixtures($videoSource, "$temporary/public/portfolio/video");
     assetFixtures($filmSource, "$temporary/public/portfolio/short_film");
     $thumbnailFilename = $filmSource['collections'][1]['films'][0]['thumbnail'];
+    $filmSource['imageAlts'][$thumbnailFilename] = 'A distinct description of the film thumbnail.';
     imageFixture("$temporary/public/portfolio/short_film/previews/preview-$thumbnailFilename.webp");
     $posterFilename = $filmSource['collections'][1]['films'][0]['posters'][0];
     imageFixture("$temporary/public/portfolio/short_film/previews/preview-$posterFilename.webp");
@@ -100,12 +101,12 @@ try {
     check($upcoming['video'] === null && $upcoming['thumbnail'] !== null, 'upcoming films must retain available artwork');
     check($upcoming['trailer'] === ['type' => 'hls', 'url' => '/media/street_drugs_3_teaser/master.m3u8'], 'trailer must use the same source normalization as a film');
     check($upcoming['synopsis'] === $filmSource['collections'][0]['films'][1]['synopsis'] && $upcoming['funFact'] !== '', 'upcoming copy was lost');
-    check($upcoming['year'] === '2027 (estimated)' && $planned['year'] === 'TBD', 'display years were lost');
+    check($upcoming['year'] === 'Est. 2027' && $planned['year'] === 'TBD', 'display years were lost');
     check($planned['status'] === '' && $planned['synopsis'] === $filmSource['collections'][0]['films'][2]['synopsis'], 'film without a status must preserve its synopsis');
     check($planned['video'] === null && $planned['trailer'] === null && $planned['thumbnail'] === null, 'planned films must support absent media');
     check(count(array_filter(array_merge(...array_column($collections, 'films')), static fn(array $film): bool => $film['trailer'] !== null)) === 1, 'only STREET DRUGS 3 has a trailer');
     check($collections[1]['films'][0]['video']['url'] === '/media/k_town_noir/master.m3u8', 'same-site HLS must use the public media path');
-    check(str_starts_with($collections[1]['films'][0]['thumbnail']['src'], '/portfolio/short_film/K-Town%20Noir%20%282024%29-'), 'public image URLs must be encoded');
+    check(str_starts_with($collections[1]['films'][0]['thumbnail']['src'], '/portfolio/short_film/' . rawurlencode($thumbnailFilename) . '?v='), 'thumbnail path or asset version missing');
     check($sections[0]['items'][0]['video']['embedUrl'] === 'https://www.youtube-nocookie.com/embed/Qs6sIiztsIQ?autoplay=1&rel=0', 'YouTube URL normalization failed');
     $expectedImages = [];
     foreach (new FilesystemIterator("$temporary/public/portfolio/short_film/the_bachelorette_party", FilesystemIterator::SKIP_DOTS) as $file) {
@@ -132,10 +133,15 @@ try {
 
     // Authors can deliberately reverse all source lists; the pipeline must follow them.
     $reordered = $filmSource;
+    $reordered['collections'][0]['films'][1]['year'] = '2027 (estimated)';
+    $reordered['collections'][1]['films'][0]['thumbnail'] = 'K-Town Noir (2024)-still.png';
+    imageFixture("$temporary/public/portfolio/short_film/K-Town Noir (2024)-still.png");
     $reordered['collections'][1]['films'] = array_reverse($reordered['collections'][1]['films']);
     $reordered['collections'][1]['films'][0]['posters'] = array_reverse($reordered['collections'][1]['films'][0]['posters']);
     writeSource($videoSource, $reordered);
     $changed = PortfolioMedia\loadCatalog("$temporary/public");
+    check($changed['short-films']['collections'][0]['films'][1]['year'] === '2027 (estimated)', 'edited display year was lost');
+    check(str_starts_with($changed['short-films']['collections'][1]['films'][2]['thumbnail']['src'], '/portfolio/short_film/K-Town%20Noir%20%282024%29-'), 'public image URLs must be encoded');
     check(array_column($changed['short-films']['collections'][1]['films'], 'slug') === ['the_bachelorette_party', 'shelter', 'k_town_noir'], 'source edits did not change film order');
     check(str_contains($changed['short-films']['collections'][1]['films'][0]['posters'][0]['src'], '%28BTS%29'), 'poster array order changed');
     $optional = $filmSource;

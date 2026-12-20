@@ -1,4 +1,5 @@
 import {useEffect, useRef} from 'react';
+import {closeOnBackdropClick} from '../../shared/media/useModalDialog';
 import {merch, type MerchDialogOptions, type MerchItem} from './merch';
 import {PurchaseDialog, DialogProduct, Punchline, DialogNote, CloseButton} from '../../css/merch/MerchDialog.styles';
 
@@ -47,13 +48,7 @@ const MerchDialog = ({item, onClose}: MerchDialogProps) => {
                 // Strict Mode can close and reopen the dialog before a queued close event fires.
                 if (!dialogRef.current?.open) onClose();
             }}
-            onClick={event => {
-                if (event.target !== event.currentTarget) return;
-                const {left, right, top, bottom} = event.currentTarget.getBoundingClientRect();
-                if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
-                    event.currentTarget.close();
-                }
-            }}
+            onClick={closeOnBackdropClick}
         >
             {dialogOptions.showProductName && dialogProduct && <DialogProduct>{dialogProduct}</DialogProduct>}
             {dialogTitle && <h2 id="merch-dialog-title">{dialogTitle}</h2>}

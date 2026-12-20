@@ -1,22 +1,14 @@
-import type {ProjectData} from './types';
-
-import React, {useState} from 'react';
-import ProjectWindow from './ProjectWindow';
-
+import {memo, useState} from 'react';
 import {useTheme} from 'styled-components';
-
+import ProjectWindow from './ProjectWindow';
+import {formatDate, formatVersion, projectAssetUrl} from './projects';
+import type {ProjectData} from './types';
 import downloadBlack from '../../assets/icons/download-black.svg';
-
 import downloadWhite from '../../assets/icons/download-white.svg';
-
 import githubBlack from '../../assets/icons/github-black.svg';
-
 import githubWhite from '../../assets/icons/github-white.svg';
-
 import linkBlack from '../../assets/icons/link-black.svg';
-
 import linkWhite from '../../assets/icons/link-white.svg';
-
 import {
     type CardPalette,
     Card,
@@ -41,30 +33,7 @@ interface ProjectCardProps {
     project: ProjectData;
 }
 
-const isAbsoluteUrl = (value: string) => /^(?:[a-z][a-z\d+.-]*:|\/)/i.test(value);
-
-const projectAssetUrl = (folder: string, asset: string) => {
-    if (isAbsoluteUrl(asset)) {
-        return asset;
-    }
-
-    const encodedFolder = encodeURIComponent(folder);
-    const encodedAsset = asset.split('/').map(encodeURIComponent).join('/');
-    return `/projects/${encodedFolder}/${encodedAsset}`;
-};
-
-const formatVersion = (version: string) => /^v/i.test(version) ? version : `v${version}`;
-
-const formatDate = (date?: string) => {
-    if (!date) {
-        return null;
-    }
-
-    const isoDate = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
-    return isoDate ? `${isoDate[2]}/${isoDate[3]}/${isoDate[1]}` : date;
-};
-
-const ProjectCard: React.FC<ProjectCardProps> = ({project}) => {
+function ProjectCard({project}: ProjectCardProps) {
     const [opener, setOpener] = useState<HTMLElement | null>(null);
     const theme = useTheme();
     const isDarkMode = theme.mode === 'dark';
@@ -86,8 +55,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({project}) => {
         ? {download: downloadWhite, github: githubWhite, visit: linkWhite}
         : {download: downloadBlack, github: githubBlack, visit: linkBlack};
     const updatedDate = formatDate(project.lastUpdated);
+    const version = project.version && formatVersion(project.version);
     const actions = project.actions ?? {};
-    const thumbnail = project.thumbnail && projectAssetUrl(project.folder, project.thumbnail);
+    const thumbnail = project.thumbnail ? projectAssetUrl(project.folder, project.thumbnail) : undefined;
     const download = actions.download && projectAssetUrl(project.folder, actions.download);
     const embed = project.window?.embed && projectAssetUrl(project.folder, project.window.embed);
     const hasActions = [download, actions.github, actions.visit, project.window].some(Boolean);
@@ -114,8 +84,8 @@ const ProjectCard: React.FC<ProjectCardProps> = ({project}) => {
 
             <Content>
                 <Title $color={palette.title}>{project.title}</Title>
-                {project.version && (
-                    <Version $color={palette.accent}>{formatVersion(project.version)}</Version>
+                {version && (
+                    <Version $color={palette.accent}>{version}</Version>
                 )}
                 <Description $color={palette.description}>{project.description}</Description>
 
@@ -236,7 +206,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({project}) => {
                     thumbnail={thumbnail}
                     download={download}
                     embed={embed}
-                    version={project.version && formatVersion(project.version)}
+                    version={version}
                     updatedDate={updatedDate}
                     opener={opener}
                     onClose={() => { setOpener(null); }}
@@ -244,6 +214,6 @@ const ProjectCard: React.FC<ProjectCardProps> = ({project}) => {
             )}
         </Card>
     );
-};
+}
 
-export default ProjectCard;
+export default memo(ProjectCard);

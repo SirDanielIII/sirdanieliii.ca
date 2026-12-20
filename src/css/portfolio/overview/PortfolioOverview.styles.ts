@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 import {Link} from 'react-router';
-import type {PortfolioMedium} from '../../theme';
+import type {PortfolioMedium} from '../../../pages/portfolio/shared/portfolio';
 
 export const About = styled.section`
     display: grid;

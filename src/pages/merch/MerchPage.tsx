@@ -4,6 +4,7 @@ import {useTheme} from 'styled-components';
 import MerchCard from './MerchCard';
 import {merch, merchItems, type MerchItem} from './merch';
 import {merchColourStyles} from './merchColours';
+import '../../css/merch/variables.css';
 import {
     Page,
     Intro,

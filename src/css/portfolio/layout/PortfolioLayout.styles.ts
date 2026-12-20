@@ -1,6 +1,6 @@
 import styled, {css} from 'styled-components';
 import {monochromeIcon} from '../../icon.styles';
-import type {PortfolioMedium} from '../../theme';
+import type {PortfolioMedium} from '../../../pages/portfolio/shared/portfolio';
 
 export const Page = styled.main<{$medium?: PortfolioMedium}>`
     ${({$medium}) => ($medium === 'videography' || $medium === 'short-films') && css`

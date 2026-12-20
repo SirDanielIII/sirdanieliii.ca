@@ -77,6 +77,7 @@ function guideCard(string $category, string $slug, string $file): array
 
     $url = "/guides/$category/$slug/";
     $cover = $meta['guide-cover'] ?? '';
+    $order = is_numeric($meta['guide-order'] ?? null) ? (float) $meta['guide-order'] : 100;
     $title = trim($doc->getElementsByTagName('title')->item(0)?->textContent ?? '') ?: ucwords(str_replace('-', ' ', $slug));
     $photos = guidePhotos($doc, dirname($file), $url, $title);
     $coverPhoto = dirname($cover) === 'photos' ? ($photos[basename($cover)] ?? null) : null;
@@ -95,7 +96,7 @@ function guideCard(string $category, string $slug, string $file): array
             preg_match('~^(?:[\w-]+/)*[\w.-]+\.(?:webp|jpe?g|png|avif)$~iD', $cover)
             && is_file(dirname($file) . '/' . $cover) ? $url . $cover : null
         ),
-        'order' => is_numeric($meta['guide-order'] ?? null) ? (float) $meta['guide-order'] : 100,
+        'order' => is_finite($order) ? $order : 100,
     ];
 }
 

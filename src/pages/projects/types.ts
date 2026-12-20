@@ -17,12 +17,12 @@ export interface ProjectColorScheme {
 export interface ProjectData {
     folder: string;
     title: string;
-    version?: string;
+    version?: string | number | null;
     description: string;
     tags: string[];
-    lastUpdated?: string;
-    thumbnail?: string;
-    thumbnailAlt?: string;
+    lastUpdated?: string | number | null;
+    thumbnail?: string | null;
+    thumbnailAlt?: string | null;
     showThumbnailBackground?: boolean;
     actions?: ProjectActions;
     window?: {

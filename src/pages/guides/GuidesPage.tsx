@@ -3,7 +3,8 @@ import GuideSidebar from './GuideSidebar';
 import {useLocation, useSearchParams} from 'react-router';
 import {GuideBreadcrumbs, GuidePhotos, StandaloneGuide} from './GuideSite';
 import {retryGuide, useArticle, useGuideDocument} from './guideDocument';
-import {categoryLabel, inCategory, useGuides, type Guide} from './guides';
+import {categoryLabel, guideSearchText, inCategory, type Guide} from './guideCatalog';
+import {useGuides} from './guides';
 import {
     Page, Intro, LibraryTools, Search, ResultCount,
     Grid, GuideLink, CardBody, CardCategory, Tags, CardFooter, EmptyState, ActionButton,
@@ -40,12 +41,15 @@ const GuidesPage = () => {
     const searchInput = useRef<HTMLInputElement>(null);
     const {guides, status, retry} = useGuides();
     const requested = params.get('category') ?? '';
-    const category = guides.some(guide => inCategory(guide, requested)) ? requested : '';
-    const filtered = useMemo(() => guides.filter(guide =>
-        inCategory(guide, category)
-        && [guide.title, guide.description, categoryLabel(guide.category), guide.author, ...guide.tags]
-            .join(' ').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
-    ), [category, query, guides]);
+    const category = requested && guides.some(guide => inCategory(guide, requested)) ? requested : '';
+    const normalizedQuery = path ? '' : query.trim().toLocaleLowerCase();
+    const searching = normalizedQuery !== '';
+    const searchText = useMemo(() => searching ? guides.map(guideSearchText) : [], [guides, searching]);
+    const filtered = useMemo(() => {
+        if (path || (!category && !normalizedQuery)) return guides;
+        return guides.filter((guide, index) => inCategory(guide, category)
+            && (!normalizedQuery || searchText[index].includes(normalizedQuery)));
+    }, [category, normalizedQuery, guides, path, searchText]);
 
     // URL navigation can be deferred by the router. Let the input retain keystrokes
     // while focused, and synchronize it for external navigation/reset when unfocused.

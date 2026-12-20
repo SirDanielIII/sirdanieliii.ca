@@ -1,0 +1,11 @@
+/* The grid and individual cards supply overrides via merchColourStyles.
+   Initial keeps the var() fallbacks, including the separate hover colours. */
+:root {
+    --merch-card-background: initial;
+    --merch-card-text: initial;
+    --merch-card-badgeBackground: initial;
+    --merch-card-badgeText: initial;
+    --merch-card-price: initial;
+    --merch-card-buttonBackground: initial;
+    --merch-card-buttonText: initial;
+}

@@ -1,4 +1,5 @@
 import styled, {keyframes} from 'styled-components';
+import {artworkGeometry, cardGeometry} from './ProjectCard.styles';
 
 const skeletonPulse = keyframes`
     0%, 100% { opacity: 0.38; }
@@ -6,13 +7,9 @@ const skeletonPulse = keyframes`
 `;
 
 export const SkeletonCard = styled.div`
-    width: 100%;
-    min-width: 0;
+    ${cardGeometry};
     min-height: 0;
-    aspect-ratio: 484 / 920;
-    container-type: inline-size;
     border: clamp(3px, 0.3vw, 5px) solid ${({theme}) => theme.colors.sectionCard};
-    border-radius: 20px;
     background: ${({theme}) => theme.colors.background2};
     overflow: hidden;
 `;
@@ -28,14 +25,7 @@ const SkeletonBlock = styled.div`
 `;
 
 export const SkeletonArtwork = styled(SkeletonBlock)`
-    width: 76%;
-    margin: clamp(1.25rem, 8.25cqw, 2.5rem) auto 0;
-    aspect-ratio: 1;
-
-    @container (max-width: 19rem) {
-        width: 68%;
-        margin-top: 6cqw;
-    }
+    ${artworkGeometry};
 `;
 
 export const SkeletonContent = styled.div`

@@ -81,6 +81,21 @@ function normalizeActions(array $metadata): array
     return $normalized;
 }
 
+/** Keep partial theme overrides without assuming that either level is an object. */
+function normalizeColors(mixed $colors, array $defaults): array
+{
+    if (! is_array($colors)) return $defaults;
+
+    foreach ($defaults as $mode => $palette) {
+        $values = is_array($colors[$mode] ?? null) ? $colors[$mode] : [];
+        foreach (['title', 'background', 'description', 'accent', 'border', 'tagBackground', 'tagText'] as $key) {
+            if (! is_string($values[$key] ?? null)) unset($values[$key]);
+        }
+        $colors[$mode] = array_replace($palette, $values);
+    }
+    return $colors;
+}
+
 $projectsDir = realpath(__DIR__ . '/../projects');
 
 if ($projectsDir === false || ! is_dir($projectsDir)) {
@@ -121,6 +136,25 @@ foreach ($entries as $entry) {
     $defaults = defaultProject($entry, $folderPath);
     $metadata = array_replace($defaults, $decoded);
 
+    // Search and the artwork fallback require strings. Optional fields can be explicitly null.
+    foreach (['title', 'description'] as $key) {
+        if (! is_string($metadata[$key])) $metadata[$key] = $defaults[$key];
+    }
+    foreach (['thumbnail', 'thumbnailAlt'] as $key) {
+        if (isset($metadata[$key]) && ! is_string($metadata[$key])) {
+            $metadata[$key] = $defaults[$key] ?? null;
+        }
+    }
+    // Older metadata can supply numeric display values, including zero.
+    foreach (['lastUpdated', 'version'] as $key) {
+        $value = $metadata[$key];
+        if ($value === null || is_string($value)) continue;
+        if (! is_numeric($value) || ! is_finite((float) $value)) {
+            $metadata[$key] = $defaults[$key];
+        }
+    }
+    $metadata['colors'] = normalizeColors($metadata['colors'], $defaults['colors']);
+
     $tags = isset($metadata['tags']) && is_array($metadata['tags']) ? $metadata['tags'] : [];
     $tags = array_map('trim', array_filter($tags, 'is_string'));
     $metadata['tags'] = array_values(array_unique(array_filter(
@@ -139,13 +173,6 @@ foreach ($entries as $entry) {
 
     foreach (['type', 'link', 'download', 'github'] as $legacyKey) {
         unset($metadata[$legacyKey]);
-    }
-
-    foreach (['light', 'dark'] as $mode) {
-        $providedColors = isset($metadata['colors'][$mode]) && is_array($metadata['colors'][$mode])
-            ? $metadata['colors'][$mode]
-            : [];
-        $metadata['colors'][$mode] = array_replace($defaults['colors'][$mode], $providedColors);
     }
 
     $metadata['folder'] = $entry;

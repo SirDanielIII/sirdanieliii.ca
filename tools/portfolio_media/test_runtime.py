@@ -1,4 +1,4 @@
-"""HTTP regression checks: JSON edits update running PHP without builds or caches."""
+"""HTTP regression checks for live catalogs, using only temporary content."""
 
 import json
 from pathlib import Path
@@ -105,6 +105,110 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(headers['Cache-Control'], 'public, no-cache')
             self.assertEqual(self.get(endpoint, method='POST')[0], 405)
             self.assertEqual(self.get(endpoint, suffix='?path=../../outside')[0], 400)
+
+    def test_project_defaults_legacy_actions_and_live_discovery(self):
+        projects = self.root / 'projects'
+        metadata = projects / 'Some_Project/project.json'
+        self.write(metadata, {
+            'lastUpdated': '2026-01-01', 'tags': [' Demo ', '', 'Demo', False, '0'],
+            'download': ' game.zip ', 'github': 'old', 'link': 'https://example.org',
+            'actions': {'github': ' new '}, 'colors': {'light': {'title': 'custom'}},
+            'window': {'embed': ' embed/index.html ', 'note': ' ', 'extra': 'ignored'},
+        })
+        (metadata.parent / 'icon.png').touch()
+        self.write(projects / 'Another/project.json', {'window': {}, 'lastUpdated': '2026-01-01'})
+        self.write(projects / 'Newest/project.json', {'lastUpdated': '2026-02-01'})
+        broken = projects / 'Broken/project.json'
+        broken.parent.mkdir()
+        broken.write_text('{broken', encoding='utf-8')
+        status, headers, body = self.get('list_projects', suffix='?v=1')
+        self.assertEqual(status, 200)
+        self.assertEqual(headers['Cache-Control'], 'no-store')
+        entries = json.loads(body)
+        self.assertEqual([item['title'] for item in entries], ['Newest', 'Another', 'Some Project'])
+        self.assertEqual(entries[1]['actions'], [])
+        self.assertEqual(entries[1]['window'], {})
+        self.assertIsNone(entries[1]['thumbnail'])
+        project = entries[2]
+        self.assertEqual(project['tags'], ['Demo', '0'])
+        self.assertEqual(project['actions'], {'download': 'game.zip', 'github': 'new', 'visit': 'https://example.org'})
+        self.assertNotIn('link', project)
+        self.assertEqual(project['thumbnail'], 'icon.png')
+        self.assertEqual(project['window'], {'embed': 'embed/index.html'})
+        self.assertEqual(project['colors']['light']['title'], 'custom')
+        self.assertEqual(project['colors']['dark'], entries[1]['colors']['dark'])
+        metadata.unlink()
+        self.assertEqual(len(json.loads(self.get('list_projects')[2])), 2)
+
+    def test_bad_project_fields_do_not_break_the_catalog(self):
+        projects = self.root / 'projects'
+        self.write(projects / 'Valid/project.json', {})
+        self.write(projects / 'Bad_Fields/project.json', {
+            'title': None, 'description': [], 'version': {}, 'lastUpdated': [],
+            'thumbnail': {}, 'colors': 'invalid',
+        })
+        self.write(projects / 'Partial/project.json', {
+            'colors': {'light': {'title': [], 'description': 'custom'}, 'dark': None},
+        })
+        status, _, body = self.get('list_projects')
+        self.assertEqual(status, 200)
+        entries = {item['folder']: item for item in json.loads(body)}
+        defaults = entries['Valid']['colors']
+        bad = entries['Bad_Fields']
+        self.assertEqual(bad['title'], 'Bad Fields')
+        self.assertEqual(bad['description'], '')
+        self.assertEqual(bad['version'], '')
+        self.assertIsInstance(bad['lastUpdated'], str)
+        self.assertIsNone(bad['thumbnail'])
+        self.assertEqual(bad['colors'], defaults)
+        partial = entries['Partial']['colors']
+        self.assertEqual(partial['light'], defaults['light'] | {'description': 'custom'})
+        self.assertEqual(partial['dark'], defaults['dark'])
+
+    def test_project_numeric_and_null_display_values_keep_their_types(self):
+        path = self.root / 'projects/Numeric/project.json'
+        for value in (0, 1.5, None):
+            self.write(path, {'version': value, 'lastUpdated': value, 'thumbnail': None})
+            project = json.loads(self.get('list_projects')[2])[0]
+            for key in ('version', 'lastUpdated'):
+                self.assertIs(type(project[key]), type(value))
+                self.assertEqual(project[key], value)
+            self.assertIsNone(project['thumbnail'])
+
+    def write_guide(self, path, html):
+        page = self.root / 'guides' / path / 'index.html'
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text(html, encoding='utf-8')
+
+    def test_guide_discovery_order_and_chapters(self):
+        self.write_guide('recipes/pork', """
+            <head><title>Pork</title><meta name="keywords" content="Dinner, Pork, Dinner">
+            <meta name="guide-order" content="1.5"></head>
+            <div class="guide-layout"><main><div class="recipe"><h2 id="skip">Ingredients</h2>
+            <article><section id="prep"><h2>Prepare</h2></section><h2 id="cook">Cook</h2></article>
+            </div></main></div>""")
+        self.write_guide('recipes/pork/extras', """
+            <script src="custom.js"></script>
+            <div class="guide-layout"><main><h2 id="skip">Extra</h2></main></div>""")
+        self.write_guide('recipes/_drafts/secret', '<title>Unlisted</title>')
+        self.write_guide('2025/12', '<title>December</title>')
+        status, headers, body = self.get('list_guides', suffix='?v=1')
+        self.assertEqual(status, 200)
+        self.assertEqual(headers['Cache-Control'], 'no-store')
+        entries = json.loads(body)
+        self.assertEqual([item['title'] for item in entries], ['Pork', 'December', 'Extras'])
+        self.assertEqual(entries[0]['tags'], ['Dinner', 'Pork'])
+        self.assertEqual(entries[0]['chapters'], [
+            {'id': 'prep', 'title': 'Prepare', 'number': 1},
+            {'id': 'cook', 'title': 'Cook', 'number': 2},
+        ])
+        self.assertEqual(entries[1]['category'], '2025')
+        self.assertEqual(entries[2]['url'], '/guides/recipes/pork/extras/')
+        self.assertEqual(entries[2]['chapters'], [])
+
+    def test_overflowing_guide_order_uses_the_default(self):
+        self.write_guide('notes/draft', '<meta name="guide-order" content="1e999">')
+        self.assertEqual(json.loads(self.get('list_guides')[2])[0]['order'], 100)
 
 
 if __name__ == '__main__':

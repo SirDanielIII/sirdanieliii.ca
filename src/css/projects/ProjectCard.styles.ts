@@ -1,4 +1,4 @@
-import styled from 'styled-components';
+import styled, {css} from 'styled-components';
 
 export interface CardPalette {
     title: string;
@@ -10,33 +10,42 @@ export interface CardPalette {
     tagText: string;
 }
 
-export const Card = styled.article<{ $palette: CardPalette }>`
+// Keep the loading skeleton aligned with real cards at both container widths.
+export const cardGeometry = css`
     width: 100%;
     min-width: 0;
     aspect-ratio: 484 / 920;
     container-type: inline-size;
+    border-radius: 20px;
+`;
+
+export const Card = styled.article<{ $palette: CardPalette }>`
+    ${cardGeometry};
     display: flex;
     flex-direction: column;
     overflow: clip;
     border: clamp(3px, 0.3vw, 5px) solid ${({$palette}) => $palette.border};
-    border-radius: 20px;
     background: ${({$palette}) => $palette.background};
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.18);
 `;
 
-export const Artwork = styled.div<{ $background: string }>`
-    position: relative;
+export const artworkGeometry = css`
     width: 76%;
     margin: clamp(1.25rem, 8.25cqw, 2.5rem) auto 0;
-    flex: 0 0 auto;
     aspect-ratio: 1;
-    overflow: hidden;
-    background: ${({$background}) => $background};
 
     @container (max-width: 19rem) {
         width: 68%;
         margin-top: 6cqw;
     }
+`;
+
+export const Artwork = styled.div<{ $background: string }>`
+    ${artworkGeometry};
+    position: relative;
+    flex: 0 0 auto;
+    overflow: hidden;
+    background: ${({$background}) => $background};
 `;
 
 export const ThumbnailImg = styled.img`

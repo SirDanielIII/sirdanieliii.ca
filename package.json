@@ -7,6 +7,11 @@
     "serve:php": "php -S localhost:8000 -t public",
     "dev": "concurrently \"npm run serve:php\" \"vite\"",
     "build": "tsc -b && vite build",
+    "typecheck": "tsc -b",
+    "test": "npm run test:node && npm run test:php && npm run test:python",
+    "test:node": "node --test tools/test_cookies.mjs tools/test_guides.mjs tools/test_projects.mjs tools/portfolio/test_overview.mjs tools/portfolio/test_selection.mjs",
+    "test:php": "php tools/photography/test_catalog.php && php tools/portfolio_media/test_catalog.php",
+    "test:python": "python tools/photography/test_generate.py && python tools/portfolio_media/test_previews.py && python tools/portfolio_media/test_runtime.py",
     "lint": "eslint .",
     "preview": "vite preview"
   },

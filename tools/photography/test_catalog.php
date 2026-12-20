@@ -17,15 +17,17 @@ mkdir($root);
 mkdir($root . '/portraiture');
 mkdir($root . '/portraiture/previews');
 mkdir($root . '/2026_japan_trip');
+mkdir($root . '/2025');
 $files = [
     '/portraiture/sample.jpg', '/portraiture/second.jpg', '/portraiture/sample.json', '/portraiture/second.json',
     '/portraiture/previews/preview-sample.webp', '/portraiture/previews/sample.json', '/2026_japan_trip/unfinished.jpg',
+    '/2025/sample.jpg', '/2025/sample.json',
 ];
 register_shutdown_function(static function () use ($root, $files): void {
     foreach ($files as $file) {
         if (is_file($root . $file)) unlink($root . $file);
     }
-    foreach (['/portraiture/previews', '/portraiture', '/2026_japan_trip', ''] as $directory) rmdir($root . $directory);
+    foreach (['/portraiture/previews', '/portraiture', '/2026_japan_trip', '/2025', ''] as $directory) rmdir($root . $directory);
 });
 $configuration = [
     'portraiture' => ['title' => 'Portraiture', 'status' => 'published'],
@@ -49,6 +51,10 @@ check(count($gallery['photos']) === 2, 'Previews and coming-soon photos must not
 check($gallery['photos'][0]['filename'] === 'sample.jpg', 'Higher weighting sorts first.');
 check($gallery['photos'][0]['preview_filename'] === 'previews/preview-sample.webp', 'Valid preview is explicit.');
 check(Photography\record($root . '/portraiture', 'sample.jpg', '/portfolio/photography/portraiture/', 'portraiture', 'Portraiture') === $gallery['photos'][0], 'Standalone and gallery records must normalize the same sidecar identically.');
+copy($root . '/portraiture/sample.jpg', $root . '/2025/sample.jpg');
+copy($sidecar, $root . '/2025/sample.json');
+$year = Photography\loadGallery($root, ['2025' => ['title' => '2025', 'status' => 'published']]);
+check($year['categories'][0]['id'] === '2025' && $year['photos'][0]['category'] === '2025', 'Year-only category IDs must stay strings.');
 check(! isset($gallery['photos'][0]['source']) && ! isset($gallery['photos'][0]['metadata']['capture']['gps']), 'Authoring fingerprints and unneeded metadata are private.');
 check($gallery['photos'][0]['metadata']['capture']['f_stop'] === null, 'Missing metadata is null.');
 check($gallery['photos'][0]['metadata']['capture']['camera'] === 'Canon EOS R5', 'Only the clean camera display value is needed.');

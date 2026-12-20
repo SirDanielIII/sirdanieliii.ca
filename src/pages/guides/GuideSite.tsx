@@ -1,7 +1,7 @@
-import {useLayoutEffect, useMemo, useRef} from 'react';
+import {useEffectEvent, useLayoutEffect, useMemo, useRef} from 'react';
 import {createPortal} from 'react-dom';
 import {Link} from 'react-router';
-import {categoryLabel} from './guides';
+import {categoryLabel} from './guideCatalog';
 import type {GuideDocument} from './guideDocument';
 import PhotoViewer, {type ViewerPhoto} from '../portfolio/photography/PhotoViewer';
 import {gallerySource, type Photo} from '../portfolio/photography/photography';
@@ -10,6 +10,8 @@ import {usePhotoSelection} from '../portfolio/photography/usePhotoSelection';
 // Keep the HTML links usable without JavaScript. Portfolio supplies the dialog and navigation.
 export function GuidePhotos({guide, photos}: {guide: GuideDocument; photos?: Photo[]}) {
     const {opener, requestedPhoto, openPhoto, closePhoto} = usePhotoSelection();
+    // The links stay mounted while the viewer changes the URL.
+    const openFromLink = useEffectEvent(openPhoto);
     const {photoLinks, path, title} = guide;
     const items = useMemo(() => {
         const records = new Map(photos?.map(photo => [photo.src.split('?')[0], photo]));
@@ -41,14 +43,15 @@ export function GuidePhotos({guide, photos}: {guide: GuideDocument; photos?: Pho
             link.addEventListener('click', event => {
                 if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
                 event.preventDefault();
-                openPhoto(item.id, link);
+                openFromLink(item.id, link);
             }, {signal});
         });
         return () => { controller.abort(); };
-    }, [photoLinks, items, openPhoto, path]);
+    }, [photoLinks, items, path]);
 
     // A click made while the catalogue loads can already have opened the plain HTML image.
-    const index = items.findIndex(({item}, i) => item.id === requestedPhoto || requestedPhoto === 'guide-' + String(i + 1));
+    const index = requestedPhoto === null ? -1 : items.findIndex(({item}, i) =>
+        item.id === requestedPhoto || requestedPhoto === 'guide-' + String(i + 1));
     return index < 0 ? null : <PhotoViewer items={items.map(({item}) => item)} index={index}
         opener={opener} onNavigate={openPhoto} onClose={closePhoto}/>;
 }

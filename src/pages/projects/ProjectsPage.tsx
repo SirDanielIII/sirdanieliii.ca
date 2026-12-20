@@ -1,9 +1,8 @@
-import ProjectSkeleton from './ProjectSkeleton';
-
-import React, {ChangeEvent, useEffect, useMemo, useState} from 'react';
-
+import {useMemo, useState} from 'react';
+import {useRequest} from '../../shared/useRequest';
 import ProjectCard from './ProjectCard';
-import type {ProjectData} from './types';
+import ProjectSkeleton from './ProjectSkeleton';
+import {loadProjects} from './projects';
 
 import {
     PageContainer,
@@ -24,70 +23,18 @@ import {
     SkeletonGrid,
 } from '../../css/projects/ProjectsPage.styles';
 
-const ProjectsPage: React.FC = () => {
-    const [projects, setProjects] = useState<ProjectData[]>([]);
+function ProjectsPage() {
+    const {data: projects, status, error, retry} = useRequest(loadProjects);
     const [query, setQuery] = useState('');
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const [requestNumber, setRequestNumber] = useState(0);
-
-    useEffect(() => {
-        const controller = new AbortController();
-
-        const loadProjects = async () => {
-            setLoading(true);
-            setError(null);
-
-            try {
-                const response = await fetch('/scripts/list_projects.php', {
-                    headers: {Accept: 'application/json'},
-                    signal: controller.signal,
-                });
-                const data: unknown = await response.json();
-
-                if (!response.ok) {
-                    const serverMessage = typeof data === 'object' && data !== null && 'error' in data
-                        ? String(data.error)
-                        : `The project server returned status ${String(response.status)}.`;
-                    throw new Error(serverMessage);
-                }
-
-                if (!Array.isArray(data)) {
-                    throw new Error('The project server returned an unexpected response.');
-                }
-
-                setProjects(data as ProjectData[]);
-            } catch (loadError) {
-                if (loadError instanceof DOMException && loadError.name === 'AbortError') {
-                    return;
-                }
-
-                setError(loadError instanceof Error ? loadError.message : 'An unknown error occurred.');
-            } finally {
-                if (!controller.signal.aborted) {
-                    setLoading(false);
-                }
-            }
-        };
-
-        void loadProjects();
-        return () => {
-            controller.abort();
-        };
-    }, [requestNumber]);
-
+    const normalizedQuery = query.trim().toLocaleLowerCase();
     const filteredProjects = useMemo(() => {
-        const normalizedQuery = query.trim().toLocaleLowerCase();
-        if (!normalizedQuery) {
-            return projects;
-        }
-
-        return projects.filter(project => [
-            project.title,
-            project.description,
-            ...project.tags,
-        ].some(value => value.toLocaleLowerCase().includes(normalizedQuery)));
-    }, [projects, query]);
+        if (!projects) return [];
+        if (!normalizedQuery) return projects;
+        const matches = (value: string) => value.toLocaleLowerCase().includes(normalizedQuery);
+        return projects.filter(project =>
+            matches(project.title) || matches(project.description) || project.tags.some(matches),
+        );
+    }, [projects, normalizedQuery]);
 
     return (
         <PageContainer>
@@ -97,14 +44,14 @@ const ProjectsPage: React.FC = () => {
                     type="search"
                     placeholder="Search projects..."
                     value={query}
-                    onChange={(event: ChangeEvent<HTMLInputElement>) => {
+                    onChange={event => {
                         setQuery(event.target.value);
                     }}
                 />
                 <InputBorder/>
             </FormControl>
 
-            {loading && (
+            {status === 'loading' && (
                 <LoadingState role="status" aria-live="polite" aria-label="Loading projects">
                     <LoadingMessage>
                         <LoadingTitle>
@@ -122,26 +69,24 @@ const ProjectsPage: React.FC = () => {
                 </LoadingState>
             )}
 
-            {!loading && error && (
+            {status === 'error' && (
                 <MessagePanel role="alert">
                     <MessageTitle>THE PROJECTS GOT LOST.</MessageTitle>
                     <MessageCopy>{error}</MessageCopy>
-                    <RetryButton type="button" onClick={() => {
-                        setRequestNumber(value => value + 1);
-                    }}>
+                    <RetryButton type="button" onClick={retry}>
                         TRY AGAIN
                     </RetryButton>
                 </MessagePanel>
             )}
 
-            {!loading && !error && filteredProjects.length === 0 && (
+            {status === 'ready' && filteredProjects.length === 0 && (
                 <MessagePanel>
                     <MessageTitle>NO PROJECTS FOUND.</MessageTitle>
                     <MessageCopy>Try a different title, description, or tag.</MessageCopy>
                 </MessagePanel>
             )}
 
-            {!loading && !error && filteredProjects.length > 0 && (
+            {status === 'ready' && filteredProjects.length > 0 && (
                 <Grid>
                     {filteredProjects.map(project => (
                         <ProjectCard key={project.folder} project={project}/>
@@ -150,6 +95,6 @@ const ProjectsPage: React.FC = () => {
             )}
         </PageContainer>
     );
-};
+}
 
 export default ProjectsPage;

@@ -47,7 +47,7 @@ Keep metadata in the HTML head. All fields are optional. The slug supplies a fal
 
 - `guide-time` is the card footer text. When omitted, the author appears there.
 - `guide-cover` is a local JPG, PNG, WebP or AVIF path relative to the entry page. Use simple filenames without spaces. The first result gets a wide card if it has a cover.
-- `guide-order` defaults to 100. Lower numbers appear first, then titles sort alphabetically.
+- `guide-order` defaults to 100 when missing, invalid or outside the finite numeric range. Lower numbers appear first. Entries with the same order sort by title in case-insensitive natural order.
 - `guide-colour` takes a six-digit hex colour. The card, sidebar marker and article share this accent. Choose a bright shade for dark mode. Light mode darkens it automatically. Missing or invalid values fall back to gold (`#e9c683`).
 
 ## Layout and navigation
@@ -80,7 +80,7 @@ The templates load [guide.css](../public/guides/_shared/guide.css) and [guide.js
 
 Git tracks only JSON files inside each guide’s `photos/` folder. Back up the originals and deploy them with their WebP previews alongside the JSON files.
 
-Guides use the [Portfolio photography tools](portfolio.md#photography-workflow) and viewer. Put the original in a `photos/` folder beside the guide's `index.html`. Anyone can download the original, so check its embedded metadata before publishing. Generate its JSON and WebP preview from the project root, using [sweet and sour pork](../public/guides/recipes/moms-sweet-and-sour-pork/index.html) as an example.
+Guides use the [Portfolio photography tools and filename rules](portfolio.md#photography-workflow) and the shared photo viewer. Put the original in a `photos/` folder beside the guide's `index.html`. Avoid parentheses in photo filenames so PHP can match each link to its metadata. Anyone can download the original, so check its embedded metadata before publishing. Generate its JSON and WebP preview from the project root, using [sweet and sour pork](../public/guides/recipes/moms-sweet-and-sour-pork/index.html) as an example.
 
 ```sh
 python tools/photography/generate.py --previews public/guides/recipes/moms-sweet-and-sour-pork/photos/finished-ribs.jpg
@@ -100,6 +100,6 @@ The viewer follows the order of `a.photo` links in the guide. Set `guide-cover` 
 ## Deploy and update
 
 - The initial deployment uses `npm run build` and the full `dist/` folder. The build creates `dist/guides/index.html` for the React library and `dist/guides/_shared/site.js` for the shared navigation. Keep both files when adding guides.
-- Serve the site from the domain root with PHP 8 and the DOM extension (often packaged as `php-xml`). Apache should serve existing files and directories, including directory indexes, before applying the SPA fallback. The static guides themselves work independently of PHP.
+- Serve the full site from the domain root with PHP 8.1 or later and the DOM extension (often packaged as `php-xml`). Apache should serve existing files and directories, including directory indexes, before applying the SPA fallback. The static guides themselves work independently of PHP.
 - After deployment, upload the new folder under the corresponding path in `guides/` on the server and reload the library. Keep the source copy under `public/guides/` too, so the next full deployment includes it. Only publish trusted HTML and scripts.
 - To troubleshoot a missing card, check [list_guides.php](../public/scripts/list_guides.php) at `/scripts/list_guides.php`. Run `php public/scripts/list_guides.php` to inspect the JSON locally. Vite proxies this request to the PHP server on port 8000. For `npm run preview`, run `npm run serve:php` separately.

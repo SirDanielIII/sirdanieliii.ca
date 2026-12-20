@@ -13,7 +13,7 @@ interface ProjectWindowProps {
     thumbnail?: string;
     download?: string;
     embed?: string;
-    version?: string;
+    version?: string | number | null;
     updatedDate: string | null;
     opener: HTMLElement;
     onClose: () => void;
@@ -75,7 +75,7 @@ export default function ProjectWindow({
                     {thumbnail && <img src={thumbnail} alt=""/>}
                     <div>
                         {version && <strong>{version}</strong>}
-                        {updatedDate && <time dateTime={project.lastUpdated}>Updated {updatedDate}</time>}
+                        {updatedDate && <time dateTime={String(project.lastUpdated)}>Updated {updatedDate}</time>}
                     </div>
                     <button type="button" data-viewer-close aria-label="Close" onClick={() => { dialog.ref.current?.close(); }}>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>

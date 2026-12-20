@@ -10,7 +10,7 @@
 |----------|---------------------------------------------------------|
 | Frontend | React + Typescript + Vite                               |
 | Styling  | styled‑components 6, vanilla CSS                        |
-| Backend  | PHP 8 (CLI for dev, Apache2 + PHP module in production) |
+| Backend  | PHP 8.1+ with DOM (CLI for dev, Apache2 + PHP module in production) |
 
 ---
 
@@ -32,7 +32,27 @@ npm install
 | `npm run dev`       | Runs **both** `serve:php` and Vite dev‑server (via `concurrently`) on **http://localhost:5173** & proxies `/scripts/*` to PHP |
 | `npm run build`     | Type‑checks (`tsc -b`) then builds optimized production bundle into `dist/`                                                   |
 
-### 3. How to Deploy (Apache2)
+### 3. Verification
+
+Use Node.js 24 for the TypeScript tests, PHP CLI with DOM, and Python with Pillow installed from `tools/photography/requirements.txt`. Run these from the repository root.
+
+```sh
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
+
+`npm test` runs the Node, PHP and Python suites. The HTTP tests start their own temporary PHP server. Run a single group with `npm run test:node`, `npm run test:php` or `npm run test:python`.
+
+Browser checks need the local artwork and project builds, a running `npm run dev` and a disposable tab in Chrome DevTools CLI. Pass the CLI's JavaScript entry point and the tab's numeric ID. Both scripts change the tab's viewport and navigation history. To use a different local server, append its origin as the last argument.
+
+```sh
+node tools/test_site.mjs /path/to/chrome-devtools.js PAGE_ID
+node tools/portfolio/test_viewers.mjs /path/to/chrome-devtools.js PAGE_ID
+```
+
+### 4. How to Deploy (Apache2)
 
 1. Run `npm run build`.
 2. Copy everything in `dist/` into DocumentRoot, including the portfolio JSON, assets and PHP endpoints.
@@ -67,7 +87,7 @@ Guides are standalone sites under `public/guides/<category>/`. PHP discovers nes
 
 - `src/pages/<category>/`: each page's components, editable data, and helpers. Home card configuration is in `home/homeSections.ts`; merch configuration is in `merch/merch.ts`.
 - `src/css/`: all styled-components definitions (`*.styles.ts`), global styles, fonts, and theme settings. Category folders mirror the page folders; shared styles live in `layout/` and `feedback/`.
-- `src/shared/`: shared layout, feedback, and navigation components.
+- `src/shared/`: shared layout, feedback, navigation and media components. `useRequest.ts` handles loading, retries and unmounts. The portfolio and home page share in-flight JSON requests, while project and guide lists cancel their own requests on unmount.
 - `src/utils/`: utilities used across categories.
 - `src/assets/`: bundled images and icons; `public/`: public files and PHP endpoints.
 - `public/portfolio/`: photography originals, previews, and editable photo metadata, included in the build.
