@@ -43,9 +43,6 @@ const GuideRow = ({guide}: {guide: Guide}) => (
             {guide.description && <p>{guide.description}</p>}
         </div>
         <GuideMeta>{guide.time || guide.author}</GuideMeta>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <path d="M6 18 18 6M6 6h12v12"/>
-        </svg>
     </GuideLink>
 );
 

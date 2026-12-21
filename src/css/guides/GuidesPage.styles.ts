@@ -144,9 +144,9 @@ export const GuideList = styled.ul`
 `;
 
 export const GuideLink = styled(Link)<{$colour: string}>`
-    --accent: color-mix(in srgb, ${({$colour}) => $colour} ${({theme}) => theme.mode === 'dark' ? '76%, white' : '54%, black'});
+    --thumbnail-accent: color-mix(in srgb, ${({$colour}) => $colour} ${({theme}) => theme.mode === 'dark' ? '76%, white' : '54%, black'});
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) clamp(8rem, 19%, 10.5rem) auto;
+    grid-template-columns: auto minmax(0, 1fr) clamp(8rem, 19%, 10.5rem);
     align-items: center;
     gap: .35rem 1rem;
     padding: .875rem .625rem;
@@ -161,10 +161,8 @@ export const GuideLink = styled(Link)<{$colour: string}>`
         -webkit-line-clamp: 2;
         overflow: hidden;
     }
-    > svg { width: 1.15rem; height: 1.15rem; color: var(--muted); }
     &:hover, &:focus-visible {
         background: color-mix(in srgb, var(--accent) 7%, transparent);
-        > svg { color: var(--accent); }
     }
     &:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
     @media (prefers-reduced-motion: no-preference) { transition: background-color .16s ease; }
@@ -174,7 +172,6 @@ export const GuideLink = styled(Link)<{$colour: string}>`
         padding-inline: 0;
         h2 { font-size: 1.15rem; }
         p { font-size: .95rem; }
-        > svg { display: none; }
     }
 `;
 
@@ -186,8 +183,8 @@ export const Thumbnail = styled.span`
     aspect-ratio: 3 / 2;
     overflow: hidden;
     border-radius: 8px;
-    color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--thumbnail-accent);
+    background: color-mix(in srgb, var(--thumbnail-accent) 10%, transparent);
     img { width: 100%; height: 100%; object-fit: cover; }
     svg { width: 32%; }
     @container (max-width: 40rem) { width: 72px; grid-row: span 2; }
