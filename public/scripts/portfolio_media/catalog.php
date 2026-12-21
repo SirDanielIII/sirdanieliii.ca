@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace PortfolioMedia;
 
-// Reuse Photography's safe file resolution and cache versions, never its sidecar reader.
+// Portfolio and photography assets share file checks and versioned URLs.
 require_once __DIR__ . '/../photography/catalog.php';
 
 const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'avif', 'gif', 'bmp'];
@@ -31,7 +31,7 @@ final class Catalog
         return $value;
     }
 
-    public function list(mixed $value, string $context): array
+    private function list(mixed $value, string $context): array
     {
         if (! is_array($value) || ! array_is_list($value)) {
             $this->error($context, 'expected a JSON array');
@@ -113,8 +113,7 @@ final class Catalog
             return null;
         }
         return [
-            'src' => $this->urlPrefix . '/' . implode('/', array_map('rawurlencode', explode('/', (string) $value)))
-                . '?v=' . \Photography\assetVersion($path),
+            'src' => \Photography\assetUrl($this->urlPrefix, (string) $value, $path),
             'alt' => $this->imageAlts[(string) $value] ?? $alt,
             'width' => $dimensions[0],
             'height' => $dimensions[1],
@@ -130,8 +129,7 @@ final class Catalog
             $preview = $prefix . $filename;
             if (! is_file($this->root . '/' . $preview)) continue;
             $path = $this->resolve($preview, "preview of $relative");
-            return $path === null ? null : $this->urlPrefix . '/' . implode('/', array_map('rawurlencode', explode('/', $preview)))
-                . '?v=' . \Photography\assetVersion($path);
+            return $path === null ? null : \Photography\assetUrl($this->urlPrefix, $preview, $path);
         }
         return null;
     }
@@ -371,27 +369,29 @@ final class Catalog
     }
 }
 
-/** Load editable public JSON at request time, preserving all authored array ordering. */
-function loadCatalog(string $publicDirectory, ?string $section = null): array
+/** Read only the requested section so an incomplete upload cannot break the other one. */
+function loadCatalog(string $publicDirectory, string $section): array
 {
-    $result = [];
-    $errors = [];
-    foreach (['videography' => 'video', 'short-films' => 'short_film'] as $name => $assets) {
-        if ($section !== null && $section !== $name) continue;
-        $catalog = new Catalog("$publicDirectory/portfolio/$assets", "/portfolio/$assets");
-        try {
-            $sourcePath = "$publicDirectory/portfolio/$assets/$name.json";
-            if (! is_file($sourcePath)) throw new \RuntimeException("source JSON not found: $sourcePath");
-            $json = file_get_contents($sourcePath);
-            if ($json === false) throw new \RuntimeException('source JSON could not be read');
-            $source = $catalog->object(json_decode($json, true, 64, JSON_THROW_ON_ERROR), $name);
-            $catalog->rejectLegacy($source, $name);
-            $result[$name] = $name === 'videography' ? $catalog->videography($source) : $catalog->shortFilms($source);
-        } catch (\Throwable $exception) {
-            $errors[] = "$name: {$exception->getMessage()}";
-        }
-        array_push($errors, ...$catalog->errors);
+    $prefix = match ($section) {
+        'videography' => '/portfolio/video',
+        'short-films' => '/portfolio/short_film',
+        default => throw new \InvalidArgumentException("Unknown portfolio section: $section"),
+    };
+    $directory = $publicDirectory . $prefix;
+    $path = "$directory/$section.json";
+    if (! is_file($path)) throw new \RuntimeException("$section: source JSON not found: $path");
+    $json = file_get_contents($path);
+    if ($json === false) throw new \RuntimeException("$section: source JSON could not be read");
+    try {
+        $data = json_decode($json, true, 64, JSON_THROW_ON_ERROR);
+    } catch (\JsonException $exception) {
+        throw new \RuntimeException("$section: {$exception->getMessage()}", 0, $exception);
     }
-    if ($errors !== []) throw new \RuntimeException(implode("\n", $errors));
+
+    $catalog = new Catalog($directory, $prefix);
+    $source = $catalog->object($data, $section);
+    $catalog->rejectLegacy($source, $section);
+    $result = $section === 'videography' ? $catalog->videography($source) : $catalog->shortFilms($source);
+    if ($catalog->errors) throw new \RuntimeException(implode("\n", $catalog->errors));
     return $result;
 }

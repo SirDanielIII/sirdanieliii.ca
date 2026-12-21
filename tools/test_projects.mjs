@@ -30,7 +30,7 @@ test('project version and date labels preserve non-ISO values and existing prefi
 test('project loading forwards cancellation and preserves server errors and valid defaults', async t => {
     const {signal} = new AbortController();
     const palette = {title: 'red', description: 'gray', background: 'white'};
-    const project = {folder: 'p', title: 'Example', description: '', tags: [], actions: [],
+    const project = {folder: 'p', title: 'Example', description: '', tags: [], actions: {},
         thumbnail: null, version: 0, lastUpdated: null, window: {}, colors: {light: palette, dark: palette}};
     let response;
     t.mock.method(globalThis, 'fetch', async (path, options) => {
@@ -39,8 +39,9 @@ test('project loading forwards cancellation and preserves server errors and vali
         assert.equal(options.signal, signal);
         return response;
     });
-    response = Response.json([project]);
-    assert.deepEqual(await loadProjects(signal), [{...project, actions: {}}]);
+    const projects = [project, {...project, folder: 'q', actions: {download: 'game.zip', visit: 'https://example.org'}}];
+    response = Response.json(projects);
+    assert.deepEqual(await loadProjects(signal), projects);
     response = Response.json({error: 'Offline'}, {status: 500});
     await assert.rejects(loadProjects(signal), /Offline/);
     response = Response.json({}, {status: 503});

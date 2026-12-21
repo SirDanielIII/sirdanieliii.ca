@@ -1,31 +1,36 @@
-import {useEffectEvent, useLayoutEffect, useMemo, useRef, useState} from 'react';
+import {useEffectEvent, useLayoutEffect, useMemo, useRef} from 'react';
+import {useJson} from '../../shared/media/useJson';
 import type {GuideDocument} from './guideDocument';
 import PhotoViewer, {type ViewerPhoto} from '../portfolio/photography/PhotoViewer';
 import {gallerySource, type Photo} from '../portfolio/photography/photography';
 import {usePhotoSelection} from '../portfolio/photography/usePhotoSelection';
 
-// Portfolio supplies the dialog and navigation for authored links and the generated cover.
-export function GuidePhotos({guide, photos, cover}: {
-    guide: GuideDocument; photos?: Photo[]; cover?: string | null;
-}) {
+function isPhotoList(value: unknown): value is Photo[] {
+    return Array.isArray(value) && value.every((photo: unknown) =>
+        photo !== null && typeof photo === 'object' && 'src' in photo && typeof photo.src === 'string'
+        && 'id' in photo && typeof photo.id === 'string');
+}
+
+// Mounted only for guides with photo links. Plain HTML images remain usable
+// while the viewer metadata loads, or if its request fails.
+export function GuidePhotos({guide}: {guide: GuideDocument}) {
+    const {photoLinks, path, title} = guide;
+    const slug = path.slice('/guides/'.length, -1);
+    const {data: photos} = useJson<Photo[]>('/scripts/list_guides.php?photos=' + encodeURIComponent(slug), isPhotoList);
     const {opener, requestedPhoto, openPhoto, closePhoto} = usePhotoSelection();
-    const [coverFailed, setCoverFailed] = useState(false);
     // The links stay mounted while the viewer changes the URL.
     const openFromLink = useEffectEvent(openPhoto);
-    const {photoLinks, coverLink, path, title} = guide;
-    const showCover = cover !== null && !coverFailed;
     const {targets, items} = useMemo(() => {
         const records = new Map(photos?.map(photo => [photo.src.split('?')[0], photo]));
-        const links = showCover ? photoLinks : photoLinks.filter(link => link !== coverLink);
         // A recipe step can reuse the cover. Both links open the same slide.
         const slides = new Map<string, ViewerPhoto>();
-        const targets = links.map((link, index) => {
+        const targets = photoLinks.map((link, index) => {
             const src = new URL(link.getAttribute('href') ?? '', location.origin + path);
             const record = src.origin === location.origin ? records.get(src.pathname) : undefined;
             const existing = slides.get(src.href);
             if (existing) return {link, item: existing, preview: record && gallerySource(record), duplicate: true};
             const image = link.querySelector('img');
-            const alt = (link === coverLink ? undefined : image?.alt) ?? record?.alt ?? title;
+            const alt = image?.getAttribute('alt') ?? record?.alt ?? title;
             const item: ViewerPhoto = record ? {...record, alt, description: record.description || alt} : {
                 id: 'guide-' + String(index + 1), src: src.href, alt,
                 title: link.title || title, category_title: '', description: alt,
@@ -35,29 +40,14 @@ export function GuidePhotos({guide, photos, cover}: {
             return {link, item, preview: record && gallerySource(record), duplicate: false};
         });
         return {targets, items: Array.from(slides.values())};
-    }, [photoLinks, coverLink, path, title, photos, showCover]);
+    }, [photoLinks, path, title, photos]);
 
     useLayoutEffect(() => {
         const controller = new AbortController();
         const {signal} = controller;
-        coverLink?.toggleAttribute('hidden', !showCover || !photos);
         targets.forEach(({link, item, preview, duplicate}, index) => {
             const image = link.querySelector('img');
-            if (image && link === coverLink) {
-                // Wait for the catalogue before requesting an image. Loading the original
-                // here would download a multi-megabyte photo even when a WebP exists.
-                if (!photos) return;
-                image.alt = item.alt;
-                if (item.width && item.height) {
-                    image.width = item.width;
-                    image.height = item.height;
-                }
-                image.addEventListener('error', () => {
-                    if (image.getAttribute('src') !== item.src) image.src = item.src;
-                    else setCoverFailed(true);
-                }, {signal});
-                image.src = preview ?? item.src;
-            } else if (image && preview && new URL(image.getAttribute('src') ?? '', location.origin + path).pathname !== preview.split('?')[0]) {
+            if (image && preview && new URL(image.getAttribute('src') ?? '', location.origin + path).pathname !== preview.split('?')[0]) {
                 image.src = preview;
             }
             link.setAttribute('aria-haspopup', 'dialog');
@@ -69,9 +59,9 @@ export function GuidePhotos({guide, photos, cover}: {
             }, {signal});
         });
         return () => { controller.abort(); };
-    }, [targets, path, coverLink, showCover, photos]);
+    }, [targets, path]);
 
-    // A click made while the catalogue loads can already have opened the plain HTML image.
+    // An early click can already have opened the plain HTML image.
     const selected = requestedPhoto === null ? null : targets.find(({item}, i) =>
         item.id === requestedPhoto || requestedPhoto === 'guide-' + String(i + 1));
     return !selected ? null : <PhotoViewer items={items} index={items.indexOf(selected.item)}
@@ -95,14 +85,12 @@ export function StandaloneGuide({path}: {path: string}) {
             if (!doc?.body) return;
             observer.disconnect();
             observer.observe(doc.body);
-            document.title = doc.title || 'Guides';
         }
         el.addEventListener('load', loaded);
         if (el.contentDocument?.readyState === 'complete') loaded();
         return () => {
             observer.disconnect();
             el.removeEventListener('load', loaded);
-            document.title = 'Sir Daniel III';
         };
     }, []);
     return <main className="standalone-guide">

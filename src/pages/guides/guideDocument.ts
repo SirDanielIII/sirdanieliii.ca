@@ -32,31 +32,6 @@ export function isCustomGuideScript(src: string | null, content: string) {
     return !(content.includes('window.__CF$cv$params') && content.includes('/cdn-cgi/challenge-platform/'));
 }
 
-// Match the catalogue's guide-local images and its one shared homepage original.
-export function guideCoverPath(value: string | undefined) {
-    const path = value?.trim().replace(/^\.\//, '');
-    if (!path || path.includes('..')) return null;
-    if (path === '/SD_NAS.JPG' || /^photos\/[a-z0-9][\w. -]*\.(?:jpe?g|png|webp|avif|tiff?|gif|bmp)$/i.test(path)) return path;
-    return /^(?:[\w-]+\/)*[\w.-]+\.(?:webp|jpe?g|png|avif)$/i.test(path) ? path : null;
-}
-
-function addCover(main: HTMLElement, path: string | null) {
-    const header = main.querySelector(':scope > header');
-    if (!path || !header || header.querySelector('.photo')) return;
-
-    // Include the cover in reading order before collecting the viewer links.
-    // GuidePhotos supplies the preview and alt text when the catalogue arrives.
-    const link = main.ownerDocument.createElement('a');
-    link.className = 'photo';
-    link.setAttribute('href', path);
-    link.hidden = true;
-    const image = main.ownerDocument.createElement('img');
-    image.decoding = 'async';
-    link.append(image);
-    header.append(link);
-    return link;
-}
-
 export function readGuide(source: Document, path: string) {
     const main = source.querySelector<HTMLElement>('.guide-layout > main');
     // Independent sites with their own startup scripts need their normal browser lifecycle.
@@ -65,15 +40,28 @@ export function readGuide(source: Document, path: string) {
     );
     if (!main || (source !== document && (customScript || source.querySelector('base')))) return null;
     const sections = readSections(main);
+    const header = main.querySelector(':scope > header');
+    const headerText = (selector: string) => header?.querySelector(selector)?.textContent.replace(/\s+/g, ' ').trim() ?? '';
+    const title = headerText('h1') || 'Guides';
+    const intro = headerText('.details');
     const metadata = Array.from(source.head.querySelectorAll<HTMLMetaElement>(
-        'meta[name="description"], meta[name="keywords"], meta[name="author"], meta[name^="guide-"]',
+        'meta[name="description"], meta[name="author"], meta[name^="guide-"], meta[property^="og:"], meta[name^="twitter:"]',
     ));
-    const styles = Array.from(source.head.querySelectorAll(
-        'style:not([data-styled], [data-vite-dev-id]), link[rel="stylesheet"]:not([href^="/guides/_shared/"])',
+    // Keep the same description when reading a static copy without PHP.
+    if (intro) {
+        let description = metadata.find(tag => tag.name === 'description');
+        if (!description) {
+            description = source.createElement('meta');
+            description.name = 'description';
+            metadata.push(description);
+        }
+        description.content = intro;
+    }
+    const linksAndStyles = Array.from(source.head.querySelectorAll(
+        'link[rel="canonical"], style:not([data-styled], [data-vite-dev-id]), link[rel="stylesheet"]:not([href^="/guides/_shared/"])',
     ));
-    const coverLink = addCover(main, guideCoverPath(metadata.find(tag => tag.name === 'guide-cover')?.content));
     return {
-        path, main, sections, metadata, styles, coverLink, title: source.title, lang: source.documentElement.lang || 'en',
+        path, main, sections, headNodes: [...metadata, ...linksAndStyles], title, lang: source.documentElement.lang || 'en',
         photoLinks: Array.from(main.querySelectorAll<HTMLAnchorElement>('a.photo[href]')),
         colour: metadata.find(tag => tag.name === 'guide-colour')?.content,
     };
@@ -208,15 +196,14 @@ export function useArticle(guide: GuideDocument | null) {
 
     useLayoutEffect(() => {
         if (!guide || !layout.current) return;
-        const {main, title, metadata, styles, colour, lang} = guide;
+        const {main, headNodes, colour, lang} = guide;
         const root = document.documentElement;
         root.dataset.guide = '';
         root.lang = lang;
         if (colour && /^#[0-9a-f]{6}$/i.test(colour)) root.style.setProperty('--guide-colour', colour);
-        document.title = title;
         // Moving an active stylesheet drops its rules until the browser loads it again.
         // A direct visit already has these nodes in the head when we adopt its article.
-        for (const tag of [...metadata, ...styles]) {
+        for (const tag of headNodes) {
             if (tag.parentNode !== document.head) document.head.append(tag);
         }
         layout.current.append(main);
@@ -224,8 +211,7 @@ export function useArticle(guide: GuideDocument | null) {
         return () => {
             main.querySelector<HTMLDialogElement>('dialog[open]')?.close();
             main.remove();
-            for (const tag of [...metadata, ...styles]) tag.remove();
-            document.title = 'Sir Daniel III';
+            for (const tag of headNodes) tag.remove();
             root.lang = 'en';
             delete root.dataset.guide;
             delete root.dataset.theme;

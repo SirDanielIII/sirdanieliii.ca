@@ -4,20 +4,22 @@ import {join} from 'node:path'
 import react from '@vitejs/plugin-react'
 
 // Match Apache's directory URLs, including links saved before guides were static sites.
-function guideDirectories(root: string): Connect.NextHandleFunction {
+function guideDirectories(root: string, render = false): Connect.NextHandleFunction {
     return (req, res, next) => {
         const url = req.url ?? ''
         const path = url.split('?')[0]
-        if (!/^\/guides\/(?:[a-z0-9-]+\/)+[a-z0-9-]+\/?$/.test(path) || !existsSync(join(root, path, 'index.html'))) {
+        const guide = /^\/guides\/([a-z0-9-]+(?:\/[a-z0-9-]+)+)(?:\/(?:index\.html)?)?$/.exec(path)
+        if (!guide || !existsSync(join(root, 'guides', guide[1], 'index.html'))) {
             next()
             return
         }
         const query = url.slice(path.length)
-        if (!path.endsWith('/')) {
+        if (!path.endsWith('/') && !path.endsWith('/index.html')) {
             res.writeHead(302, {Location: path + '/' + query}).end()
             return
         }
-        req.url = path + 'index.html' + query
+        // In dev the existing /scripts proxy serves the same HTML as Apache.
+        req.url = render ? '/scripts/guides/render.php?path=' + guide[1] : '/guides/' + guide[1] + '/index.html' + query
         next()
     }
 }
@@ -36,7 +38,7 @@ export default defineConfig({
                     }
                     next()
                 })
-                server.middlewares.use(guideDirectories(server.config.publicDir))
+                server.middlewares.use(guideDirectories(server.config.publicDir, true))
             },
             configurePreviewServer(server) {
                 server.middlewares.use(guideDirectories(server.config.build.outDir))

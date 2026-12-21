@@ -1,5 +1,3 @@
-import type {Photo} from '../portfolio/photography/photography';
-
 export interface GuideChapter {
     id: string;
     title: string;
@@ -11,9 +9,7 @@ export interface Guide {
     category: string;
     title: string;
     chapters: GuideChapter[];
-    photos: Photo[];
     description: string;
-    tags: string[];
     author: string;
     time: string;
     colour: string;
@@ -79,6 +75,16 @@ export function revealGuide(state: GuideBranches, root: GuideNode, path: string)
     return {expandedDocs: [...expanded], collapsedFolders: [...collapsed]};
 }
 
+const byTitle = new Intl.Collator('en-CA', {numeric: true, sensitivity: 'base'});
+
+// A child may be discovered before its parent. Sort each level by its visible label.
+function alphabetical(nodes: Map<string, GuideNode>): Map<string, GuideNode> {
+    for (const node of nodes.values()) {
+        if (node.children.size) node.children = alphabetical(node.children);
+    }
+    return new Map([...nodes].sort(([, a], [, b]) => byTitle.compare(a.guide?.title ?? a.label, b.guide?.title ?? b.label)));
+}
+
 export function guideTree(guides: Guide[]) {
     const root = new Map<string, GuideNode>();
     for (const guide of guides) {
@@ -96,26 +102,27 @@ export function guideTree(guides: Guide[]) {
             siblings = node.children;
         }
     }
-    // New article titles shouldn't reorder the tabs. Other folders follow in discovery order.
+    // Pin Documentation, Blog and Recipes ahead of any new categories.
     const ordered = new Map<string, GuideNode>();
     for (const path of categories.keys()) {
         const node = root.get(path);
         if (node) ordered.set(path, node);
     }
-    return new Map([...ordered, ...root]);
+    return new Map([...ordered, ...alphabetical(root)]);
 }
 
-/** Keep one searchable string per guide so phrases can span adjacent fields. */
 export function guideSearchText(guide: Guide) {
-    return [guide.title, guide.description, categoryLabel(guide.category), guide.author, ...guide.tags]
-        .join(' ').toLocaleLowerCase();
+    return `${guide.title} ${guide.description}`.toLocaleLowerCase();
 }
 
 // Keep every tab available while searching, even if only a different category has matches.
 export function guideResults(guides: Guide[], roots: Map<string, GuideNode>, requested: string, query: string, searchText: string[]) {
     const counts = new Map<string, number>();
+    // A title such as "Sweet & Sour" should also match "sweet and sour".
+    const alternate = query.replace(/ and /g, ' & ');
     const matches = guides.filter((guide, index) => {
-        if (query && !searchText[index].includes(query)) return false;
+        if (query && !searchText[index].includes(query) &&
+            (alternate === query || !searchText[index].includes(alternate))) return false;
         const root = guide.category.split('/')[0];
         counts.set(root, (counts.get(root) ?? 0) + 1);
         return true;
@@ -123,5 +130,7 @@ export function guideResults(guides: Guide[], roots: Map<string, GuideNode>, req
     const tabs = Array.from(roots.values(), ({path, label}) => ({path, label, count: counts.get(path) ?? 0}));
     const first = tabs.find(tab => tab.count)?.path ?? (tabs.length ? tabs[0].path : '');
     const category = requested && guides.some(guide => inCategory(guide, requested)) ? requested : first;
-    return {tabs, category, filtered: matches.filter(guide => inCategory(guide, category))};
+    const filtered = matches.filter(guide => inCategory(guide, category));
+    filtered.sort((a, b) => byTitle.compare(a.title, b.title));
+    return {tabs, category, filtered};
 }

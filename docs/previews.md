@@ -45,4 +45,6 @@ Choose a file, folder or batch below. Quote paths containing spaces. `--previews
 
 Add `--dry-run` to any photo command to check changes first. Saved camera settings and dates take priority when the filename, type, size and dimensions match. `--refresh-exif` clears any capture fields missing from the original.
 
-Edit `title`, `description`, `alt` and `weighting` in the JSON. Reruns preserve those edits. [Deploy](publishing.md) the original, JSON and WebP together. Git ignores the originals and previews in guide and portfolio photo folders.
+Edit `title`, `description` and `weighting` in the JSON. For guide photos, write the alt text once in the HTML `<img alt="…">`. For portfolio and homepage photos, edit `alt` in the JSON. Reruns preserve those edits.
+
+[Deploy](publishing.md) the original, JSON and WebP together. Git ignores the originals and previews in guide and portfolio photo folders.

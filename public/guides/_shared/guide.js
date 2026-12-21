@@ -1,6 +1,8 @@
 // Optional enhancements. The text, photos and navigation also work without JavaScript.
 // Run in the head so a saved light theme never paints with the dark palette.
 if (!document.currentScript.defer) {
+    // Static copies opened without the PHP renderer still get the site title.
+    if (!document.title) document.title = 'Sir Daniel III';
     const root = document.documentElement;
     root.dataset.guide = '';
     // The article already exists in the HTML. Let the browser restore it before
@@ -54,19 +56,29 @@ async function loadGuideTable(link) {
     }
 }
 
+// An ISO date inside <time> is readable even without JavaScript.
+function formatGuideDate(time) {
+    if (!time) return;
+    const iso = time.dateTime || time.textContent.trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== iso) return;
+    const options = {month: 'long', year: 'numeric', timeZone: 'UTC'};
+    time.dateTime = iso;
+    time.textContent = date.toLocaleDateString('en-CA', options);
+    time.title = 'Last updated ' + date.toLocaleDateString('en-CA', {...options, day: 'numeric'});
+}
+
 // A cached article can be opened more than once. Its controls live with its own DOM.
 const enhanced = new WeakSet();
 function enhanceGuide(main) {
     if (!main || enhanced.has(main)) return;
     enhanced.add(main);
+    formatGuideDate(main.querySelector(':scope > header .byline time'));
     prepareGuideLinks(main);
 
     for (const link of main.querySelectorAll('a[data-guide-table]')) {
         void loadGuideTable(link);
-    }
-
-    for (const button of main.querySelectorAll('button[data-guide-section]')) {
-        button.addEventListener('click', () => document.getElementById(button.dataset.guideSection)?.scrollIntoView());
     }
 
     for (const item of main.querySelectorAll('.ingredients li')) {

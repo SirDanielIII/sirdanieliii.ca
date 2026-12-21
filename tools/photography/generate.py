@@ -320,6 +320,9 @@ def generate(path, *, overwrite_curated=False, preview_path=None, create_preview
         for key in CURATED:
             if key in existing:
                 data[key] = existing[key]
+    # Guide authors write alt text in the HTML. Keep any earlier curated text as a fallback.
+    if is_guide_folder(parent) and not (isinstance(data["alt"], str) and data["alt"].strip()):
+        del data["alt"]
     if atomic_json(sidecar, data, dry_run=dry_run):
         changes.append("JSON")
     return changes

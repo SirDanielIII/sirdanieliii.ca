@@ -1,0 +1,4 @@
+# Serve only guide indexes through PHP. Apache still handles the library and assets.
+RewriteEngine On
+RewriteCond %{DOCUMENT_ROOT}/guides/$1/index.html -f
+RewriteRule ^([a-z0-9-]+(?:/[a-z0-9-]+)+)/(?:index\.html)?$ /scripts/guides/render.php?path=$1 [END]

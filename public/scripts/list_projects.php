@@ -2,21 +2,7 @@
 
 declare(strict_types=1);
 
-ini_set('display_errors', '0');
-error_reporting(E_ALL);
-
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
-
-/**
- * End the request with a JSON error response.
- */
-function respondWithError(string $message, int $status = 500): void
-{
-    http_response_code($status);
-    echo json_encode(['error' => $message], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
-    exit;
-}
+require_once __DIR__ . '/serve_json.php';
 
 /**
  * Keep the API usable if a project is missing optional metadata.
@@ -47,38 +33,15 @@ function defaultProject(string $folder, string $folderPath): array
     ];
 }
 
-/**
- * Convert the former top-level link fields into the independent actions object.
- */
-function normalizeActions(array $metadata): array
+function normalizeActions(mixed $actions): object
 {
-    $actions = isset($metadata['actions']) && is_array($metadata['actions'])
-        ? $metadata['actions']
-        : [];
-
-    $legacyActions = [
-        'download' => 'download',
-        'github' => 'github',
-        'link' => 'visit',
-    ];
-
-    foreach ($legacyActions as $legacyKey => $actionKey) {
-        if (! isset($actions[$actionKey]) && isset($metadata[$legacyKey])) {
-            $actions[$actionKey] = $metadata[$legacyKey];
-        }
-    }
-
+    if (! is_array($actions)) return (object) [];
     $normalized = [];
-    foreach (['download', 'github', 'visit'] as $actionKey) {
-        if (isset($actions[$actionKey]) && is_string($actions[$actionKey])) {
-            $value = trim($actions[$actionKey]);
-            if ($value !== '') {
-                $normalized[$actionKey] = $value;
-            }
-        }
+    foreach (['download', 'github', 'visit'] as $key) {
+        $value = $actions[$key] ?? null;
+        if (is_string($value) && trim($value) !== '') $normalized[$key] = trim($value);
     }
-
-    return $normalized;
+    return (object) $normalized;
 }
 
 /** Keep partial theme overrides without assuming that either level is an object. */
@@ -96,45 +59,11 @@ function normalizeColors(mixed $colors, array $defaults): array
     return $colors;
 }
 
-$projectsDir = realpath(__DIR__ . '/../projects');
-
-if ($projectsDir === false || ! is_dir($projectsDir)) {
-    respondWithError('Projects directory not found.');
-}
-
-$results = [];
-$entries = scandir($projectsDir);
-
-if ($entries === false) {
-    respondWithError('Projects directory could not be read.');
-}
-
-foreach ($entries as $entry) {
-    if ($entry === '.' || $entry === '..') {
-        continue;
-    }
-
-    $folderPath = $projectsDir . DIRECTORY_SEPARATOR . $entry;
-    if (! is_dir($folderPath)) {
-        continue;
-    }
-
-    $metadataFile = $folderPath . DIRECTORY_SEPARATOR . 'project.json';
-    if (! is_file($metadataFile)) {
-        continue;
-    }
-    try {
-        $decoded = json_decode((string) file_get_contents($metadataFile), true, 512, JSON_THROW_ON_ERROR);
-    } catch (JsonException $exception) {
-        error_log(sprintf('Invalid project metadata in %s: %s', $metadataFile, $exception->getMessage()));
-        continue;
-    }
-    if (! is_array($decoded)) {
-        continue;
-    }
-
+function projectRecord(string $entry, string $folderPath, array $decoded): array
+{
     $defaults = defaultProject($entry, $folderPath);
-    $metadata = array_replace($defaults, $decoded);
+    $fields = $defaults + array_flip(['thumbnailAlt', 'showThumbnailBackground', 'actions', 'window']);
+    $metadata = array_replace($defaults, array_intersect_key($decoded, $fields));
 
     // Search and the artwork fallback require strings. Optional fields can be explicitly null.
     foreach (['title', 'description'] as $key) {
@@ -145,7 +74,7 @@ foreach ($entries as $entry) {
             $metadata[$key] = $defaults[$key] ?? null;
         }
     }
-    // Older metadata can supply numeric display values, including zero.
+    // Preserve numeric display values, including zero.
     foreach (['lastUpdated', 'version'] as $key) {
         $value = $metadata[$key];
         if ($value === null || is_string($value)) continue;
@@ -155,15 +84,10 @@ foreach ($entries as $entry) {
     }
     $metadata['colors'] = normalizeColors($metadata['colors'], $defaults['colors']);
 
-    $tags = isset($metadata['tags']) && is_array($metadata['tags']) ? $metadata['tags'] : [];
+    $tags = is_array($metadata['tags']) ? $metadata['tags'] : [];
     $tags = array_map('trim', array_filter($tags, 'is_string'));
-    $metadata['tags'] = array_values(array_unique(array_filter(
-        $tags,
-        static function (string $tag): bool {
-            return $tag !== '';
-        }
-    )));
-    $metadata['actions'] = normalizeActions($metadata);
+    $metadata['tags'] = array_values(array_unique(array_filter($tags, 'strlen')));
+    $metadata['actions'] = normalizeActions($metadata['actions'] ?? null);
     if (is_array($metadata['window'] ?? null)) {
         $window = $metadata['window'];
         $settings = array_intersect_key($window, array_flip(['embed', 'launchLabel', 'note']));
@@ -184,26 +108,32 @@ foreach ($entries as $entry) {
         unset($metadata['window']);
     }
 
-    foreach (['type', 'link', 'download', 'github'] as $legacyKey) {
-        unset($metadata[$legacyKey]);
-    }
-
     $metadata['folder'] = $entry;
-    $results[] = $metadata;
+    return $metadata;
 }
 
-usort($results, static function (array $left, array $right): int {
-    $dateComparison = strcmp((string) ($right['lastUpdated'] ?? ''), (string) ($left['lastUpdated'] ?? ''));
-    return $dateComparison !== 0
-        ? $dateComparison
-        : strcasecmp((string) ($left['title'] ?? ''), (string) ($right['title'] ?? ''));
-});
+serveJson(static function (): array {
+    $projectsDir = __DIR__ . '/../projects';
+    $results = [];
+    foreach (new DirectoryIterator($projectsDir) as $entry) {
+        if ($entry->isDot() || $entry->isLink() || ! $entry->isDir() || ! $entry->isReadable()) continue;
+        $file = $entry->getPathname() . '/project.json';
+        if (is_link($file) || ! is_file($file) || ! is_readable($file)) continue;
 
-try {
-    echo json_encode(
-        $results,
-        JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR
-    );
-} catch (JsonException $exception) {
-    respondWithError('Project metadata could not be encoded.');
-}
+        $source = file_get_contents($file);
+        if ($source === false) continue;
+        try {
+            $decoded = json_decode($source, true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException $exception) {
+            error_log("Invalid project metadata in $file: " . $exception->getMessage());
+            continue;
+        }
+        if (! is_array($decoded)) continue;
+        $results[] = projectRecord($entry->getFilename(), $entry->getPathname(), $decoded);
+    }
+    usort($results, static fn(array $a, array $b): int =>
+        strcmp((string) $b['lastUpdated'], (string) $a['lastUpdated'])
+        ?: strcasecmp($a['title'], $b['title'])
+        ?: strcmp($a['folder'], $b['folder']));
+    return $results;
+}, allowQuery: true);

@@ -4,7 +4,7 @@ Upload the changed files to the matching paths on the server and refresh. Keep t
 
 ## Add a project or game
 
-1. Copy [Modern Pong’s project.json](../public/projects/Modern_Pong/project.json) into `public/projects/<name>/`. Replace the details, icon and links. Remove `window` for a regular project.
+1. Copy [Modern Pong’s project.json](../public/projects/Modern_Pong/project.json) into `public/projects/<name>/`. Update the details and icon. Put `download`, `github` and `visit` links under `actions`. Remove `window` for a regular project.
 2. For a game, extract the web build into `embed/` and point `window.embed` at its HTML file. List keys under `window.controls`. Use `Space / W / ↑` for alternatives.
 3. Upload the entire project folder, including downloads. Test Play, then copy the address to share the game.
 
@@ -13,11 +13,16 @@ Remove `project.json` to unlist a project. Files left on the server are still pu
 ## Add a guide
 
 1. Copy the [recipe template](guide-templates/recipe/index.html) for recipes or the [article template](guide-templates/article/index.html) for everything else. Save it as `public/guides/<category>/<slug>/index.html`. Use lowercase letters, digits and hyphens for folders.
-2. Replace the metadata and text. Match `<title>` to `<h1>`. In `<time>`, update `datetime`, the tooltip and the visible month and year.
+2. Set the author, time and colour in `<head>`. Write the article title in `<h1>`, the introduction in `<p class="details">` and the date in `<time>YYYY-MM-DD</time>`. The sidebar and list use the article title.
 3. Give each `<h2>` a stable ID like `step-2` or `models`. The sidebar, numbering and chapter links are automatic. Use `<main data-unnumbered>` to hide numbers.
-4. Put originals in `photos/`, [generate previews and JSON](previews.md#guide-photos) and edit the alt text. For a cover, uncomment the photo in `<header>` and update the paths, dimensions and alt text. The guide list uses the same photo.
+4. Put originals in `photos/` and [generate previews and JSON](previews.md#guide-photos). Set alt text on each `<img>`. For a cover, uncomment the photo in `<header>` and update its paths and dimensions.
+5. Upload the folder to `guides/<category>/<slug>/` on the server, with `index.html` last. New guides and edits need no build after the [one-time Apache setup](../README.md#guide-link-previews).
 
-The list crops covers to 3:2. Use `guide-cover-position` (e.g. `50% 25%`) to adjust the crop or `guide-thumbnail` to choose a separate image. Lower `guide-order` values appear first.
+Search and link previews use the article title and opening paragraph. Previews show the cover photo or the site avatar if there’s no cover. The browser tab still reads “Sir Daniel III”.
+
+For custom documentation styles, put `index.css` beside `index.html` and link it as `/guides/documentation/<slug>/index.css`.
+
+Guides sort alphabetically by title. The list crops covers to 3:2. Use `guide-cover-position` (e.g. `50% 25%`) to adjust the crop or `guide-thumbnail` to choose a separate image.
 
 ## Update the portfolio
 

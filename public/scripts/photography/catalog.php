@@ -120,6 +120,12 @@ function assetVersion(string $path): string
     return dechex((int) filemtime($path)) . '-' . dechex((int) filesize($path));
 }
 
+function assetUrl(string $baseUrl, string $relative, string $path): string
+{
+    $encoded = implode('/', array_map('rawurlencode', explode('/', $relative)));
+    return rtrim($baseUrl, '/') . '/' . $encoded . '?v=' . assetVersion($path);
+}
+
 function record(string $directory, string $filename, string $baseUrl, string $category, string $categoryTitle, ?array $data = null): array
 {
     if (! validImageFilename($filename)) throw new \RuntimeException("Invalid photography filename.");
@@ -166,8 +172,8 @@ function record(string $directory, string $filename, string $baseUrl, string $ca
         'id' => substr(hash('sha256', $category . '/' . $filename), 0, 32),
         'filename' => $filename,
         'preview_filename' => $preview,
-        'src' => $baseUrl . rawurlencode($filename) . '?v=' . assetVersion($original),
-        'preview_src' => $previewPath === null ? null : $baseUrl . implode('/', array_map('rawurlencode', explode('/', $preview))) . '?v=' . assetVersion($previewPath),
+        'src' => assetUrl($baseUrl, $filename, $original),
+        'preview_src' => $previewPath === null ? null : assetUrl($baseUrl, $preview, $previewPath),
         'title' => $title,
         'description' => $description,
         'alt' => $alt,

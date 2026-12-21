@@ -173,6 +173,24 @@ class GeneratorTests(unittest.TestCase):
         with patch.object(generate, "PUBLIC", self.root):
             self.assertEqual(generate.guide_originals(), [nested / "case.JPG"])
 
+    def test_guide_alt_is_authored_in_html_and_legacy_text_is_preserved(self):
+        folder = self.root / "guides" / "recipes" / "ribs" / "photos"
+        folder.mkdir(parents=True)
+        (folder.parent / "index.html").touch()
+        photo = folder / "ribs.jpg"
+        photo.write_bytes(self.photo.read_bytes())
+        sidecar = photo.with_suffix(".json")
+        for alt in ("", "   ", "A bowl of braised ribs"):
+            with self.subTest(alt=alt):
+                sidecar.write_text(json.dumps({"alt": alt}), encoding="utf-8")
+                self.assertEqual(self.run_cli(photo)[0], 0)
+                data = json.loads(sidecar.read_text(encoding="utf-8"))
+                if alt.strip():
+                    self.assertEqual(data["alt"], alt)
+                else:
+                    self.assertNotIn("alt", data)
+                self.assertIn("1 unchanged", self.run_cli("--guides")[1])
+
     def test_invalid_numbers_and_dates_are_null(self):
         for value in (float("nan"), float("inf"), "broken", TiffImagePlugin.IFDRational(1, 0)):
             self.assertIsNone(generate.number(value))
@@ -257,6 +275,8 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("2 changed", output)
         self.assertTrue((folder / "previews/preview-ribs.webp").is_file())
         self.assertTrue((self.root / "preview-SD_NAS.webp").is_file())
+        self.assertNotIn("alt", json.loads((folder / "ribs.json").read_text(encoding="utf-8")))
+        self.assertEqual(json.loads(home.with_suffix(".json").read_text(encoding="utf-8"))["alt"], "")
         self.assertIn("1 unchanged", self.run_cli("--guides", "--previews")[1])
         self.assertFalse(self.photo.with_suffix(".json").exists())
 

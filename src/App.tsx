@@ -7,7 +7,6 @@ import Header from './shared/layout/Header';
 import Footer from './shared/layout/Footer';
 import HomePage from './pages/home/HomePage';
 import NotFoundPage from './pages/not-found/NotFoundPage';
-import profileImage from './assets/images/profile.webp';
 import TestPage from './pages/test/TestPage';
 import CookieNotice from './shared/feedback/CookieNotice';
 import ScrollRestoration from './shared/navigation/ScrollRestoration';
@@ -43,7 +42,7 @@ const App: React.FC<{guides?: React.ReactNode}> = ({guides}) => {
         <ThemeProvider theme={currentTheme}>
             <GlobalStyles/>
             <AppWrapper className="site-shell">
-                <Header toggleTheme={toggleTheme} profileImage={profileImage}/>
+                <Header toggleTheme={toggleTheme}/>
 
                 <Suspense fallback={<RouteLoading role="status">Loading page…</RouteLoading>}>
                     <Routes>

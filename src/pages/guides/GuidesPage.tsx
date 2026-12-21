@@ -10,8 +10,6 @@ import {
     GuideList, GuideLink, Thumbnail, GuideMeta, EmptyState, ActionButton,
 } from '../../css/guides/GuidesPage.styles';
 
-const emptyPhotos: Guide['photos'] = [];
-
 function categoryIcon(guide: Guide) {
     if (inCategory(guide, 'recipes')) return 'M3 3v6a3 3 0 0 0 6 0V3M6 3v18M19 21V3c-3 1-5 5-5 10h5';
     if (inCategory(guide, 'blog')) return 'M3 21l1-5L16.5 3.5a2.83 2.83 0 0 1 4 4L8 20zM14 6l4 4';
@@ -104,7 +102,6 @@ const GuidesPage = () => {
     const library = useMemo(() => ({
         path: '/', label: 'Guides', count: guides.length, children: guideTree(guides),
     }), [guides]);
-    const entry = guide && guides.find(item => item.url === path);
     const requested = params.get('category') ?? '';
     const normalizedQuery = path ? '' : query.trim().toLocaleLowerCase();
     const searching = normalizedQuery !== '';
@@ -130,8 +127,7 @@ const GuidesPage = () => {
                 onCategory={path ? undefined : value => {
                     setParams(filterParams('category', value), {replace: true, state: {guideTop: true}});
                 }}/>
-            {guide && guide.photoLinks.length > 0 && <GuidePhotos key={path} guide={guide}
-                cover={entry?.cover} photos={entry?.photos ?? (status === 'loading' ? undefined : emptyPhotos)}/>}
+            {guide && guide.photoLinks.length > 0 && <GuidePhotos key={path} guide={guide}/>}
             {result === 'standalone' && <StandaloneGuide key={path} path={path}/>}
             {result === 'error' && <Page>
                 <EmptyState role="alert">
@@ -180,7 +176,7 @@ const GuidesPage = () => {
                         <EmptyState>
                             <h2>{query.trim() ? 'Nothing matched that search.' : 'More things to share soon.'}</h2>
                             {searching && <>
-                                <p>{tabs.some(tab => tab.count) ? 'Choose another category above to see its matches.' : 'Try another title, topic, or tag.'}</p>
+                                <p>{tabs.some(tab => tab.count) ? 'Choose another category above to see its matches.' : 'Try a word from the title or description.'}</p>
                                 <ActionButton type="button" onClick={() => { setParams(filterParams('q', ''), {replace: true}); }}>Clear search</ActionButton>
                             </>}
                         </EmptyState>

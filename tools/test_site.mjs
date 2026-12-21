@@ -138,6 +138,9 @@ async function checkPage() {
         const textOnly = '/guides/recipes/dads-ribs-and-carrots/';
         const row = path => find('main a[href="' + path + '"]');
         await waitFor(() => find('input[type=search]'), 'library');
+        const photoRequests = () => performance.getEntriesByType('resource')
+            .map(entry => new URL(entry.name)).filter(url => url.pathname === '/scripts/list_guides.php' && url.searchParams.has('photos'));
+        if (photoRequests().length) throw new Error('Guide list loaded viewer metadata');
         const thumbs = [...document.querySelectorAll('main a img')];
         const width = innerWidth < 600 ? 72 : 108;
         if (!thumbs.length || thumbs.some(img => img.clientWidth !== width || img.clientHeight !== width * 2 / 3 ||
@@ -164,6 +167,9 @@ async function checkPage() {
             if (!rows.length || rows.some(title => !title.closest('a').pathname.startsWith('/guides/' + label.toLowerCase() + '/'))) {
                 throw new Error('Expected only ' + label + ' guides');
             }
+            const titles = rows.map(title => title.textContent);
+            const sorted = [...titles].sort(new Intl.Collator('en-CA', {numeric: true, sensitivity: 'base'}).compare);
+            if (titles.some((title, index) => title !== sorted[index])) throw new Error('Guide titles out of order in ' + label);
         }
         if (location.search !== '?category=recipes' || !find('#guide-tree [aria-current="page"]')?.textContent.includes('Recipes')) {
             throw new Error('Category URL and sidebar should match Recipes');
@@ -191,6 +197,7 @@ async function checkPage() {
             find('#group-recipes:not([hidden]) a[aria-current="page"]')?.pathname === textOnly,
             'Recipes automatically expanded to reveal the current guide');
         if (find('main > header :is(img, .photo, svg)')) throw new Error('Unexpected header placeholder');
+        if (photoRequests().length) throw new Error('Text-only guide fetched photo metadata');
         if (location.hash) throw new Error('Expected a guide link without a chapter');
         await setMenu(true);
         const step = () => find('#guide-tree a[href="' + textOnly + '#step-2"]');
@@ -217,8 +224,10 @@ async function checkPage() {
         }
         search(' unlikely-nonexistent-guide ');
         await waitFor(() => document.body.innerText.includes('Nothing matched'), 'empty guides');
-        search('family recipe');
-        await waitFor(() => row(article) && !row(article).textContent.toLowerCase().includes('family recipe'), 'hidden keyword search');
+        search('Woks of Life');
+        await waitFor(() => row(article), 'recipe description search');
+        search('糖醋排骨');
+        await waitFor(() => !row(article) && document.body.innerText.includes('Nothing matched'), 'recipe subtitle excluded from search');
         search('Spare Ribs');
         await waitFor(() => row(article) && new URLSearchParams(location.search).get('q') === 'Spare Ribs' &&
             find(tabs + '[aria-current="page"] small')?.textContent === '1', 'filtered recipe and tab count');
@@ -226,6 +235,11 @@ async function checkPage() {
         if (thumbnail.clientWidth !== width) throw new Error('First result thumbnail changed size after filtering');
         row(article).click();
         const cover = await checkGuideCover();
+        await waitFor(() => cover.id.startsWith('photo-') && !cover.id.startsWith('photo-guide-'), 'stable cover photo ID');
+        const requests = photoRequests();
+        if (!requests.length || requests.some(url => url.searchParams.get('photos') !== article.slice('/guides/'.length, -1))) {
+            throw new Error('Photo requests should target the active recipe only');
+        }
         const bothExpanded = () => [article, textOnly].every(path => guideArrow(path)?.ariaExpanded === 'true');
         await waitFor(bothExpanded, 'opening a second guide leaves the first expanded');
         await setMenu(true);
@@ -258,6 +272,7 @@ async function checkPage() {
         await setMenu(false);
         cover.click();
         await waitFor(() => dialog()?.querySelector('.viewer-image img') && location.search.includes('photo='), 'guide photo');
+        await waitFor(() => dialog()?.querySelector('dl'), 'original photo metadata');
         if (new URL(dialog().querySelector('.viewer-image img').src).pathname !== cover.pathname) {
             throw new Error('Viewer did not open the original cover');
         }

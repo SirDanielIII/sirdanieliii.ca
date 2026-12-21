@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {runInNewContext} from 'node:vm';
 import {categoryDetails, categoryLabel, guideResults, guideSearchText, guideTree, inCategory, revealGuide, toggleGuideBranch} from '../src/pages/guides/guideCatalog.ts';
-import {activeChapter, guideCoverPath, isCustomGuideScript} from '../src/pages/guides/guideDocument.ts';
+import {activeChapter, isCustomGuideScript} from '../src/pages/guides/guideDocument.ts';
 
 test('only reloading a standalone guide enables native restoration before the reader mounts', () => {
     const script = readFileSync(new URL('../public/guides/_shared/guide.js', import.meta.url), 'utf8');
@@ -15,12 +15,28 @@ test('only reloading a standalone guide enables native restoration before the re
             querySelector: () => null, addEventListener() {},
         };
         runInNewContext(script, {document, history, performance});
+        if (!defer) assert.equal(document.title, 'Sir Daniel III');
         return history.scrollRestoration;
     };
     assert.equal(mode('reload'), 'auto');
     assert.equal(mode('reload', true), 'manual');
     assert.equal(mode('navigate'), 'manual');
     assert.equal(mode('back_forward'), 'manual');
+});
+
+test('one ISO date supplies the guide byline and full tooltip without a local timezone shift', () => {
+    const script = readFileSync(new URL('../public/guides/_shared/guide.js', import.meta.url), 'utf8');
+    const document = {currentScript: {defer: true}, addEventListener() {}};
+    const format = runInNewContext(script + '\nformatGuideDate', {document});
+    const time = {textContent: '2026-12-01'};
+    format(time);
+    format(time);
+    assert.deepEqual(time, {
+        dateTime: '2026-12-01', textContent: 'December 2026', title: 'Last updated December 1, 2026',
+    });
+    const invalid = {textContent: '2026-02-29'};
+    format(invalid);
+    assert.equal(invalid.textContent, '2026-02-29');
 });
 
 test('only external guide links open a new tab, including on a local preview', () => {
@@ -79,22 +95,9 @@ test('independent guide scripts still require a separate frame', () => {
     assert.equal(isCustomGuideScript('https://static.cloudflareinsights.com/beacon.min.js.extra', ''), true);
 });
 
-test('a guide cover can name a local photo, an ordinary image or the shared NAS photo', () => {
-    assert.equal(guideCoverPath(' ./photos/finished ribs.jpg '), 'photos/finished ribs.jpg');
-    assert.equal(guideCoverPath('assets/cover.webp'), 'assets/cover.webp');
-    assert.equal(guideCoverPath('/SD_NAS.JPG'), '/SD_NAS.JPG');
-});
-
-test('missing, external and unsupported covers leave the article header text-only', () => {
-    for (const path of [undefined, '', '   ', '../private.jpg', 'photos/../cover.jpg', '/other.jpg',
-        'https://example.org/photo.jpg', '//example.org/photo.jpg', 'photos/readme.txt']) {
-        assert.equal(guideCoverPath(path), null, path);
-    }
-});
-
 const guide = (category, slug, title) => ({
     url: `/guides/${category}/${slug}/`, category, title,
-    description: '', author: '', tags: [], chapters: [], photos: [],
+    description: '', author: '', chapters: [],
 });
 const parent = guide('local-ai', 'models', 'Models');
 const child = guide('local-ai/models', 'getting-started', 'Getting started');
@@ -137,13 +140,13 @@ test('a direct link reveals the whole path, leaving unrelated choices intact', (
     assert.equal(revealGuide(closed, library, 'local-ai/not-found'), closed);
 });
 
-test('category tabs stay in navigation order while each tab keeps its own guide order', () => {
+test('category tabs stay in navigation order with any new categories sorted afterwards', () => {
     const recipe = guide('recipes/dinner', 'chicken', 'Chicken');
     const blog = guide('blog', 'laptop', 'Laptop');
     const doc = guide('documentation', 'server', 'Server');
-    const guides = [recipe, blog, doc, child, sibling];
+    const guides = [recipe, blog, doc, sibling, child, guide('art', 'painting', 'Painting')];
     const results = (id = '', query = '') => guideResults(guides, guideTree(guides), id, query, guides.map(guideSearchText));
-    assert.deepEqual(results().tabs.map(tab => tab.path), ['documentation', 'blog', 'recipes', 'local-ai']);
+    assert.deepEqual(results().tabs.map(tab => tab.path), ['documentation', 'blog', 'recipes', 'art', 'local-ai']);
     assert.deepEqual(results().filtered, [doc]);
     assert.deepEqual(results('local-ai').filtered, [child, sibling]);
     assert.deepEqual(results('local-ai/models').filtered, [child]);
@@ -162,9 +165,22 @@ test('search updates all tab counts and preserves an explicitly selected tab', (
     assert.deepEqual(results('documentation').tabs.map(tab => tab.count), [0, 1]);
 });
 
-test('search includes formatted category, author and all keywords in their original field order', () => {
-    const item = {...child, description: 'Quick tour', author: 'Daniel', tags: ['One', 'Two', 'Three', '食谱']};
-    assert.equal(guideSearchText(item), 'Getting started Quick tour Local AI / Models Daniel One Two Three 食谱'.toLocaleLowerCase());
+test('search finds an ampersand title with either spelling', () => {
+    const ribs = guide('recipes', 'ribs', 'Sweet & Sour Pork Spare Ribs');
+    const tree = guideTree([ribs]);
+    for (const query of ['sweet & sour', 'sweet and sour pork']) {
+        assert.deepEqual(guideResults([ribs], tree, '', query, [guideSearchText(ribs)]).filtered, [ribs]);
+    }
+});
+
+test('guide search uses only the title and description', () => {
+    const item = {...child, description: 'Quick tour', author: 'Daniel'};
+    const tree = guideTree([item]);
+    const results = query => guideResults([item], tree, '', query, [guideSearchText(item)]).filtered;
+    assert.deepEqual(results('getting started'), [item]);
+    assert.deepEqual(results('quick tour'), [item]);
+    assert.deepEqual(results('daniel'), []);
+    assert.deepEqual(results('models'), []);
 });
 
 test('guide category labels and descendant checks respect folder boundaries', () => {
@@ -176,7 +192,19 @@ test('guide category labels and descendant checks respect folder boundaries', ()
     assert.equal(inCategory(sibling, 'local-ai/models'), false);
 });
 
-test('the guide tree retains discovery order, page identities and descendant counts', () => {
+test('sidebar and search use visible titles even when a child is discovered first', () => {
+    const last = guide('blog', 'first', 'Zebra');
+    const subpage = guide('blog/first', 'child', 'Ant');
+    const second = guide('blog', 'third', 'Bear 10');
+    const first = guide('blog', 'fourth', 'bear 2');
+    const guides = [subpage, second, last, first];
+    const roots = guideTree(guides);
+    assert.deepEqual([...roots.get('blog').children.values()].map(n => n.guide), [first, second, last]);
+    assert.deepEqual(guideResults(guides, roots, 'blog', 'bear', guides.map(guideSearchText)).filtered, [first, second]);
+    assert.deepEqual(guides, [subpage, second, last, first]);
+});
+
+test('the guide tree retains page identities and descendant counts', () => {
     const root = guideTree([child, sibling, parent]);
     const category = root.get('local-ai');
     assert.equal(category.label, 'Local AI');
