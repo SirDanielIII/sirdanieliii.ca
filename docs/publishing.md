@@ -15,7 +15,7 @@ Remove `project.json` to unlist a project. Files left on the server are still pu
 1. Copy the [recipe template](guide-templates/recipe/index.html) for recipes or the [article template](guide-templates/article/index.html) for everything else. Save it as `public/guides/<category>/<slug>/index.html`. Use lowercase letters, digits and hyphens for folders.
 2. Replace the metadata and text. Match `<title>` to `<h1>`. In `<time>`, update `datetime`, the tooltip and the visible month and year.
 3. Give each `<h2>` a stable ID like `step-2` or `models`. The sidebar, numbering and chapter links are automatic. Use `<main data-unnumbered>` to hide numbers.
-4. For photos, put originals in `photos/`, [generate previews and JSON](previews.md#guide-photos) and edit the alt text. Set `guide-cover` to the original path, e.g. `photos/cover.jpg`. Leave it empty for no cover.
+4. Put originals in `photos/`, [generate previews and JSON](previews.md#guide-photos) and edit the alt text. For a cover, uncomment the photo in `<header>` and update the paths, dimensions and alt text. The guide list uses the same photo.
 
 The list crops covers to 3:2. Use `guide-cover-position` (e.g. `50% 25%`) to adjust the crop or `guide-thumbnail` to choose a separate image. Lower `guide-order` values appear first.
 

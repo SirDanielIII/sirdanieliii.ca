@@ -49,11 +49,34 @@ export interface GuideNode {
     count: number;
 }
 
-// Expand the guide itself as well as each folder or guide containing it.
-export function guideBranches(page: string | undefined) {
-    if (!page) return [];
-    const parts = page.slice('/guides/'.length, -1).split('/');
-    return ['/', ...parts.map((_, index) => parts.slice(0, index + 1).join('/'))];
+// Folders default to open and documents to closed. The two lists store exceptions.
+export interface GuideBranches {
+    expandedDocs: string[];
+    collapsedFolders: string[];
+}
+
+export function toggleGuideBranch(state: GuideBranches, node: GuideNode): GuideBranches {
+    const key = node.guide ? 'expandedDocs' : 'collapsedFolders';
+    const paths = state[key];
+    return {...state, [key]: paths.includes(node.path)
+        ? paths.filter(path => path !== node.path) : [...paths, node.path]};
+}
+
+// Selecting a page opens its path without disturbing siblings or hidden descendants.
+export function revealGuide(state: GuideBranches, root: GuideNode, path: string): GuideBranches {
+    const expanded = new Set(state.expandedDocs);
+    const collapsed = new Set(state.collapsedFolders);
+    collapsed.delete(root.path);
+    let node = root;
+    for (const part of path.split('/').filter(Boolean)) {
+        const child = node.children.get(part);
+        if (!child) return state;
+        node = child;
+        if (node.guide) expanded.add(node.path);
+        else collapsed.delete(node.path);
+    }
+    if (expanded.size === state.expandedDocs.length && collapsed.size === state.collapsedFolders.length) return state;
+    return {expandedDocs: [...expanded], collapsedFolders: [...collapsed]};
 }
 
 export function guideTree(guides: Guide[]) {

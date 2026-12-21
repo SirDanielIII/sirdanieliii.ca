@@ -24,7 +24,7 @@ Choose a file, folder or batch below. Quote paths containing spaces. `--previews
 
 | Task | Command |
 | --- | --- |
-| One photo | `python tools/photography/generate.py --previews public/guides/documentation/local-ai-infrastructure/photos/PXL_20261105_232434980.jpg` |
+| One photo | `python tools/photography/generate.py --previews public/guides/documentation/local-ai-infrastructure/photos/rtx-5090.jpg` |
 | One guide | `python tools/photography/generate.py --previews public/guides/recipes/moms-sweet-and-sour-pork/photos` |
 | All guides | `python tools/photography/generate.py --guides --previews` |
 

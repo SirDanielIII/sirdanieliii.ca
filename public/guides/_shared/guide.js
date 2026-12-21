@@ -3,6 +3,11 @@
 if (!document.currentScript.defer) {
     const root = document.documentElement;
     root.dataset.guide = '';
+    // The article already exists in the HTML. Let the browser restore it before
+    // the first paint on reload. React takes over for subsequent navigation.
+    if (globalThis.performance?.getEntriesByType('navigation')[0]?.type === 'reload') {
+        history.scrollRestoration = 'auto';
+    }
     try {
         root.dataset.theme = document.cookie.split('; ').includes('sd_theme=light') ? 'light' : 'dark';
     } catch {

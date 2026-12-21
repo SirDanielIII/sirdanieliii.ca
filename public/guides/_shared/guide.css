@@ -54,7 +54,7 @@
     }
 
     @media (prefers-reduced-motion: no-preference) {
-        & { scroll-behavior: smooth; }
+        &[data-guide]:has(.site-shell) { scroll-behavior: smooth; }
     }
 
     * { box-sizing: border-box; }
@@ -79,10 +79,10 @@
         button { background: none; font: inherit; cursor: pointer; }
     }
     .guide-layout > main { max-width: 76rem; margin-inline: auto; width: 100%; }
-    /* Static pages still show the sequence if scripting is disabled. */
-    @media (scripting: none) {
-        .guide-layout > main { counter-reset: guide-section; }
-        :is(.guide-layout > main:not(:has(.recipe)), .recipe article) :is(h2[id], [id] > h2):not([data-unnumbered] *)::before {
+    /* The static article uses the same numbering until the reader adds its spans. */
+    body > .guide-layout {
+        > main { counter-reset: guide-section; }
+        :is(main:not(:has(.recipe)), .recipe article) :is(h2[id], [id] > h2):not([data-unnumbered] *)::before {
             counter-increment: guide-section;
             content: counter(guide-section) ". ";
         }
@@ -158,7 +158,7 @@
     .details { margin-top: 1rem; color: var(--muted); }
     main header .photo { flex: none; width: fit-content; max-width: 40%; align-self: center; }
     main header .photo[hidden] { display: none; }
-    main header .photo img { width: auto; max-width: 100%; max-height: 320px; }
+    main header .photo img { max-width: 100%; max-height: 320px; }
 
     /* Blog posts and documentation use the same article layout. */
     @media screen {
@@ -253,7 +253,8 @@
         font-weight: 600;
     }
     .photo { display: block; min-width: 0; overflow: hidden; border-radius: .85rem; cursor: pointer; }
-    .photo img { display: block; width: 100%; height: auto; }
+    .photo img { display: block; height: auto; }
+    .photo:not(header .photo) img { width: 100%; }
     @media (hover: hover) and (prefers-reduced-motion: no-preference) {
         .photo img { transition: transform .4s; }
         .photo:not(header .photo):hover img { transform: scale(1.025); }

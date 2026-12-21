@@ -42,7 +42,6 @@ const App: React.FC<{guides?: React.ReactNode}> = ({guides}) => {
     return (
         <ThemeProvider theme={currentTheme}>
             <GlobalStyles/>
-            <ScrollRestoration/>
             <AppWrapper className="site-shell">
                 <Header toggleTheme={toggleTheme} profileImage={profileImage}/>
 
@@ -59,6 +58,8 @@ const App: React.FC<{guides?: React.ReactNode}> = ({guides}) => {
                 </Suspense>
                 {!inGuides && <Footer/>}
             </AppWrapper>
+            {/* Guide layout effects attach the article before we measure its scroll position. */}
+            <ScrollRestoration/>
             {showCookieNotice && (
                 <CookieNotice onDismiss={() => {
                     setShowCookieNotice(false);

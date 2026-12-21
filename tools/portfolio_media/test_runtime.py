@@ -245,6 +245,25 @@ class RuntimeTests(unittest.TestCase):
         guide, = json.loads(self.get('list_guides')[2])
         self.assertEqual(guide['cover'], guide['photos'][1]['src'])
 
+    def test_header_photo_is_the_cover_and_only_appears_once(self):
+        folder = self.root / 'guides/recipes/ribs'
+        self.write_guide('recipes/ribs', """
+            <main><header><a class="photo" href="photos/ribs.jpg"><img src="photos/previews/preview-ribs.webp"
+            width="480" height="320" alt="Ribs"></a></header>
+            <article><a class="photo" href="photos/ribs.jpg">Ribs</a></article></main>""")
+        photos = folder / 'photos'
+        (photos / 'previews').mkdir(parents=True)
+        (photos / 'ribs.jpg').write_bytes(b'original')
+        (photos / 'previews/preview-ribs.webp').write_bytes(b'preview')
+        self.write(photos / 'ribs.json', {
+            'filename': 'ribs.jpg', 'preview_filename': 'previews/preview-ribs.webp',
+            'title': 'Ribs', 'metadata': {},
+        })
+        guide, = json.loads(self.get('list_guides')[2])
+        photo, = guide['photos']
+        self.assertEqual(guide['cover'], photo['preview_src'])
+        self.assertIn('/photos/previews/preview-ribs.webp', guide['cover'])
+
     def test_guide_thumbnail_and_crop_only_override_the_listing(self):
         folder = self.root / 'guides/recipes/ribs'
         folder.mkdir(parents=True)

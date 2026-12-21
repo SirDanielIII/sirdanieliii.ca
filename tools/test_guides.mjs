@@ -2,8 +2,26 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {runInNewContext} from 'node:vm';
-import {categoryDetails, categoryLabel, guideBranches, guideResults, guideSearchText, guideTree, inCategory} from '../src/pages/guides/guideCatalog.ts';
+import {categoryDetails, categoryLabel, guideResults, guideSearchText, guideTree, inCategory, revealGuide, toggleGuideBranch} from '../src/pages/guides/guideCatalog.ts';
 import {activeChapter, guideCoverPath, isCustomGuideScript} from '../src/pages/guides/guideDocument.ts';
+
+test('only reloading a standalone guide enables native restoration before the reader mounts', () => {
+    const script = readFileSync(new URL('../public/guides/_shared/guide.js', import.meta.url), 'utf8');
+    const mode = (type, defer = false) => {
+        const history = {scrollRestoration: 'manual'};
+        const performance = {getEntriesByType: () => [{type}]};
+        const document = {
+            currentScript: {defer}, documentElement: {dataset: {}}, cookie: '',
+            querySelector: () => null, addEventListener() {},
+        };
+        runInNewContext(script, {document, history, performance});
+        return history.scrollRestoration;
+    };
+    assert.equal(mode('reload'), 'auto');
+    assert.equal(mode('reload', true), 'manual');
+    assert.equal(mode('navigate'), 'manual');
+    assert.equal(mode('back_forward'), 'manual');
+});
 
 test('only external guide links open a new tab, including on a local preview', () => {
     const location = new URL('http://localhost:5173/guides/documentation/sd-nas/');
@@ -82,13 +100,41 @@ const parent = guide('local-ai', 'models', 'Models');
 const child = guide('local-ai/models', 'getting-started', 'Getting started');
 const sibling = guide('local-ai', 'models-v2', 'Models 2');
 
-test('opening a guide expands its chapters and ancestors without a chapter fragment', () => {
-    assert.deepEqual(guideBranches('/guides/recipes/dads-ribs-and-carrots/'),
-        ['/', 'recipes', 'recipes/dads-ribs-and-carrots']);
-    assert.deepEqual(guideBranches(child.url),
-        ['/', 'local-ai', 'local-ai/models', 'local-ai/models/getting-started']);
-    assert.deepEqual(guideBranches(parent.url), ['/', 'local-ai', 'local-ai/models']);
-    assert.deepEqual(guideBranches(undefined), []);
+const library = {path: '/', children: guideTree([parent, child, sibling])};
+const folder = library.children.get('local-ai');
+const models = folder.children.get('models');
+const other = folder.children.get('models-v2');
+const initial = {expandedDocs: [], collapsedFolders: []};
+
+test('page titles and arrows open independent branches and repeated selections never toggle them shut', () => {
+    const first = revealGuide(initial, library, models.path);
+    assert.deepEqual(first, toggleGuideBranch(initial, models));
+    const both = revealGuide(first, library, other.path);
+    assert.deepEqual(both.expandedDocs, [models.path, other.path]);
+    assert.equal(revealGuide(both, library, models.path), both);
+    const one = toggleGuideBranch(both, models);
+    assert.deepEqual(one.expandedDocs, [other.path]);
+    assert.equal(revealGuide(one, library, other.path), one);
+    assert.deepEqual(initial, {expandedDocs: [], collapsedFolders: []});
+});
+
+test('closing a parent hides descendants and reopening it restores their choices', () => {
+    const deep = revealGuide(initial, library, 'local-ai/models/getting-started');
+    const hidden = toggleGuideBranch(toggleGuideBranch(deep, folder), library);
+    assert.deepEqual(hidden.collapsedFolders, [folder.path, '/']);
+    assert.deepEqual(hidden.expandedDocs, [models.path, 'local-ai/models/getting-started']);
+    assert.deepEqual(revealGuide(hidden, library, '/').collapsedFolders, [folder.path]);
+    assert.deepEqual(revealGuide(hidden, library, folder.path), deep);
+    assert.deepEqual(toggleGuideBranch(toggleGuideBranch(hidden, library), folder), deep);
+});
+
+test('a direct link reveals the whole path, leaving unrelated choices intact', () => {
+    const closed = {expandedDocs: [other.path], collapsedFolders: ['/', folder.path, 'recipes']};
+    assert.deepEqual(revealGuide(closed, library, 'local-ai/models/getting-started'), {
+        expandedDocs: [other.path, models.path, 'local-ai/models/getting-started'],
+        collapsedFolders: ['recipes'],
+    });
+    assert.equal(revealGuide(closed, library, 'local-ai/not-found'), closed);
 });
 
 test('category tabs stay in navigation order while each tab keeps its own guide order', () => {

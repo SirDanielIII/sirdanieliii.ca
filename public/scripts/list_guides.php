@@ -61,7 +61,7 @@ function guidePhotos(DOMDocument $doc, string $directory, string $url, string $t
         $path = preg_replace('~^\./~', '', $href);
         if (isset($photos[$path])) continue;
         try {
-            // The server guide shares the homepage original, caption and WebP.
+            // Guides can also reuse the homepage server photo and caption.
             if ($path === '/SD_NAS.JPG') {
                 $photos[$path] = Photography\record(dirname(__DIR__), 'SD_NAS.JPG', '/', $url, $title);
                 continue;
@@ -95,12 +95,15 @@ function guideCard(string $category, string $slug, string $file): array
     $doc = new DOMDocument();
     $doc->loadHTML('<?xml encoding="UTF-8">' . file_get_contents($file), LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
     $meta = [];
-    foreach ((new DOMXPath($doc))->query('//head/meta') as $tag) {
+    $xpath = new DOMXPath($doc);
+    foreach ($xpath->query('//head/meta') as $tag) {
         $meta[strtolower($tag->getAttribute('name'))] = trim($tag->getAttribute('content'));
     }
 
     $url = "/guides/$category/$slug/";
-    $cover = preg_replace('~^\./~', '', $meta['guide-cover'] ?? '');
+    // Use the photo already in the header. Older guides can still name a cover in metadata.
+    $headerPhoto = $xpath->evaluate('string(//main/header/a[contains(concat(" ", normalize-space(@class), " "), " photo ")]/@href)');
+    $cover = preg_replace('~^\./~', '', $headerPhoto ?: ($meta['guide-cover'] ?? ''));
     $thumbnail = preg_replace('~^\./~', '', $meta['guide-thumbnail'] ?? '');
     $position = $meta['guide-cover-position'] ?? '';
     $order = is_numeric($meta['guide-order'] ?? null) ? (float) $meta['guide-order'] : 100;

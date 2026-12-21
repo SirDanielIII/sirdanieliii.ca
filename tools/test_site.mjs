@@ -21,12 +21,12 @@ async function checkPage() {
         input.dispatchEvent(new Event('input', {bubbles: true}));
     };
     const dialog = () => find('dialog[open]');
-    const checkGuideCover = async () => {
+    const checkGuideCover = async (original = 'photos/finished-ribs.jpg') => {
         const selector = 'main > header a.photo[aria-haspopup="dialog"] img';
         await waitFor(() => find(selector)?.naturalWidth && find(selector).src.includes('.webp'), 'guide cover preview');
         const image = find(selector);
         const link = image.closest('a');
-        const cover = new URL(find('meta[name="guide-cover"]').content, location.href);
+        const cover = new URL(original, location.href);
         if (link.pathname !== cover.pathname || !image.alt.trim() || document.querySelectorAll('main > header img').length !== 1) {
             throw new Error('Expected a single labelled header photo linked to the guide cover');
         }
@@ -174,9 +174,17 @@ async function checkPage() {
             throw new Error('Missing or misaligned category icon');
         }
         const recipes = () => find('#guide-tree button[aria-controls="group-recipes"]');
-        const wasExpanded = recipes().ariaExpanded === 'true';
-        if (wasExpanded) recipes().click();
+        const guideArrow = path => find('#guide-tree a[href="' + path + '"]')?.previousElementSibling;
+        const menu = () => find('button[aria-controls="guide-panel"]');
+        const setMenu = async open => {
+            if (innerWidth > 960) return;
+            if (menu().ariaExpanded !== String(open)) menu().click();
+            await waitFor(() => menu().ariaExpanded === String(open), 'mobile guide menu');
+        };
+        await setMenu(true);
+        if (recipes().ariaExpanded === 'true') recipes().click();
         await waitFor(() => recipes().ariaExpanded === 'false', 'collapsed Recipes category');
+        await setMenu(false);
         fallback.click();
         await waitFor(() => location.pathname === textOnly && find('main > header h1'), 'text-only guide');
         await waitFor(() => recipes().ariaExpanded === 'true' &&
@@ -184,19 +192,18 @@ async function checkPage() {
             'Recipes automatically expanded to reveal the current guide');
         if (find('main > header :is(img, .photo, svg)')) throw new Error('Unexpected header placeholder');
         if (location.hash) throw new Error('Expected a guide link without a chapter');
-        const menu = find('button[aria-controls="guide-panel"]');
-        if (innerWidth <= 960) menu.click();
+        await setMenu(true);
         const step = () => find('#guide-tree a[href="' + textOnly + '#step-2"]');
         await waitFor(() => step()?.offsetHeight &&
             find('#guide-tree a[aria-current="page"]').previousElementSibling.ariaExpanded === 'true',
             'chapter links automatically expanded on opening a guide');
         step().click();
         await waitFor(() => location.hash === '#step-2' && step()?.getAttribute('aria-current') === 'location' &&
-            menu.ariaExpanded === 'false', 'selected recipe step');
+            menu().ariaExpanded === 'false', 'selected recipe step');
         history.go(-2);
         await waitFor(() => row(article), 'back to guide list');
-        await waitFor(() => recipes().ariaExpanded === 'false', 'manual category collapse restored');
-        if (wasExpanded) recipes().click();
+        await waitFor(() => recipes().ariaExpanded === 'true' && guideArrow(textOnly)?.ariaExpanded === 'true',
+            'expanded recipe and category retained on Back');
         if (innerWidth < 600) {
             const collapsed = () => toggle().ariaExpanded === 'false' && !input().offsetWidth;
             const focused = () => toggle().ariaExpanded === 'true' && input().offsetWidth && document.activeElement === input();
@@ -219,6 +226,14 @@ async function checkPage() {
         if (thumbnail.clientWidth !== width) throw new Error('First result thumbnail changed size after filtering');
         row(article).click();
         const cover = await checkGuideCover();
+        const bothExpanded = () => [article, textOnly].every(path => guideArrow(path)?.ariaExpanded === 'true');
+        await waitFor(bothExpanded, 'opening a second guide leaves the first expanded');
+        await setMenu(true);
+        recipes().click();
+        await waitFor(() => recipes().ariaExpanded === 'false', 'hide both recipes');
+        recipes().click();
+        await waitFor(() => recipes().ariaExpanded === 'true' && bothExpanded(), 'restore both expanded recipes');
+        await setMenu(false);
         if (new URL(cover.querySelector('img').src).pathname !== new URL(thumbnail.src).pathname) {
             throw new Error('Guide header and thumbnail should share a preview');
         }
@@ -235,6 +250,12 @@ async function checkPage() {
             find('#guide-tree a[aria-current="location"]')?.hash === '#step-1', 'linked recipe in the same tab');
         history.back();
         await waitFor(() => location.pathname === article && find('.ingredients input')?.checked, 'original recipe state');
+        await waitFor(bothExpanded, 'both recipes still open after following a chapter link and going back');
+        await setMenu(true);
+        guideArrow(textOnly).click();
+        await waitFor(() => guideArrow(textOnly).ariaExpanded === 'false' && guideArrow(article).ariaExpanded === 'true',
+            'collapse one recipe independently');
+        await setMenu(false);
         cover.click();
         await waitFor(() => dialog()?.querySelector('.viewer-image img') && location.search.includes('photo='), 'guide photo');
         if (new URL(dialog().querySelector('.viewer-image img').src).pathname !== cover.pathname) {
@@ -251,6 +272,9 @@ async function checkPage() {
         await waitFor(() => !dialog() && !location.search.includes('photo='), 'close guide photo');
         history.back();
         await waitFor(() => row(article) && find('input[type=search]').value === 'Spare Ribs', 'restored search');
+        if (guideArrow(textOnly)?.ariaExpanded !== 'false' || guideArrow(article)?.ariaExpanded !== 'true') {
+            throw new Error('Photo and search navigation changed the recipe expansion state');
+        }
         history.forward();
         await waitFor(() => find('.ingredients input')?.checked, 'cached ingredients');
         await checkGuideCover();
@@ -283,7 +307,7 @@ async function checkPage() {
         await waitFor(() => arrow.ariaExpanded === 'false', 'manual collapse of the linked guide');
         if (mobile) menu.click();
     } else if (location.pathname === '/guides/documentation/local-ai-infrastructure/') {
-        await checkGuideCover();
+        await checkGuideCover('photos/rtx-5090.jpg');
     } else if (location.pathname === '/merch/') {
         await waitFor(() => find('article button[aria-haspopup=dialog]'), 'merch');
         find('article button[aria-haspopup=dialog]').click();

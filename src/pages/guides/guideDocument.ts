@@ -214,7 +214,11 @@ export function useArticle(guide: GuideDocument | null) {
         root.lang = lang;
         if (colour && /^#[0-9a-f]{6}$/i.test(colour)) root.style.setProperty('--guide-colour', colour);
         document.title = title;
-        document.head.append(...metadata, ...styles);
+        // Moving an active stylesheet drops its rules until the browser loads it again.
+        // A direct visit already has these nodes in the head when we adopt its article.
+        for (const tag of [...metadata, ...styles]) {
+            if (tag.parentNode !== document.head) document.head.append(tag);
+        }
         layout.current.append(main);
         main.dispatchEvent(new Event('guide:mount', {bubbles: true}));
         return () => {
