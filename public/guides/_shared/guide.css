@@ -120,7 +120,7 @@
     main header {
         display: flex;
         gap: 4%;
-        align-items: center;
+        align-items: flex-start;
         justify-content: space-between;
         padding-block: clamp(1.1rem, 1.75vw, 1.6rem);
     }
@@ -152,7 +152,7 @@
     main h2 { color: var(--accent); font-size: 2rem; }
     .subtitle { color: var(--accent); font: clamp(1.3rem, 2.5vw, 1.75rem)/1.5 BRLNSR, sans-serif; }
     .details { margin-top: 1rem; color: var(--muted); }
-    main header .photo { flex: 0 0 43%; }
+    main header .photo { flex: 0 0 43%; align-self: center; }
 
     .recipe {
         display: flow-root;
