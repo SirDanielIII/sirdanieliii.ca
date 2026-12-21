@@ -22,14 +22,11 @@
 <body>
 <div id="site-header"></div>
 <div class="guide-layout">
-    <div id="guide-nav"></div>
+    <div id="guide-nav"><noscript><a href="/guides/">Guides</a></noscript></div>
     <main>
-        <nav class="toolbar" aria-label="Guide tools">
-            <span class="breadcrumbs"><a href="/guides/">Guides</a></span>
-        </nav>
         <header>
             <div>
-                <p class="byline">Documentation · December 2026</p>
+                <p class="byline">Documentation · <time datetime="2026-12-20" title="Last updated December 20, 2026">December 2026</time></p>
                 <h1>How I Built My Local AI Infrastructure</h1>
                 <p class="details">I built my own alternative to ChatGPT that I can use in my browser and my IDE. When I shut down my desktop, my homelab takes over.</p>
                 <p class="ai-jump"><a href="#architecture">View the infrastructure diagram ↓</a></p>
@@ -241,20 +238,20 @@ command:
                             <strong>LibreChat</strong>
                             <span class="ai-extra">Accounts, chats &amp; uploads</span>
                         </div>
-                        <span class="ai-call"><span class="ai-extra">Model call</span>→</span>
+                        <span class="ai-call ai-router" role="img" aria-label="LibreChat sends model calls to LiteLLM"><span class="ai-extra">Model call</span></span>
                         <div class="ai-router">
                             <strong>LiteLLM</strong>
                             <span class="ai-extra">OpenAI-compatible API</span>
                         </div>
-                        <span class="ai-call"><span class="ai-extra">Health</span>←</span>
+                        <span class="ai-call ai-monitor" role="img" aria-label="The status page checks LiteLLM’s health"><span class="ai-extra">Health</span></span>
                         <div class="ai-monitor">
                             <strong>React + PHP</strong>
                             <span class="ai-extra">Cached status</span>
                         </div>
                     </div>
-                    <svg class="ai-branches" viewBox="0 0 1000 42" preserveAspectRatio="none" aria-hidden="true">
-                        <path class="ai-chat" d="M133 0V20H250V40m-6-7 6 7 6-7"/>
-                        <path class="ai-router" d="M500 0V20H750V40m-6-7 6 7 6-7"/>
+                    <svg class="ai-branches" viewBox="0 0 1200 42" preserveAspectRatio="none" aria-hidden="true">
+                        <path class="ai-chat" d="M160 0V21H294V40m-8-7 8 7 8-7"/>
+                        <path class="ai-router" d="M600 0V21H906V40m-8-7 8 7 8-7"/>
                     </svg>
                     <div class="ai-systems">
                         <div class="ai-chat">

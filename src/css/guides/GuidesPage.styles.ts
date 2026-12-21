@@ -16,11 +16,26 @@ export const Intro = styled.p`
     color: ${({theme}) => theme.colors.bodyText};
 `;
 
-export const LibraryTools = styled.nav`
+export const LibraryTools = styled.div`
+    position: sticky;
+    top: var(--header-height);
+    z-index: 5;
+    display: flex;
+    align-items: center;
     flex-wrap: wrap;
+    gap: .75rem;
+    min-height: var(--guide-toolbar-height);
+    padding-block: .375rem;
+    background: var(--paper);
+    box-shadow: 0 -1px var(--paper);
+    border-bottom: 1px solid var(--line);
+    h1 { flex: 1; font: 1.45rem/1.25 BRLNSR, sans-serif; color: var(--accent); }
     @media (max-width: 650px) {
-        &.toolbar { position: static; padding-bottom: .75rem; }
+        position: static;
+        gap: .4rem;
+        padding-block: .65rem;
     }
+    @media print { display: none; }
 `;
 
 export const Search = styled.label`

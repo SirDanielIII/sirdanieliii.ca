@@ -29,32 +29,29 @@
 <body>
 <div id="site-header"></div>
 <div class="guide-layout">
-    <div id="guide-nav"></div>
+    <div id="guide-nav"><noscript><a href="/guides/">Guides</a></noscript></div>
     <main>
-        <nav class="toolbar" aria-label="Guide tools">
-            <span class="breadcrumbs"><a href="/guides/">Guides</a></span>
-        </nav>
         <header>
             <div>
-                <p class="byline">Documentation</p>
+                <p class="byline">Documentation · <time datetime="2026-12-20" title="Last updated December 20, 2026">December 2026</time></p>
                 <h1>Tool setup</h1>
                 <p class="details">Tested on a specific platform and version.</p>
             </div>
         </header>
         <article class="prose">
             <nav aria-label="On this page">
-                <button type="button" data-guide-section="step-1">Requirements</button>
-                <button type="button" data-guide-section="step-2">Setup</button>
-                <button type="button" data-guide-section="step-3">Verify</button>
+                <a href="#requirements">Requirements</a>
+                <a href="#setup">Setup</a>
+                <a href="#verify">Verify</a>
             </nav>
-            <h2 id="step-1">Requirements</h2>
+            <h2 id="requirements">Requirements</h2>
             <ul>
                 <li>Hardware and software prerequisites</li>
             </ul>
-            <h2 id="step-2">Setup</h2>
+            <h2 id="setup">Setup</h2>
             <p>Explain where to run the command and what it does.</p>
             <pre><code>tool --help</code></pre>
-            <h2 id="step-3">Verify</h2>
+            <h2 id="verify">Verify</h2>
             <p>Describe the expected output.</p>
             <details>
                 <summary>Troubleshooting</summary>

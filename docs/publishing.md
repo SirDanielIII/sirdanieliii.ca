@@ -13,8 +13,9 @@ Remove `project.json` to unlist a project. Files left on the server are still pu
 ## Add a guide
 
 1. Copy the [recipe](guide-templates/recipe/index.html), [blog](guide-templates/blog/index.html) or [documentation](guide-templates/documentation/index.html) template to `public/guides/<category>/<slug>/index.html`. Use lowercase letters, digits and hyphens for folder names.
-2. Update the title, metadata and page text. Give each chapter heading a unique ID. Use `<main data-unnumbered>` to omit numbers from the headings and sidebar. Lower `guide-order` values appear first.
-3. For photos, [generate previews](previews.md). Link to the original with `class="photo"` and display the WebP inside the link. The recipe template includes an example.
+2. Update the title, metadata and page text. Give each chapter’s `<h2>` a unique ID. The sidebar and address bar use it as you scroll or select a chapter. Use IDs like `step-2` for recipe instructions, `chapter-2` for a blog post or `models` for documentation. Keep these IDs stable so shared links keep working. Use `<main data-unnumbered>` to omit numbers from the headings and sidebar. Lower `guide-order` values appear first.
+3. When you revise a guide, update the `<time>` in its byline. Set `datetime` to the revision date in YYYY-MM-DD format, put the full date in `title`, and show the month and year above the heading.
+4. For photos, [generate previews](previews.md). Link to the original with `class="photo"` and display the WebP inside the link. The recipe template includes an example.
 
 If the card is missing, check `/scripts/list_guides.php` and make sure PHP has DOM enabled.
 

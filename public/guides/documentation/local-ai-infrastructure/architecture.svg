@@ -12,39 +12,39 @@
       .model { fill: #88601b; font-weight: 650 }
       .status { fill: #205eae }
       .icon, .wire { fill: none; stroke: #66616d; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
-      .wire { marker-end: url(#arrow) }
+      .ide-arrow { stroke: #247345; marker-end: url(#ide-arrow) }
       .chat-arrow { stroke: #705397; marker-end: url(#chat-arrow) }
       .model-arrow { stroke: #88601b; marker-end: url(#model-arrow) }
       .status-arrow { stroke: #205eae; marker-end: url(#status-arrow) }
       .divider { stroke: #dad5df }
     </style>
-    <marker id="arrow" markerWidth="11" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path fill="#66616d" d="M0 0 11 6 0 12Z"/></marker>
+    <marker id="ide-arrow" markerWidth="11" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path fill="#247345" d="M0 0 11 6 0 12Z"/></marker>
     <marker id="chat-arrow" markerWidth="11" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path fill="#705397" d="M0 0 11 6 0 12Z"/></marker>
     <marker id="model-arrow" markerWidth="11" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path fill="#88601b" d="M0 0 11 6 0 12Z"/></marker>
     <marker id="status-arrow" markerWidth="11" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path fill="#205eae" d="M0 0 11 6 0 12Z"/></marker>
   </defs>
 
   <rect width="1120" height="830" fill="#faf9f6"/>
-  <!-- Each column follows a path on the same HTTPS host. -->
+  <!-- Keep each client, both arrows, its route and its service on the same axis. -->
   <g class="icon" style="stroke:#705397">
-    <rect x="98" y="26" width="33" height="25" rx="4"/>
-    <path d="M98 34h33m-26-4h1m5 0h1"/>
+    <rect x="146" y="8" width="32" height="25" rx="4"/>
+    <path d="M146 16h32m-26-4h1m5 0h1"/>
   </g>
-  <g class="icon" style="stroke:#247345" transform="translate(8 1)">
-    <rect x="564" y="26" width="33" height="25" rx="4"/>
-    <path d="m575 34-5 5 5 5m11-10 5 5-5 5m-4-12-3 14"/>
+  <g class="icon" style="stroke:#247345">
+    <rect x="544" y="8" width="32" height="25" rx="4"/>
+    <path d="M554 15.5l-5 5 5 5m12-10 5 5-5 5m-4-12-4 14"/>
   </g>
   <g class="icon" style="stroke:#205eae">
-    <path d="M885 40h9l5-13 8 23 5-10h9"/>
+    <path d="M940 22h9l5-13 8 23 5-10h9"/>
   </g>
-  <g class="clients">
-    <text x="144" y="46" class="strong">Chat in my browser</text>
-    <text x="620" y="46" class="strong">IDE Agent</text>
-    <text x="933" y="46" class="strong">Status page</text>
+  <g class="clients" text-anchor="middle">
+    <text x="162" y="54" class="strong">Chat in my browser</text>
+    <text x="560" y="54" class="strong">IDE Agent</text>
+    <text x="958" y="54" class="strong">Status page</text>
   </g>
-  <path class="wire" d="M206 63v26"/>
-  <path class="wire" d="M654 63v26"/>
-  <path class="wire" d="M962 63v26"/>
+  <path class="wire chat-arrow" d="M162 62v20"/>
+  <path class="wire ide-arrow" d="M560 62v20"/>
+  <path class="wire status-arrow" d="M958 62v20"/>
   <rect x="30" y="90" width="1060" height="58" rx="10" fill="#fae5e9" stroke="#F50057"/>
   <g class="icon" style="stroke:#b51c54" transform="translate(52 104)">
     <rect x="0" y="11" width="21" height="16" rx="3"/>
@@ -53,31 +53,33 @@
   <text x="89" y="126" style="font-size:21px;font-weight:650">Apache2 on SD_NAS</text>
   <text x="1066" y="126" text-anchor="end">HTTPS reverse proxy</text>
 
-  <path class="wire chat-arrow" d="M206 149v61"/>
-  <text x="222" y="185" class="route tool">/</text>
-  <path class="wire model-arrow" d="M654 149v61"/>
-  <text x="670" y="185" class="route model">/v1</text>
-  <text x="714" y="185" class="small">OpenAI-compatible API</text>
-  <path class="wire status-arrow" d="M962 149v61"/>
-  <text x="978" y="185" class="route status">/status/</text>
+  <g text-anchor="middle">
+    <text x="162" y="172" class="route tool">/</text>
+    <text x="560" y="172" class="route model">/v1</text>
+    <text x="958" y="172" class="route status">/status/</text>
+    <path class="wire chat-arrow" d="M162 182v20"/>
+    <path class="wire model-arrow" d="M560 182v20"/>
+    <path class="wire status-arrow" d="M958 182v20"/>
 
-  <rect x="30" y="212" width="352" height="99" rx="11" stroke="#705397" stroke-width="2" fill="#eee7f5"/>
-  <text x="55" y="253" class="heading tool">LibreChat</text>
-  <text x="55" y="286">Chats, uploads &amp; memory</text>
-  <path class="wire model-arrow" d="M383 263h144"/>
-  <text x="453" y="249" text-anchor="middle" class="small">Model call</text>
-  <text x="453" y="288" text-anchor="middle" class="route model">Docker network</text>
+    <rect x="30" y="212" width="264" height="99" rx="11" stroke="#705397" stroke-width="2" fill="#eee7f5"/>
+    <text x="162" y="253" class="heading tool">LibreChat</text>
+    <text x="162" y="286">Chats, uploads &amp; memory</text>
+    <path class="wire model-arrow" d="M302 261.5H434"/>
+    <text x="368" y="249" class="small">Model call</text>
+    <text x="368" y="288" class="route model">Docker network</text>
 
-  <rect x="529" y="212" width="250" height="99" rx="11" stroke="#88601b" stroke-width="2" fill="#fcf4e3"/>
-  <text x="554" y="253" class="heading model">LiteLLM</text>
-  <text x="554" y="286">Model selection</text>
-  <path class="wire status-arrow" stroke-dasharray="5 6" d="M847 263h-66"/>
-  <rect x="848" y="212" width="242" height="99" rx="11" stroke="#205eae" stroke-width="2" fill="#e6effe"/>
-  <text x="869" y="253" class="heading status">React + PHP</text>
-  <text x="869" y="286">Cached health data</text>
+    <rect x="442" y="212" width="236" height="99" rx="11" stroke="#88601b" stroke-width="2" fill="#fcf4e3"/>
+    <text x="560" y="253" class="heading model">LiteLLM</text>
+    <text x="560" y="286">OpenAI-compatible API</text>
+    <path class="wire status-arrow" stroke-dasharray="5 6" d="M818 261.5H686"/>
+    <text x="752" y="249" class="small">Health</text>
+    <rect x="826" y="212" width="264" height="99" rx="11" stroke="#205eae" stroke-width="2" fill="#e6effe"/>
+    <text x="958" y="253" class="heading status">React + PHP</text>
+    <text x="958" y="286">Cached health data</text>
+  </g>
 
   <!-- LibreChat calls each of these services independently. -->
-  <path d="M52 312v460" fill="none" stroke="#705397" stroke-width="2.4"/>
+  <path d="M162 312V336H52V772" fill="none" stroke="#705397" stroke-width="2.4"/>
   <g class="wire chat-arrow">
     <path d="M52 375h41"/><path d="M52 444h41"/><path d="M52 523h41"/>
     <path d="M52 623h41"/><path d="M52 707h41"/><path d="M52 772h41"/>
@@ -106,8 +108,8 @@
   </g>
 
   <!-- Auto picks one endpoint for a request. -->
-  <path class="wire model-arrow" d="M654 312v152h41"/>
-  <path class="wire model-arrow" d="M654 464v246h41"/>
+  <path class="wire model-arrow" d="M560 312V336H654V476H691"/>
+  <path class="wire model-arrow" d="M654 476V717H691"/>
   <text x="701" y="377" class="model">Auto prefers the desktop</text>
   <rect x="698" y="395" width="392" height="162" rx="11" fill="#fff" stroke="#b29151" stroke-width="1.5"/>
   <text x="720" y="432" class="heading">Windows desktop</text>

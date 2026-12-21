@@ -1,5 +1,5 @@
 import {useLayoutEffect, useMemo, useRef, useState} from 'react';
-import {Link} from 'react-router';
+import {Link, useLocation} from 'react-router';
 import {SiteCopyright, WebsiteVersion} from '../../shared/layout/Footer';
 import {guideTree, type Guide, type GuideChapter, type GuideNode} from './guideCatalog';
 import {Sidebar, PageRow} from '../../css/guides/GuideSidebar.styles';
@@ -28,12 +28,15 @@ function useBranchPaths(key: string) {
 }
 
 export default function GuideSidebar({guides, page, category = '', sections, onCategory, retry}: SidebarProps) {
+    const {hash, search} = useLocation();
     const tree = useRef<HTMLDivElement>(null);
     const [open, setOpen] = useState(false);
     // Folders start open and documents start closed. Only the arrows change those choices.
     const [expandedDocs, toggleDocument] = useBranchPaths('guides.expandedDocs');
     const [collapsedFolders, toggleFolder] = useBranchPaths('guides.collapsed');
-    const groups = useMemo(() => guideTree(guides), [guides]);
+    const library = useMemo<GuideNode>(() => ({
+        path: '/', label: 'Guides', count: guides.length, children: guideTree(guides),
+    }), [guides]);
 
     // The same list scrolls in both layouts, with a saved position for each.
     useLayoutEffect(() => {
@@ -65,6 +68,12 @@ export default function GuideSidebar({guides, page, category = '', sections, onC
     }, [guides.length, open]);
 
     function categoryLink(id: string, label: string, count: number) {
+        if (id === library.path) {
+            return <Link to="/guides/" aria-current={!page && !category ? 'page' : undefined}
+                replace={!page} state={{guideTop: true}} onClick={() => { setOpen(false); }}>
+                {label}<span aria-hidden="true">{count}</span>
+            </Link>;
+        }
         const current = !page && category === id ? 'page' : undefined;
         const children = <>{label}<span>{count}</span></>;
         return onCategory ? (
@@ -81,8 +90,9 @@ export default function GuideSidebar({guides, page, category = '', sections, onC
         const chapters = current ? sections : guide?.chapters;
         const expandable = children.size > 0 || !!chapters?.length;
         const expanded = guide ? expandedDocs.includes(path) : !collapsedFolders.includes(path);
+        const groupId = node === library ? 'guide-categories' : 'group-' + path;
         const toggle = expandable && (
-            <button type="button" aria-expanded={expanded} aria-controls={'group-' + path}
+            <button type="button" aria-expanded={expanded} aria-controls={groupId}
                 aria-label={(expanded ? 'Collapse ' : 'Expand ') + (guide?.title ?? label)}
                 onClick={() => { if (guide) toggleDocument(path); else toggleFolder(path); }}>
                 <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
@@ -105,20 +115,15 @@ export default function GuideSidebar({guides, page, category = '', sections, onC
         if (!expandable) return entry;
         return <>
             {entry}
-            <ul id={'group-' + path} hidden={!expanded}>
+            <ul id={groupId} hidden={!expanded}>
                 {expanded && guide && chapters?.map(section => {
                     const title = section.number === null ? section.title : `${String(section.number)}. ${section.title}`;
+                    const fragment = '#' + encodeURIComponent(section.id);
                     return <li className="sections" key={section.id}>
-                        {current ? (
-                            <button type="button" onClick={() => {
-                                setOpen(false);
-                                // Let the mobile menu collapse before measuring the scroll destination.
-                                requestAnimationFrame(() => document.getElementById(section.id)?.scrollIntoView());
-                            }}>{title}</button>
-                        ) : (
-                            <Link to={guide.url} state={{guideSection: section.id}}
-                                onClick={() => { setOpen(false); }}>{title}</Link>
-                        )}
+                        <Link to={{pathname: guide.url, search: current ? search : '', hash: fragment}}
+                            state={{guideSection: section.id}}
+                            aria-current={current && hash === fragment ? 'location' : undefined}
+                            onClick={() => { setOpen(false); }}>{title}</Link>
                     </li>;
                 })}
                 {Array.from(children.values(), child => <li key={child.path}>{branch(child)}</li>)}
@@ -139,7 +144,7 @@ export default function GuideSidebar({guides, page, category = '', sections, onC
                 </div>
                 <div ref={tree} id="guide-tree">
                     {retry && <button type="button" onClick={retry}>Retry loading pages</button>}
-                    {Array.from(groups.values(), node => <div key={node.path}>{branch(node)}</div>)}
+                    {branch(library)}
                 </div>
             </div>
         </Sidebar>

@@ -25,19 +25,25 @@ export const Sidebar = styled.nav`
         scrollbar-gutter: stable;
         scrollbar-width: thin;
         scrollbar-color: ${({theme}) => theme.colors.muted} transparent;
-        padding: .55rem .65rem 2rem .75rem;
+        padding: .5rem .5rem 2rem .625rem;
     }
+    #guide-tree > .group { font-size: 1rem; color: ${({theme}) => theme.colors.gold}; }
     ul {
         list-style: none;
         margin: .125rem 0 .4rem calc(var(--toggle-width) / 2);
-        padding-left: .375rem;
+        padding-left: .25rem;
         border-left: 1px solid ${({theme}) => theme.colors.border};
     }
     .sections {
-        margin-left: .625rem;
+        margin-left: .375rem;
         font-family: 'Noto Canada Emoji', system-ui, sans-serif;
         font-size: .86rem;
         color: ${({theme}) => theme.colors.muted};
+    }
+    .sections a[aria-current='location'] {
+        color: ${({theme}) => theme.colors.bodyText};
+        background: var(--hover);
+        box-shadow: inset 2px 0 var(--guide-colour);
     }
     a, button {
         border: none;
@@ -100,6 +106,7 @@ export const Sidebar = styled.nav`
             padding: .4rem 0 .5rem;
         }
         #guide-tree :is(a, button) { min-height: 2.625rem; }
+        #guide-categories { margin-left: .625rem; padding-left: .125rem; }
     }
     @media print { display: none; }
 `;

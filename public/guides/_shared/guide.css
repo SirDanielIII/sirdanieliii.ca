@@ -87,8 +87,7 @@
             content: counter(guide-section) ". ";
         }
     }
-    main:has(> .toolbar) { --sticky-bar: var(--guide-toolbar-height); }
-    main [id] { scroll-margin-top: calc(var(--header-height) + var(--sticky-bar, 0px) + 1rem); }
+    main [id] { scroll-margin-top: calc(var(--header-height) + 1rem); }
     main a { color: var(--accent); text-underline-offset: .25em; }
     :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
     main button {
@@ -130,14 +129,23 @@
         margin-bottom: clamp(1.1rem, 1.75vw, 1.6rem);
     }
     main header p { margin: 0; }
-    .recipe-intro h1 { margin-top: 0; }
     .recipe-intro .subtitle { letter-spacing: .06em; }
     .recipe-intro .details { max-width: 60ch; margin-top: .7rem; }
     .byline {
-        font: 1rem/1.5 BRLNSR, sans-serif;
-        letter-spacing: .12em;
+        font: clamp(.75rem, 3.75vw, .9rem)/1.5 BRLNSR, sans-serif;
+        letter-spacing: .08em;
         text-transform: uppercase;
         color: var(--accent);
+    }
+    .byline time { white-space: nowrap; }
+    .byline::before {
+        content: '';
+        display: inline-block;
+        width: 1.6rem;
+        height: 3px;
+        margin-right: .6rem;
+        vertical-align: middle;
+        background: var(--guide-colour);
     }
     main :is(h1, h2, h3) { margin: 0; font: 400 1.4rem/1.2 BRLNSR, sans-serif; color: var(--ink); }
     main h1 { font-size: clamp(2.5rem, 4.3vw, 4rem); margin: .25em 0 .18em; line-height: 1.07; text-wrap: balance; }
@@ -176,7 +184,7 @@
         border-top: 1px solid var(--line);
         padding-top: 1.5rem;
         /* Tuck the section divider behind the sticky header on a chapter jump. */
-        scroll-margin-top: calc(var(--header-height) + var(--sticky-bar, 0px) - 1px);
+        scroll-margin-top: calc(var(--header-height) - 1px);
     }
     .recipe article h3 { margin-top: 1.5rem; }
     .recipe article h3 + p { margin-top: .5rem; }

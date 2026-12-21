@@ -1,5 +1,5 @@
 import {use, useLayoutEffect, useRef} from 'react';
-import {useNavigate} from 'react-router';
+import {useLocation, useNavigate} from 'react-router';
 import {useTheme} from 'styled-components';
 import type {GuideChapter} from './guideCatalog';
 
@@ -50,7 +50,6 @@ export function readGuide(source: Document, path: string) {
         path, main, sections, metadata, styles, title: source.title, lang: source.documentElement.lang || 'en',
         photoLinks: Array.from(main.querySelectorAll<HTMLAnchorElement>('a.photo[href]')),
         colour: metadata.find(tag => tag.name === 'guide-colour')?.content,
-        breadcrumbs: main.querySelector('.breadcrumbs'),
     };
 }
 
@@ -94,6 +93,80 @@ export function retryGuide(path: string) {
     pages.delete(path);
 }
 
+// Heading positions are relative to the viewport, measured at the text rather than the divider.
+export function activeChapter(tops: number[], header: number, height: number, scroll: number, maxScroll: number) {
+    if (!tops.length || scroll <= 1 || maxScroll <= 0) return -1;
+    const visible = height - header;
+    // Switch just above the middle of the available window, while the heading is still in view.
+    const readingLine = header + visible * .4;
+    const remaining = Math.max(0, maxScroll - scroll);
+    // On short pages the last few headings can never reach the reading line.
+    // Move it towards the final heading over the remaining scroll range.
+    const lastAtBottom = tops[tops.length - 1] - remaining;
+    const progress = Math.max(0, 1 - remaining / Math.min(maxScroll, visible * .7));
+    const line = readingLine + progress * Math.max(0, lastAtBottom + 24 - readingLine);
+    for (let i = tops.length - 1; i >= 0; i--) {
+        if (tops[i] <= line) return i;
+    }
+    return -1;
+}
+
+function useChapterUrl(guide: GuideDocument | null) {
+    const navigate = useNavigate();
+    const route = useLocation();
+    const {key, pathname, search, hash} = route;
+    const {guideScroll, guideTop} = (route.state ?? {}) as {guideScroll?: boolean; guideTop?: boolean};
+    useLayoutEffect(() => {
+        if (!guide?.sections.length || new URLSearchParams(search).has('photo')) return;
+        const headings = guide.sections.map(({id}) => document.getElementById(id))
+            .filter((el): el is HTMLElement => !!el && guide.main.contains(el))
+            .map(el => ({id: el.id, label: el.querySelector('.section-number') ?? el}));
+        if (!headings.length) return;
+        const header = document.querySelector('.site-shell > header');
+        let frame = 0;
+        const update = () => {
+            frame = 0;
+            if (window.location.pathname !== pathname || window.location.hash !== hash) return;
+            const height = document.documentElement.clientHeight;
+            const index = activeChapter(headings.map(({label}) => label.getBoundingClientRect().top),
+                header?.getBoundingClientRect().bottom ?? 0, height, window.scrollY,
+                document.documentElement.scrollHeight - height);
+            const next = index < 0 ? '' : '#' + encodeURIComponent(headings[index].id);
+            if (next !== hash) {
+                void navigate({pathname, search, hash: next}, {
+                    replace: true, preventScrollReset: true, state: {guideScroll: true},
+                });
+            }
+        };
+
+        // An explicit jump owns its URL until the animation finishes or the reader interrupts it.
+        let jumping = !guideScroll && Boolean(hash || guideTop);
+        const resume = () => { jumping = false; };
+        let timer = jumping ? window.setTimeout(resume, 150) : undefined;
+        const schedule = () => {
+            if (jumping) {
+                window.clearTimeout(timer);
+                timer = window.setTimeout(resume, 150);
+            } else if (!frame) {
+                frame = window.requestAnimationFrame(update);
+            }
+        };
+        const controller = new AbortController();
+        const options = {signal: controller.signal, passive: true};
+        window.addEventListener('scroll', schedule, options);
+        if (jumping) {
+            for (const event of ['scrollend', 'wheel', 'touchmove', 'keydown', 'pointerdown']) {
+                window.addEventListener(event, resume, options);
+            }
+        }
+        return () => {
+            controller.abort();
+            window.cancelAnimationFrame(frame);
+            window.clearTimeout(timer);
+        };
+    }, [guide, key, pathname, search, hash, guideScroll, guideTop, navigate]);
+}
+
 // The shell stays mounted. Only the active page's DOM, metadata and styles travel together.
 export function useArticle(guide: GuideDocument | null) {
     const layout = useRef<HTMLDivElement>(null);
@@ -128,6 +201,8 @@ export function useArticle(guide: GuideDocument | null) {
         };
     }, [guide]);
 
+    useChapterUrl(guide);
+
     useLayoutEffect(() => {
         if (!guide) return;
         const followLink = (event: MouseEvent) => {
@@ -136,9 +211,8 @@ export function useArticle(guide: GuideDocument | null) {
             if (!link || link.target || link.hasAttribute('download') || link.origin !== location.origin) return;
             if (link.pathname === location.pathname || !/^\/guides\/(?:[a-z0-9-]+\/)*(?:index\.html)?$/.test(link.pathname)) return;
             event.preventDefault();
-            void navigate(link.pathname + link.search + link.hash, {
-                state: link.dataset.guideSection ? {guideSection: link.dataset.guideSection} : undefined,
-            });
+            const hash = link.dataset.guideSection ? '#' + encodeURIComponent(link.dataset.guideSection) : link.hash;
+            void navigate(link.pathname + link.search + hash);
         };
         guide.main.addEventListener('click', followLink);
         return () => { guide.main.removeEventListener('click', followLink); };

@@ -1,7 +1,4 @@
 import {useEffectEvent, useLayoutEffect, useMemo, useRef} from 'react';
-import {createPortal} from 'react-dom';
-import {Link} from 'react-router';
-import {categoryLabel} from './guideCatalog';
 import type {GuideDocument} from './guideDocument';
 import PhotoViewer, {type ViewerPhoto} from '../portfolio/photography/PhotoViewer';
 import {gallerySource, type Photo} from '../portfolio/photography/photography';
@@ -86,17 +83,4 @@ export function StandaloneGuide({path}: {path: string}) {
     return <main className="standalone-guide">
         <iframe ref={frame} src={path} title="Guide content" data-guide-embed=""/>
     </main>;
-}
-
-export function CategoryLinks({folders}: {folders: string[]}) {
-    return folders.map((name, index) => {
-        const category = folders.slice(0, index + 1).join('/');
-        return <Link key={category} to={'/guides/?category=' + category}>{categoryLabel(name)}</Link>;
-    });
-}
-
-export function GuideBreadcrumbs({guide}: {guide: GuideDocument}) {
-    const {path, breadcrumbs} = guide;
-    if (!breadcrumbs) return null;
-    return createPortal(<CategoryLinks folders={path.split('/').slice(2, -2)}/>, breadcrumbs);
 }

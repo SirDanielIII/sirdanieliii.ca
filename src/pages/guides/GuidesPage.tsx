@@ -1,7 +1,7 @@
 import {startTransition, useEffect, useMemo, useRef, useState} from 'react';
 import GuideSidebar from './GuideSidebar';
-import {Link, useLocation, useSearchParams} from 'react-router';
-import {CategoryLinks, GuideBreadcrumbs, GuidePhotos, StandaloneGuide} from './GuideSite';
+import {useLocation, useSearchParams} from 'react-router';
+import {GuidePhotos, StandaloneGuide} from './GuideSite';
 import {retryGuide, useArticle, useGuideDocument} from './guideDocument';
 import {categoryLabel, guideCardTags, guideSearchText, inCategory, type Guide} from './guideCatalog';
 import {useGuides} from './guides';
@@ -74,7 +74,6 @@ const GuidesPage = () => {
                 sections={guide?.sections}
                 retry={status === 'error' ? retry : undefined}
                 onCategory={path ? undefined : value => { updateFilter('category', value); }}/>
-            {guide && <GuideBreadcrumbs guide={guide}/>}
             {guide && guide.photoLinks.length > 0 && <GuidePhotos key={path} guide={guide}
                 photos={guides.find(entry => entry.url === path)?.photos}/>}
             {result === 'standalone' && <StandaloneGuide key={path} path={path}/>}
@@ -88,11 +87,8 @@ const GuidesPage = () => {
                 </EmptyState>
             </Page>}
             {!path && <Page>
-                <LibraryTools className="toolbar" aria-label="Guide tools">
-                    <h1 className="breadcrumbs">
-                        <Link to="/guides/">Guides</Link>
-                        {category && <CategoryLinks folders={category.split('/')}/>}
-                    </h1>
+                <LibraryTools>
+                    <h1>{category ? categoryLabel(category) : 'Guides'}</h1>
                     {status === 'loading' && <ResultCount role="status">Loading guides…</ResultCount>}
                     {status === 'ready' && <>
                         <ResultCount role="status">{filtered.length} {filtered.length === 1 ? 'guide' : 'guides'}</ResultCount>

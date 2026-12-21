@@ -43,7 +43,9 @@ function persistPositions(positions: Positions) {
 export default function ScrollRestoration() {
     const location = useLocation();
     const {pathname, search, hash, key} = location;
-    const {guideTop, guideSection} = (location.state ?? {}) as {guideTop?: boolean; guideSection?: string};
+    const {guideTop, guideSection, guideScroll} = (location.state ?? {}) as {
+        guideTop?: boolean; guideSection?: string; guideScroll?: boolean;
+    };
     const navigationType = useNavigationType();
     const positions = useRef<Positions | null>(null);
     const previous = useRef<{pathname: string; hash: string; position: Position} | null>(null);
@@ -74,9 +76,14 @@ export default function ScrollRestoration() {
         let restoring = true;
         let frame = 0;
         let persistTimer: number | undefined;
-        // A chapter request is for the initial visit. Reload and Back use the saved position.
-        let anchor = openingGuide ? guideSection : undefined;
-        if (!anchor && !target && hash) {
+        // A sidebar click can also target the open guide. Reload and Back use the saved position.
+        const chapterClick = guide && navigationType !== NavigationType.Pop ? guideSection : undefined;
+        let anchor = chapterClick;
+        // A shared guide link may have been read at a different viewport width.
+        // On a fresh visit the fragment is more reliable than an old pixel offset.
+        const sharedLink = guide && !last && hash
+            && (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'navigate';
+        if (!anchor && hash && (!target || sharedLink)) {
             try { anchor = decodeURIComponent(hash.slice(1)); }
             catch { /* Ignore malformed anchors. */ }
         }
@@ -105,7 +112,7 @@ export default function ScrollRestoration() {
             if (anchor) {
                 const element = document.getElementById(anchor);
                 if (!element) return;
-                element.scrollIntoView({block: 'start', behavior: openingGuide ? 'auto' : 'instant'});
+                element.scrollIntoView({block: 'start', behavior: openingGuide || chapterClick ? 'auto' : 'instant'});
                 finish();
                 return;
             }
@@ -133,12 +140,15 @@ export default function ScrollRestoration() {
         window.addEventListener('wheel', stopOnIntent, {passive: true});
         window.addEventListener('touchstart', stopOnIntent, {passive: true});
         window.addEventListener('keydown', stopOnIntent);
-        if (guideTop && samePage && navigationType === NavigationType.Replace) {
+        if (guide && samePage && guideScroll && navigationType === NavigationType.Replace) {
+            // Updating the address bar must never move the page, even when clearing the fragment.
+            finish();
+        } else if (guideTop && samePage && navigationType === NavigationType.Replace) {
             // Reselecting the current guide returns to the top in the same history entry.
             finish();
             window.scrollTo({top: 0, behavior: 'auto'});
-        } else if (guide && samePage && newAnchor) {
-            // Leave ordinary in-page anchors in control.
+        } else if (guide && samePage && newAnchor && !chapterClick && !target) {
+            // Native links and scroll-driven URL updates already have the right position.
             finish();
         } else attempt();
 
@@ -161,7 +171,7 @@ export default function ScrollRestoration() {
             window.removeEventListener('touchstart', stopOnIntent);
             window.removeEventListener('keydown', stopOnIntent);
         };
-    }, [pathname, search, hash, key, navigationType, guideTop, guideSection]);
+    }, [pathname, search, hash, key, navigationType, guideTop, guideSection, guideScroll]);
 
     return null;
 }
