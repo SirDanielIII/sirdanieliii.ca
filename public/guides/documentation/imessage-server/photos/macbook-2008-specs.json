@@ -1,0 +1,31 @@
+{
+  "filename": "macbook-2008-specs.jpg",
+  "preview_filename": "previews/preview-macbook-2008-specs.webp",
+  "title": "The Late 2008 MacBook",
+  "description": "The hardware screen shows the original specs. I was running OS X El Capitan by the time I retired the MacBook.",
+  "alt": "About This Mac showing a 2 GHz Intel Core 2 Duo and 2 GB of 1067 MHz DDR3.",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 6077643
+    },
+    "image": {
+      "width": 4032,
+      "height": 3024
+    },
+    "capture": {
+      "date_taken": null,
+      "camera": "samsung SM-N950F",
+      "f_stop": null,
+      "exposure_time_seconds": null,
+      "iso_speed": null,
+      "exposure_bias_ev": null,
+      "focal_length_mm": null,
+      "max_aperture_apex": null,
+      "metering_mode": null,
+      "flash_mode": null,
+      "focal_length_35mm": null
+    }
+  }
+}

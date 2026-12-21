@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>What I Run on SD_NAS</title>
+    <meta name="description" content="How I built my Ubuntu file server, upgraded my LAN to 10 GbE and set up Apache2 to host my websites and reverse proxy my self-hosted apps.">
+    <meta name="author" content="Daniel Zhuo">
+    <meta name="keywords" content="Homelab, ZFS, 10 GbE, NAS, SD_NAS, 10G networking, Samba, SMB, Ubuntu, SyncBackFree, Nextcloud, Jellyfin, Minecraft, SMP, Paper, NeoForge, Velocity, Docker Compose, RustDesk, SoftEther VPN, Kept, Penpot, Apache2, reverse proxy, HTTPS, UFW, Certbot, ddclient, unattended-upgrades, SSH, Windows VM, Local AI">
+    <meta name="guide-time" content="8 min read">
+    <meta name="guide-cover" content="/SD_NAS.JPG">
+    <meta name="guide-colour" content="#f50057">
+    <link rel="preload" href="/fonts/BRLNSR.TTF" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="/scripts/list_guides.php" as="fetch" crossorigin>
+    <link rel="stylesheet" href="/guides/_shared/layout.css">
+    <link rel="stylesheet" href="/guides/_shared/guide.css">
+    <link rel="stylesheet" href="/guides/documentation/sd-nas/sd-nas.css">
+    <script src="/guides/_shared/guide.js"></script>
+    <script type="module" src="/guides/_shared/site.js"></script>
+</head>
+<body>
+<div id="site-header"></div>
+<div class="guide-layout">
+    <div id="guide-nav"><noscript><a href="/guides/">Guides</a></noscript></div>
+    <main class="sd-nas">
+        <header>
+            <div>
+                <p class="byline">Updated <time datetime="2026-12-21" title="Last updated December 21, 2026">December 2026</time></p>
+                <h1>What I Run on SD_NAS</h1>
+                <p class="details">SD_NAS is my home file server. It holds my desktop backups and the footage for my short films, and it hosts everything from my notes to this website.</p>
+                <p class="jump"><a href="#service-map">View the service diagram ↓</a></p>
+            </div>
+        </header>
+
+        <article class="prose">
+            <h2 id="hardware">My Ubuntu file server</h2>
+            <p>I built SD_NAS in November 2021. It’s a custom PC running Ubuntu, and its main job is still network-attached storage. On my Windows desktop, I’ve mapped a Samba share as a network drive. I can open a project in File Explorer, edit it and save my changes directly to the server.</p>
+
+            <p>I’m glad I went with consumer PC parts over a prebuilt NAS. The motherboard has room for a six-port SATA controller, a 10 Gigabit Ethernet card and an Intel Arc B580. Between the Ryzen 9 5900X and 128 GB of RAM, I can also run a Windows VM and a fair number of applications alongside the file server.</p>
+
+            <p>The whole thing fits in a Fractal Design Define R5. I might go with server-grade hardware one day, but a mid-tower fits my budget and I can still take it back and forth between home and Kingston for university.</p>
+
+            <dl class="nas-specs" aria-label="Current server hardware and operating system">
+                <div><dt>Processor</dt><dd>AMD Ryzen 9 5900X <span>12 cores, 24 threads</span></dd></div>
+                <div><dt>Memory</dt><dd>128 GB DDR4-3200 <span>4 × 32 GB</span></dd></div>
+                <div><dt>Graphics</dt><dd>Intel Arc B580 <span>12 GB VRAM</span></dd></div>
+                <div><dt>Operating system</dt><dd>Ubuntu 26.04.1 LTS <span>Linux 7.0.0-48-generic</span></dd></div>
+            </dl>
+
+            <details class="parts">
+                <summary>Parts and prices in CAD</summary>
+                <div class="parts-body">
+                    <a data-guide-table href="pcpartpicker.html">Open my saved parts list</a>
+                </div>
+            </details>
+
+            <h2 id="storage">Where I keep my files and Docker data</h2>
+            <p>My files live on four hard drives that add up to 76 TB. I’ve paired the two 18 TB Exos drives and the two 20 TB IronWolf Pro drives into separate <a href="https://openzfs.github.io/openzfs-docs/man/master/7/zpoolconcepts.7.html">ZFS mirrors</a>. Each pair stores two copies of its data, so the pool gives me 38 TB before filesystem overhead.</p>
+
+            <figure class="pool">
+                <div class="pool-title"><strong>SD_NAS</strong> ZFS pool <b>38 TB</b></div>
+                <div class="mirrors">
+                    <div class="mirror">
+                        <code>mirror-2</code>
+                        <strong>Seagate Exos X18</strong>
+                        <div class="disk">18 TB</div>
+                        <div class="disk">18 TB</div>
+                    </div>
+                    <div class="mirror">
+                        <code>mirror-3</code>
+                        <strong>Seagate IronWolf Pro</strong>
+                        <div class="disk">20 TB</div>
+                        <div class="disk">20 TB</div>
+                    </div>
+                </div>
+                <figcaption>ZFS distributes writes across both mirrors. Each drive in a pair gets the same data.</figcaption>
+            </figure>
+
+            <p>With this layout, I could lose one Exos and one IronWolf and still have a copy of everything. If both drives in the same pair failed, I’d lose an entire mirror and the pool with it.</p>
+
+            <p>During a <a href="https://openzfs.github.io/openzfs-docs/man/master/8/zpool-scrub.8.html">scrub</a>, ZFS reads each block in the pool and verifies its checksum. If one copy is corrupt, ZFS can repair it using the other drive in the pair. The scrub that finished on December 15, 2026, took just over 70 hours and found no errors.</p>
+
+            <h3>Keeping Docker off the root partition</h3>
+            <p>Ubuntu boots from a 1 TB WD Black SN750 NVMe SSD. I gave the root filesystem 73 GiB and most of the rest of the drive to <code>/home</code>. The ZFS pool shows up separately, with the bulk of my files in the dataset mounted at <code>/SD_NAS/data</code>.</p>
+
+            <table class="mounts">
+                <caption>Disk usage in December 2026. <code>df -h</code> reports binary units, so the 38 TB pool rounds to 35 TiB.</caption>
+                <thead><tr><th scope="col">Mount point</th><th scope="col">Storage</th><th scope="col">Used</th><th scope="col">Available</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row"><code>/</code></th><td>NVMe · 73 GiB</td><td>24 GiB</td><td>46 GiB</td></tr>
+                    <tr><th scope="row"><code>/home</code></th><td>NVMe · 842 GiB</td><td>344 GiB</td><td>456 GiB</td></tr>
+                    <tr><th scope="row"><code>/SD_NAS/data</code></th><td>ZFS · 35 TiB</td><td>33 TiB</td><td>1.8 TiB</td></tr>
+                </tbody>
+            </table>
+
+            <p>Docker’s <a href="https://docs.docker.com/engine/daemon/#daemon-data-directory">default data directory</a> is <code>/var/lib/docker</code>. On my machine, that would leave Docker sharing 73 GiB with Ubuntu. I moved the Docker and containerd data directories over to <code>/dev/nvme0n1p3</code>, the 842 GiB partition mounted at <code>/home</code>. That gives me considerably more room for images and volumes.</p>
+
+            <h2 id="backups">Backing up my desktop over SMB</h2>
+            <p>SyncBackFree runs on my desktop and writes to the Samba share over SMB. I’ve scheduled daily backups for my videos and game development projects, and every two days it copies Documents, Downloads, Music and Pictures. I also have separate profiles for copying my code and Queen’s coursework in either direction when I need to.</p>
+
+            <p>The part of my backup setup I’d still like to improve is recovering older versions. My SyncBack profiles are <a href="https://help.2brightsparks.com/support/solutions/articles/43000335631">one-way mirrors</a>. If I accidentally delete a video on my desktop, the next run can delete the copy on SD_NAS too. Both drives in the ZFS mirror would reflect that deletion. I haven’t set up a snapshot schedule or an off-site backup yet.</p>
+
+            <h2 id="networking"><span id="video">Upgrading my LAN to 10 GbE</span></h2>
+            <p>I upgraded the connection between my desktop and SD_NAS to 10 Gigabit Ethernet. On the server side, I installed a Fenvi PCIe card with a Marvell AQC113C controller. Both machines connect to an eight-port YuanLey 10 GbE switch over RJ45.</p>
+
+            <p>The 10 GbE card is now my main network interface in Ubuntu. I use a second Ethernet port for the SoftEther VPN bridge. File transfers between my desktop and SD_NAS stay on the 10 GbE link.</p>
+
+            <p>The link has a theoretical ceiling of 1.25 GB/s in each direction. Protocol overhead and the speed of the drives both affect what I get over SMB. For me, the biggest improvement is that I can leave 4K footage on SD_NAS and scrub through the timeline on my desktop without copying a whole shoot to a local SSD first.</p>
+
+            <h2 id="services">Services on SD_NAS</h2>
+            <p>One of the perks of having a file server running 24/7 is that I can host our Minecraft worlds on it. My friends and I mostly play survival multiplayer (SMP), with the occasional minigame. When I hosted the servers on my desktop, I had to leave it on until everyone was done playing. Now I can shut down my PC whenever I’m done for the night.</p>
+
+            <p>For Minecraft, I use <a href="https://docs.papermc.io/velocity/">Velocity</a> as a proxy so players can reach multiple game servers through one address. Apache2 handles my websites and web apps, and my desktop connects directly to Samba over the LAN.</p>
+
+            <figure class="service-map" id="service-map">
+                <figcaption>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 7h.1M6 17h.1M14 7h4m-4 10h4"/></svg>
+                    <strong>SD_NAS</strong>
+                    <span><a href="services.html">Open the fully expanded diagram</a></span>
+                </figcaption>
+
+                <details class="files">
+                    <summary>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8V5a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8Zm0 2h20"/></svg>
+                        <strong>File access</strong>
+                        <span>Samba · ZFS · Nextcloud AIO</span>
+                    </summary>
+                    <div class="branch-body">
+                        <div class="service-path" role="img" aria-label="My desktop writes to the ZFS pool through Samba.">
+                            <span>Desktop</span><span>Samba</span><span>ZFS pool</span>
+                        </div>
+                        <div class="service-path" role="img" aria-label="Apache2 forwards HTTPS requests from my browser to Nextcloud.">
+                            <span>Browser</span><span>Apache2</span><span>Nextcloud</span>
+                        </div>
+                        <dl>
+                            <dt>On my LAN</dt>
+                            <dd>SyncBackFree and my video editor both use the SMB share. The desktop sees a single network drive across the two ZFS mirrors.</dd>
+                            <dt>Over HTTPS</dt>
+                            <dd>When I’m away from home, I use <a href="https://github.com/nextcloud/all-in-one">Nextcloud All-in-One</a> to access my files through a browser. Apache2 forwards the request to Nextcloud on SD_NAS.</dd>
+                        </dl>
+                    </div>
+                </details>
+
+                <details class="web">
+                    <summary>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M2 8h20M6 5.5h.1M9 5.5h.1M10 12l5 2.5-5 2.5z"/></svg>
+                        <strong>Websites &amp; media</strong>
+                        <span>sirdanieliii.ca · Apache2 · Kept · Penpot · Jellyfin</span>
+                    </summary>
+                    <div class="branch-body">
+                        <div class="service-path" role="img" aria-label="Apache2 serves the guide files for sirdanieliii.ca to the browser.">
+                            <span>Browser</span><span>Apache2</span><span>Guide files</span>
+                        </div>
+                        <dl>
+                            <dt><a href="https://sirdanieliii.ca/">sirdanieliii.ca</a></dt>
+                            <dd>Apache2 serves my personal website from SD_NAS. PHP builds the guide catalogue that the React sidebar uses.</dd>
+                            <dt>Kept &amp; Penpot</dt>
+                            <dd>I replaced Google Keep with <a href="https://www.keepitkept.xyz/">Kept</a> for my notes. I also host <a href="https://github.com/penpot/penpot">Penpot</a> for design work. Each app has its own Apache2 virtual host that forwards requests to its container.</dd>
+                            <dt>Jellyfin</dt>
+                            <dd>I use Jellyfin to stream videos from my library when I’m away from home.</dd>
+                        </dl>
+                    </div>
+                </details>
+
+                <details class="games">
+                    <summary>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h8c3 0 4 2 5 6l1 5c.5 3-2.5 4-4 2l-3-4H9l-3 4c-1.5 2-4.5 1-4-2l1-5c1-4 2-6 5-6ZM6 10.5h4M8 8.5v4M15 11.5h.1M18 9.5h.1"/></svg>
+                        <strong>Games &amp; testing</strong>
+                        <span>Minecraft SMPs · Minigames · Windows VM</span>
+                    </summary>
+                    <div class="branch-body">
+                        <div class="service-path" role="img" aria-label="On my Minecraft network, Velocity connects players to a game server.">
+                            <span>Players</span><span>Velocity</span><span>Game server</span>
+                        </div>
+                        <dl>
+                            <dt>Survival worlds</dt>
+                            <dd>I’ve hosted SMPs on Paper and kept backups of older worlds. My modded Minecraft 1.21.1 server runs NeoForge, with <a href="https://www.stardustlabs.net/terralith">Terralith</a> for the Overworld, <a href="https://www.stardustlabs.net/incendium">Incendium</a> for the Nether and <a href="https://www.stardustlabs.net/nullscape">Nullscape</a> for the End.</dd>
+                            <dt>Minigames</dt>
+                            <dd>On my Paper test server, I use Multiverse to load several worlds in one Java process. The Build Battle plugin has its own world for building, and the Wither minigame uses a snowy mountain arena.</dd>
+                            <dt>Windows VM</dt>
+                            <dd>I keep a Windows VM on SD_NAS for trying out software I’m wary of installing on my desktop. Even if you only use it occasionally, I think it’s worth having a separate Windows installation for testing.</dd>
+                        </dl>
+                    </div>
+                </details>
+
+                <details class="models">
+                    <summary>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-9l-5 4zM7 9h10M7 13h6"/></svg>
+                        <strong>Local AI</strong>
+                        <span>Infrastructure · AI tools · Status page</span>
+                    </summary>
+                    <div class="branch-body">
+                        <dl>
+                            <dt>Guide</dt>
+                            <dd><a href="/guides/documentation/local-ai-infrastructure/">How I Built My Local AI Infrastructure</a></dd>
+                            <dt>AI tools</dt>
+                            <dd><a href="/guides/documentation/local-ai-infrastructure/#mcp">MCP servers</a> · <a href="/guides/documentation/local-ai-infrastructure/#tools">Code Interpreter</a> · <a href="/guides/documentation/local-ai-infrastructure/#pdfs">PDFs and Projects</a></dd>
+                            <dt>Monitoring</dt>
+                            <dd><a href="/guides/documentation/local-ai-infrastructure/#status">The AI status website</a></dd>
+                        </dl>
+                    </div>
+                </details>
+
+                <details class="remote">
+                    <summary>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M7 7l3 3-3 3m6 0h4"/></svg>
+                        <strong>Remote access</strong>
+                        <span>SSH · SoftEther VPN · RustDesk</span>
+                    </summary>
+                    <div class="branch-body">
+                        <div class="service-path" role="img" aria-label="For a terminal session, I use SSH to connect directly to Ubuntu through my custom domain.">
+                            <span>Laptop</span><span>SSH</span><span>Ubuntu shell</span>
+                        </div>
+                        <div class="service-path" role="img" aria-label="For a desktop session, I connect to SoftEther VPN before opening RustDesk.">
+                            <span>Laptop</span><span>SoftEther VPN</span><span>RustDesk</span>
+                        </div>
+                        <dl>
+                            <dt>Terminal</dt>
+                            <dd>I connect over SSH using a custom domain. My laptop holds the private key and SD_NAS has the matching public key.</dd>
+                            <dt>Desktop</dt>
+                            <dd>SoftEther connects my laptop to my home network. I can then open RustDesk and use the Ubuntu desktop just as I would on my LAN.</dd>
+                        </dl>
+                    </div>
+                </details>
+
+                <details class="host">
+                    <summary>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6c0 5 5 8 9 10 4-2 9-5 9-10V6l-9-4ZM8 12l3 3 5-6"/></svg>
+                        <strong>Host services</strong>
+                        <span>UFW · ddclient · Certbot · unattended-upgrades · Docker</span>
+                    </summary>
+                    <div class="branch-body">
+                        <dl>
+                            <dt>Firewall</dt>
+                            <dd>I manage Ubuntu’s host firewall with UFW. Docker also sets up its own rules for ports published by containers.</dd>
+                            <dt>DNS &amp; certificates</dt>
+                            <dd>ddclient updates my DNS records when my public IP changes. Certbot sets up the Let’s Encrypt certificates Apache2 uses for HTTPS.</dd>
+                            <dt>Package updates</dt>
+                            <dd>Ubuntu’s unattended-upgrades installs security updates for system packages.</dd>
+                            <dt>Startup</dt>
+                            <dd>My boot script checks the 10 GbE route, starts SoftEther and coordinates nine Docker Compose projects. Docker and containerd keep their data on the NVMe SSD.</dd>
+                        </dl>
+                    </div>
+                </details>
+            </figure>
+
+            <h2 id="apache">Web hosting and reverse proxying with Apache2</h2>
+            <p>I use <a href="https://ddclient.net/">ddclient</a> to update DNS records with providers like Cloudflare when my public IP address changes. Once a request reaches SD_NAS, Apache2 uses the hostname to select a virtual host. I redirect HTTP requests to HTTPS and use <a href="https://certbot.eff.org/">Certbot</a> to set up my Let’s Encrypt certificates.</p>
+
+            <p>When you open this guide on <a href="https://sirdanieliii.ca/">sirdanieliii.ca</a>, Apache2 serves the HTML, stylesheets and photos from disk. To populate the sidebar, React requests a JSON catalogue from a PHP script. The script reads the titles and section headings straight from the guide files, so I only have to write each heading once.</p>
+
+            <p>For Kept and Penpot, Apache2 acts as a <a href="https://httpd.apache.org/docs/2.4/mod/mod_proxy.html#proxypass">reverse proxy</a>. Each application has its own virtual host. When I open my notes, for example, Apache2 handles HTTPS and forwards the request to Kept over the server’s loopback interface.</p>
+
+            <p>I use <a href="https://documentation.ubuntu.com/server/how-to/security/firewalls/">UFW</a> to manage the host firewall. I also pay attention to which interfaces Docker publishes ports on, since <a href="https://docs.docker.com/engine/network/packet-filtering-firewalls/#docker-and-ufw">Docker can route traffic to containers</a> before UFW processes it. Binding Kept’s port to loopback lets Apache2 reach it locally without exposing that port on the LAN.</p>
+
+            <h3>Handling large uploads to Nextcloud</h3>
+            <p>For Nextcloud, I forward the entire site to the Apache container that comes with Nextcloud All-in-One. My <code>ProxyPass</code> rule supports WebSocket upgrades, and <code>ProxyPassReverse</code> rewrites redirects from the container. These are a few of the other settings in that virtual host.</p>
+
+            <pre aria-label="Selected Apache2 settings for Nextcloud"><code>ProxyPreserveHost On
+RequestHeader set X-Forwarded-Proto "https"
+AllowEncodedSlashes NoDecode
+
+LimitRequestBody 0
+Timeout 3610
+ProxyTimeout 3610</code></pre>
+
+            <p>The first two lines tell Nextcloud which host the browser requested and that it connected over HTTPS. I also pass encoded slashes through to Nextcloud. For large uploads, <a href="https://httpd.apache.org/docs/2.4/mod/core.html#limitrequestbody"><code>LimitRequestBody 0</code></a> removes Apache2’s request size limit for this site. I set the timeouts to 3,610 seconds, ten seconds longer than Nextcloud’s one-hour execution limit.</p>
+
+            <h2 id="remote-access">Accessing SD_NAS away from home</h2>
+            <p>For a quick check on a container or a look at the logs, I SSH directly into SD_NAS using a custom domain. I’ve added my public key to my Ubuntu account, and the private key stays on my laptop. My SSH client uses it to <a href="https://man.openbsd.org/ssh.1#AUTHENTICATION">authenticate the connection</a>. I’ve disabled password authentication and direct root login.</p>
+
+            <p>When I need the desktop, I connect to my LAN through SoftEther VPN first. From there I can use RustDesk to control the same GNOME session I’d see at the server. I switched to RustDesk after having a lot of trouble with <a href="https://c-nergy.be/blog/?cat=79">xrdp</a> on Wayland.</p>
+
+            <p>One thing I like about this setup is that I can also use RustDesk to manage my <a href="/guides/documentation/imessage-server/">iMessage server</a>, a separate MacBook Air running BlueBubbles. If all I need is a file, I can skip the VPN and open Nextcloud over HTTPS.</p>
+
+            <h2 id="startup">Starting and updating the server</h2>
+            <p>I wrote a Bash script called <code>boot_script.sh</code> that Ubuntu runs every time SD_NAS starts. It gives the system up to a minute to route outbound traffic through the 10 GbE card, then waits up to 30 seconds for Docker. If either check fails, the script stops before launching any of my Compose projects.</p>
+
+            <p>I handle the VPN a little differently. The script starts SoftEther and attaches its virtual network interface to a bridge on the server. If the interface never comes up, the script logs a warning and carries on. I still want Nextcloud to start even if I can’t get into my LAN through the VPN.</p>
+
+            <h3>Bringing up the containers</h3>
+            <p>Once the shared Docker networks are in place, the script runs <code>docker compose config --quiet</code> on all nine projects. That catches a malformed Compose file before the script starts the first project. If a container fails to start later on, the script records the failure and tries the remaining projects.</p>
+
+            <p>The first five projects make up my AI setup. Bonsai, the tools, LiteLLM and Code Interpreter come before LibreChat, since LibreChat joins networks that the other projects create. The script gives the tools and Code Interpreter up to four minutes each to come up. Then it starts LibreChat, followed by Jellyfin, Nextcloud, Penpot and Kept.</p>
+
+            <h3>Ubuntu packages and Docker images</h3>
+            <p>I use <a href="https://documentation.ubuntu.com/server/how-to/software/automatic-updates/"><code>unattended-upgrades</code></a> to install Ubuntu security updates automatically. Docker images have their own update process. At startup my script tries to pull fresh images for Jellyfin, Penpot and Kept. If the registry is unavailable, it tries the local copies. Nextcloud’s AIO master container handles updates for its own containers.</p>
+
+            <p>At this point I’d have a hard time going without SD_NAS. Even on days when I don’t touch a video project, I’m still using it for my notes, the files I need at school and the backups running in the background.</p>
+        </article>
+    </main>
+</div>
+</body>
+</html>

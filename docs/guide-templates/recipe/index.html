@@ -1,24 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-CA">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- Match the English h1 below. The browser tab, library card and sidebar use this title. -->
-    <title>English recipe name</title>
-    <!-- Short summary for the card and search. Edit the recipe introduction separately below. -->
-    <meta name="description" content="Short description for the recipe card.">
-    <!-- Searchable byline. Also appears on the card if guide-time is empty. -->
-    <meta name="author" content="Daniel">
-    <!-- The first three terms appear on the card. Add the Chinese name after them for search. -->
-    <meta name="keywords" content="Main ingredient, Cooking method, Family recipe, 中文菜名">
-    <!-- Short card footer, such as cooking time, servings or reading time. -->
-    <meta name="guide-time" content="Cooking time">
-    <!-- Optional local cover. Use photos/step.jpg to show the linked photo's preview. Leave empty for a text card. -->
+    <!-- Match the title to the h1. The description appears in the guide list. -->
+    <title>Recipe name</title>
+    <meta name="description" content="One sentence about the dish.">
+    <meta name="author" content="妈妈">
+    <meta name="keywords" content="Main ingredient, Cooking method, 中文菜名">
+    <meta name="guide-time" content="30 minutes">
+    <!-- Optional original, e.g. photos/finished.jpg. The site adds the cover automatically. -->
     <meta name="guide-cover" content="">
-    <!-- Lower numbers appear first in the library and sidebar. The default is 100. -->
-    <meta name="guide-order" content="100">
-    <!-- Six-digit hex accent (#RRGGBB) for the card, sidebar and page. Light mode darkens it automatically. -->
-    <!-- Family colours for recipes by 爸爸 (#55cabb) and 妈妈 (#ff926b). -->
+    <!-- Use #ff926b for 妈妈 or #55cabb for 爸爸. -->
     <meta name="guide-colour" content="#ff926b">
     <link rel="preload" href="/fonts/BRLNSR.TTF" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="/scripts/list_guides.php" as="fetch" crossorigin>
@@ -34,40 +27,47 @@
     <main>
         <header class="recipe-intro">
             <div>
-                <p class="byline">Updated <time datetime="2026-12-20" title="Last updated December 20, 2026">December 2026</time></p>
-                <h1>English recipe name</h1>
-                <!-- Use the Chinese dish name here. Omit this line if there isn't one. -->
+                <p class="byline">Updated <time datetime="2026-12-21" title="Last updated December 21, 2026">December 2026</time></p>
+                <h1>Recipe name</h1>
                 <p class="subtitle" lang="zh">中文菜名</p>
-                <!-- Write your own short introduction here. -->
                 <p class="details">A sentence or two about this recipe.</p>
             </div>
         </header>
         <div class="recipe">
             <section class="ingredients" id="ingredients">
                 <h2>Ingredients</h2>
+                <p>4 servings</p>
                 <ul>
-                    <li><strong>Amount</strong> ingredient</li>
-                    <li>Another ingredient</li>
+                    <li><strong>Amount</strong> first ingredient</li>
+                    <li><strong>Amount</strong> second ingredient</li>
                 </ul>
+                <!-- Optional ingredient photo. Use the original dimensions.
+                <a class="photo" href="photos/ingredients.jpg">
+                    <img src="photos/previews/preview-ingredients.webp" width="6240" height="4160"
+                         alt="Describe the ingredients" loading="lazy" decoding="async">
+                </a>
+                -->
             </section>
-            <!-- Give each chapter in the article a sequential ID (step-1, step-2, ...). Keep ingredients outside it. -->
             <article>
+                <!-- Each h2 inside this article becomes a numbered step. -->
                 <h2 id="step-1">Preparation</h2>
-                <ul>
-                    <li>Prepare the ingredients.</li>
-                </ul>
+                <p>Describe how to prepare the ingredients.</p>
+
+                <!-- Optional side-by-side instructions and photo.
+                <div class="prep-step">
+                    <p>Describe what to look for.</p>
+                    <a class="photo" href="photos/prep.jpg">
+                        <img src="photos/previews/preview-prep.webp" width="6240" height="4160"
+                             alt="Describe the prepared ingredients" loading="lazy" decoding="async">
+                    </a>
+                </div>
+                -->
+
                 <h2 id="step-2">Cooking</h2>
                 <ul>
                     <li>Describe the first step.</li>
                     <li>Describe what to look for when it’s ready.</li>
                 </ul>
-                <!-- Optional step photo. Generate the preview and JSON with tools/photography/generate.py.
-                     Link the original and use its dimensions below. See docs/previews.md for the command.
-                <a class="photo" href="photos/step.jpg">
-                    <img src="photos/previews/preview-step.webp" width="6240" height="4160"
-                         loading="lazy" alt="What the cook should see">
-                </a>
-                -->
             </article>
         </div>
         <!-- Keep references outside .recipe so they stay off the chapter list. -->

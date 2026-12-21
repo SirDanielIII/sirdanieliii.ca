@@ -1,7 +1,30 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {categoryLabel, guideCardTags, guideSearchText, guideTree, inCategory} from '../src/pages/guides/guideCatalog.ts';
-import {activeChapter, isCustomGuideScript} from '../src/pages/guides/guideDocument.ts';
+import {runInNewContext} from 'node:vm';
+import {categoryDetails, categoryLabel, guideBranches, guideResults, guideSearchText, guideTree, inCategory} from '../src/pages/guides/guideCatalog.ts';
+import {activeChapter, guideCoverPath, isCustomGuideScript} from '../src/pages/guides/guideDocument.ts';
+
+test('only external guide links open a new tab, including on a local preview', () => {
+    const location = new URL('http://localhost:5173/guides/documentation/sd-nas/');
+    const document = {currentScript: {defer: true}, addEventListener() {}};
+    const script = readFileSync(new URL('../public/guides/_shared/guide.js', import.meta.url), 'utf8');
+    const prepare = runInNewContext(script + '\nprepareGuideLinks', {document, location});
+    const anchor = href => Object.assign(new URL(href, location), {
+        relList: new Set(),
+        removeAttribute(name) { delete this[name]; },
+    });
+    const internal = ['services.html', '#services', '/guides/recipes/ribs/#step-1', 'https://sirdanieliii.ca/',
+        'https://www.sirdanieliii.ca/', 'https://blog.sirdanieliii.ca/'].map(anchor);
+    internal[0].target = '_blank';
+    const external = ['https://example.org/', 'https://sirdanieliii.ca.example.org/', 'https://notsirdanieliii.ca/'].map(anchor);
+    prepare({querySelectorAll: () => [...internal, ...external]});
+    for (const link of internal) assert.ok(!link.target || link.target === '_self', link.href);
+    for (const link of external) {
+        assert.equal(link.target, '_blank', link.href);
+        assert.ok(link.relList.has('noopener'), link.href);
+    }
+});
 
 test('both steps are reachable in a short recipe with only 150 pixels of scrolling', () => {
     const at = y => activeChapter([359 - y, 504 - y], 81, 994, y, 150);
@@ -38,6 +61,19 @@ test('independent guide scripts still require a separate frame', () => {
     assert.equal(isCustomGuideScript('https://static.cloudflareinsights.com/beacon.min.js.extra', ''), true);
 });
 
+test('a guide cover can name a local photo, an ordinary image or the shared NAS photo', () => {
+    assert.equal(guideCoverPath(' ./photos/finished ribs.jpg '), 'photos/finished ribs.jpg');
+    assert.equal(guideCoverPath('assets/cover.webp'), 'assets/cover.webp');
+    assert.equal(guideCoverPath('/SD_NAS.JPG'), '/SD_NAS.JPG');
+});
+
+test('missing, external and unsupported covers leave the article header text-only', () => {
+    for (const path of [undefined, '', '   ', '../private.jpg', 'photos/../cover.jpg', '/other.jpg',
+        'https://example.org/photo.jpg', '//example.org/photo.jpg', 'photos/readme.txt']) {
+        assert.equal(guideCoverPath(path), null, path);
+    }
+});
+
 const guide = (category, slug, title) => ({
     url: `/guides/${category}/${slug}/`, category, title,
     description: '', author: '', tags: [], chapters: [], photos: [],
@@ -46,12 +82,38 @@ const parent = guide('local-ai', 'models', 'Models');
 const child = guide('local-ai/models', 'getting-started', 'Getting started');
 const sibling = guide('local-ai', 'models-v2', 'Models 2');
 
-test('recipe cards show every keyword in order, including nested recipes', () => {
-    const tags = ['Shrimp', 'Stir fry', 'Ginger', 'Seafood', '炒虾'];
-    for (const category of ['recipes', 'recipes/seafood']) {
-        assert.deepEqual(guideCardTags({...child, category, tags}), tags);
-    }
-    assert.deepEqual(guideCardTags({...child, tags}), tags.slice(0, 3));
+test('opening a guide expands its chapters and ancestors without a chapter fragment', () => {
+    assert.deepEqual(guideBranches('/guides/recipes/dads-ribs-and-carrots/'),
+        ['/', 'recipes', 'recipes/dads-ribs-and-carrots']);
+    assert.deepEqual(guideBranches(child.url),
+        ['/', 'local-ai', 'local-ai/models', 'local-ai/models/getting-started']);
+    assert.deepEqual(guideBranches(parent.url), ['/', 'local-ai', 'local-ai/models']);
+    assert.deepEqual(guideBranches(undefined), []);
+});
+
+test('category tabs stay in navigation order while each tab keeps its own guide order', () => {
+    const recipe = guide('recipes/dinner', 'chicken', 'Chicken');
+    const blog = guide('blog', 'laptop', 'Laptop');
+    const doc = guide('documentation', 'server', 'Server');
+    const guides = [recipe, blog, doc, child, sibling];
+    const results = (id = '', query = '') => guideResults(guides, guideTree(guides), id, query, guides.map(guideSearchText));
+    assert.deepEqual(results().tabs.map(tab => tab.path), ['documentation', 'blog', 'recipes', 'local-ai']);
+    assert.deepEqual(results().filtered, [doc]);
+    assert.deepEqual(results('local-ai').filtered, [child, sibling]);
+    assert.deepEqual(results('local-ai/models').filtered, [child]);
+    assert.deepEqual(results('missing').filtered, [doc]);
+    assert.equal(categoryDetails(recipe.category).emoji, '🍳');
+    assert.equal(categoryDetails(child.category).emoji, '📁');
+    assert.equal(categoryDetails(blog.category).accent, 'violet');
+    assert.deepEqual(guideResults([], new Map(), '', '', []), {tabs: [], category: '', filtered: []});
+});
+
+test('search updates all tab counts and preserves an explicitly selected tab', () => {
+    const guides = [guide('documentation', 'server', 'Server'), guide('recipes', 'ribs', 'Ribs')];
+    const results = id => guideResults(guides, guideTree(guides), id, 'ribs', guides.map(guideSearchText));
+    assert.equal(results('').category, 'recipes');
+    assert.deepEqual(results('documentation').filtered, []);
+    assert.deepEqual(results('documentation').tabs.map(tab => tab.count), [0, 1]);
 });
 
 test('search includes formatted category, author and all keywords in their original field order', () => {

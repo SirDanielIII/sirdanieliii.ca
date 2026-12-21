@@ -1,8 +1,9 @@
 import styled from 'styled-components';
 import {Link} from 'react-router';
+import type {categoryDetails} from '../../pages/guides/guideCatalog';
 
-export const Page = styled.main`
-    --accent: ${({theme}) => theme.colors.gold};
+export const Page = styled.main<{$category?: ReturnType<typeof categoryDetails>['accent']}>`
+    --accent: ${({theme, $category}) => theme.colors[$category ?? 'gold']};
     --paper: ${({theme}) => theme.colors.background1};
     --muted: ${({theme}) => theme.colors.muted};
     --line: ${({theme}) => theme.colors.border};
@@ -10,46 +11,72 @@ export const Page = styled.main`
 `;
 
 export const Intro = styled.p`
-    margin-top: 1rem;
-    font-size: 1.15rem;
+    padding: 1rem .3rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
     line-height: 1.5;
-    color: ${({theme}) => theme.colors.bodyText};
+    @media (max-width: 650px) { padding: .8rem .125rem; font-size: .95rem; }
+`;
+
+export const VisuallyHidden = styled.span`
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 `;
 
 export const LibraryTools = styled.div`
+    container-type: inline-size;
     position: sticky;
     top: var(--header-height);
     z-index: 5;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: .75rem;
+    column-gap: .5rem;
     min-height: var(--guide-toolbar-height);
-    padding-block: .375rem;
     background: var(--paper);
     box-shadow: 0 -1px var(--paper);
     border-bottom: 1px solid var(--line);
-    h1 { flex: 1; font: 1.45rem/1.25 BRLNSR, sans-serif; color: var(--accent); }
-    @media (max-width: 650px) {
-        position: static;
-        gap: .4rem;
-        padding-block: .65rem;
-    }
+    svg { width: 1.2rem; height: 1.2rem; flex-shrink: 0; }
     @media print { display: none; }
 `;
 
-export const Search = styled.label`
+export const SearchToggle = styled.button<{$filtered: boolean}>`
+    display: none;
+    @container (max-width: 40rem) { display: grid; }
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 8px;
+    color: ${({$filtered}) => $filtered ? 'var(--accent)' : 'inherit'};
+    &:hover, &[aria-expanded=true] {
+        color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 9%, transparent);
+    }
+    &:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+`;
+
+export const Search = styled.label<{$open: boolean}>`
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    width: min(36%, 21rem);
+    gap: .75rem;
+    width: min(30%, 16.25rem);
+    margin-block: .375rem;
     padding: .35rem .75rem;
     font-size: 1rem;
-    @media (max-width: 650px) { width: 100%; }
+    @container (max-width: 40rem) {
+        display: ${({$open}) => $open ? 'flex' : 'none'};
+        width: 100%;
+        min-height: 40px;
+        margin-bottom: .65rem;
+    }
     border: 1px solid ${({theme}) => theme.mode === 'dark' ? '#4a4438' : '#c8baa3'};
     border-radius: 9px;
     background: ${({theme}) => theme.colors.background2};
-    svg { width: 1.2rem; height: 1.2rem; flex-shrink: 0; }
     input {
         min-width: 0;
         width: 100%;
@@ -63,90 +90,118 @@ export const Search = styled.label`
     &:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 `;
 
-export const ResultCount = styled.p`
-    margin: 0;
-    font-size: 0.95rem;
-    color: var(--muted);
-`;
-
-export const Grid = styled.div`
-    display: grid;
-    margin-top: 1.1rem;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem;
-    @media (max-width: 650px) { grid-template-columns: minmax(0, 1fr); }
-`;
-
-export const GuideLink = styled(Link)<{$wide: boolean; $colour: string}>`
-    --accent: color-mix(in srgb, ${({$colour}) => $colour} ${({theme}) => theme.mode === 'dark' ? '76%, white' : '54%, black'});
-
+export const CategoryTabs = styled.nav<{$searching: boolean}>`
     display: flex;
-    flex-direction: column;
+    align-self: stretch;
+    flex: 1 1 0%;
     min-width: 0;
-    overflow: hidden;
-    img { width: 100%; height: 13rem; object-fit: cover; }
-    @media (min-width: 651px) {
-        ${({$wide}) => $wide && `
-            grid-column: span 2;
-            flex-direction: row;
-            img { width: 42%; height: auto; max-height: 24rem; }
-        `}
+    overflow-x: auto;
+    scrollbar-width: thin;
+    gap: .5rem;
+    a {
+        display: flex;
+        flex: none;
+        white-space: nowrap;
+        align-items: center;
+        justify-content: center;
+        gap: .45rem;
+        min-height: 44px;
+        padding: .55rem .45rem;
+        border-radius: .45rem .45rem 0 0;
+        color: ${({theme}) => theme.colors.bodyText};
+        font-size: 1.1rem;
     }
-    border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
-    border-radius: 14px;
-    background: color-mix(in srgb, var(--accent) 6%, ${({theme}) => theme.colors.background2});
-    transition: transform 0.2s ease, border-color 0.2s ease;
-    h2 { margin-top: 1rem; font-size: 1.8rem; font-weight: 400; line-height: 1.3; overflow-wrap: anywhere; }
-    p { margin: 0.9rem 0 1.25rem; line-height: 1.65; opacity: 0.8; }
-    &:hover { transform: translateY(-4px); border-color: var(--accent); }
-    &:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
-    @media (prefers-reduced-motion: reduce) { transition: none; &:hover { transform: none; } }
+    small { margin-left: .2rem; color: var(--muted); font: .85rem/1 system-ui, sans-serif; }
+    a:hover { background: ${({theme}) => theme.colors.background2}; }
+    a[aria-current] {
+        color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 9%, transparent);
+        box-shadow: inset 0 -3px var(--accent);
+        small { color: inherit; }
+    }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    @container (max-width: 46rem) {
+        gap: .25rem;
+        a { font-size: 1rem; gap: .3rem; }
+    }
+    @container (max-width: 30rem) {
+        a { flex: 1 0 auto; padding-inline: .15rem; gap: .2rem; font-size: .95rem; }
+        small { margin-left: 0; font-size: .75rem; }
+    }
+    @container (max-width: 24rem) {
+        small { display: ${({$searching}) => $searching ? 'inline' : 'none'}; }
+        a { flex-direction: ${({$searching}) => $searching ? 'column' : 'row'}; gap: .1rem; padding-block: .35rem; }
+    }
+    @container (max-width: 21rem) {
+        a { flex-direction: column; gap: .1rem; font-size: .9rem; padding-block: .35rem; }
+    }
 `;
 
-export const CardBody = styled.div`
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-width: 0;
-    padding: clamp(1.25rem, 2.5vw, 1.75rem);
-    overflow-wrap: anywhere;
-`;
-
-export const CardCategory = styled.span`
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    color: var(--accent);
-    font-size: 0.8rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    svg { width: 1.5rem; height: 1.5rem; }
-`;
-
-export const Tags = styled.ul`
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
+export const GuideList = styled.ul`
+    container-type: inline-size;
     list-style: none;
-    li {
-        padding: 0.25rem 0.55rem;
-        border-radius: 5px;
-        background: color-mix(in srgb, var(--accent) 12%, transparent);
-        font-size: 0.8rem;
+    li { border-bottom: 1px solid var(--line); }
+`;
+
+export const GuideLink = styled(Link)<{$colour: string}>`
+    --accent: color-mix(in srgb, ${({$colour}) => $colour} ${({theme}) => theme.mode === 'dark' ? '76%, white' : '54%, black'});
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) clamp(8rem, 19%, 10.5rem) auto;
+    align-items: center;
+    gap: .35rem 1rem;
+    padding: .875rem .625rem;
+    scroll-margin-top: calc(var(--header-height) + var(--guide-toolbar-height));
+    h2 { font-size: 1.35rem; font-weight: 400; line-height: 1.2; }
+    p {
+        margin-top: .25rem;
+        color: var(--muted);
         line-height: 1.4;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+    }
+    > svg { width: 1.15rem; height: 1.15rem; color: var(--muted); }
+    &:hover, &:focus-visible {
+        background: color-mix(in srgb, var(--accent) 7%, transparent);
+        > svg { color: var(--accent); }
+    }
+    &:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    @media (prefers-reduced-motion: no-preference) { transition: background-color .16s ease; }
+    @container (max-width: 40rem) {
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: .75rem;
+        padding-inline: 0;
+        h2 { font-size: 1.15rem; }
+        p { font-size: .95rem; }
+        > svg { display: none; }
     }
 `;
 
-export const CardFooter = styled.div`
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    margin-top: auto;
-    padding-top: 1.5rem;
-    span:first-child { font-size: 0.85rem; opacity: 0.65; }
-    span:last-child { color: var(--accent); }
+export const Thumbnail = styled.span`
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    width: 108px;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: 8px;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    img { width: 100%; height: 100%; object-fit: cover; }
+    svg { width: 32%; }
+    @container (max-width: 40rem) { width: 72px; grid-row: span 2; }
+`;
+
+export const GuideMeta = styled.span`
+    text-align: right;
+    color: var(--accent);
+    font-size: .93rem;
+    line-height: 1.4;
+    @container (max-width: 40rem) {
+        text-align: left;
+        font-size: .875rem;
+    }
 `;
 
 export const EmptyState = styled.div`
@@ -159,9 +214,9 @@ export const EmptyState = styled.div`
 export const ActionButton = styled.button`
     min-height: 44px;
     padding: 0.65rem 1rem;
-    border: 1px solid ${({theme}) => theme.colors.highlight5};
+    border: 1px solid var(--accent);
     border-radius: 8px;
     color: ${({theme}) => theme.colors.text};
-    &:hover { background: ${({theme}) => theme.colors.highlight5}; color: #2a2113; }
-    &:focus-visible { outline: 3px solid ${({theme}) => theme.colors.highlight5}; outline-offset: 3px; }
+    &:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+    &:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 `;

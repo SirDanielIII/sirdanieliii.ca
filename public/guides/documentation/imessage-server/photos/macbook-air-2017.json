@@ -1,0 +1,31 @@
+{
+  "filename": "macbook-air-2017.jpg",
+  "preview_filename": "previews/preview-macbook-air-2017.webp",
+  "title": "The 2017 MacBook Air",
+  "description": "I ran AirMessage on this Mac for almost a year before switching to BlueBubbles in September 2024.",
+  "alt": "An open 13-inch 2017 MacBook Air with a silver display bezel and the macOS Monterey system information window on screen.",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 2286577
+    },
+    "image": {
+      "width": 3071,
+      "height": 4080
+    },
+    "capture": {
+      "date_taken": "2025-02-05T00:15:57",
+      "camera": "Google Pixel 7 Pro",
+      "f_stop": 1.85,
+      "exposure_time_seconds": 0.04167,
+      "iso_speed": 65,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 6.81,
+      "max_aperture_apex": 1.78,
+      "metering_mode": "Center-weighted",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 24.0
+    }
+  }
+}

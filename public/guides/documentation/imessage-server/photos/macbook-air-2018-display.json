@@ -1,0 +1,31 @@
+{
+  "filename": "macbook-air-2018-display.jpg",
+  "preview_filename": "previews/preview-macbook-air-2018-display.webp",
+  "title": "The water-damaged display",
+  "description": "The damage is easiest to see in the top right corner of the screen.",
+  "alt": "The 2018 MacBook Air during setup, with visible water damage across the top right of the display.",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 2373447
+    },
+    "image": {
+      "width": 4080,
+      "height": 3072
+    },
+    "capture": {
+      "date_taken": "2025-02-02T19:13:14-05:00",
+      "camera": "Google Pixel 7 Pro",
+      "f_stop": 1.85,
+      "exposure_time_seconds": 0.00833,
+      "iso_speed": 170,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 6.81,
+      "max_aperture_apex": 1.78,
+      "metering_mode": "Center-weighted",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 24.0
+    }
+  }
+}

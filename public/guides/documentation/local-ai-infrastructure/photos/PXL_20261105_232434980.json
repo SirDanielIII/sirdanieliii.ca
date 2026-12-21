@@ -1,0 +1,31 @@
+{
+  "filename": "PXL_20261105_232434980.jpg",
+  "preview_filename": "previews/preview-PXL_20261105_232434980.webp",
+  "title": "Inside SD_NAS",
+  "description": "I run Bonsai 2.5 on the Intel Arc B580 in SD_NAS so I can still use my local AI when my desktop is off.",
+  "alt": "Inside SD_NAS, with the Intel Arc B580 below the CPU cooler and four hard drives on the right.",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 10377124
+    },
+    "image": {
+      "width": 8160,
+      "height": 6144
+    },
+    "capture": {
+      "date_taken": "2026-11-05T18:24:34-05:00",
+      "camera": "Google Pixel 10 Pro XL",
+      "f_stop": 1.68,
+      "exposure_time_seconds": 0.033325,
+      "iso_speed": 208,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 6.9,
+      "max_aperture_apex": 1.5,
+      "metering_mode": "Center-weighted",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 24.0
+    }
+  }
+}

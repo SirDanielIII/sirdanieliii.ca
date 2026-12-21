@@ -34,6 +34,10 @@
     .guide-layout { display: block; --guide-toolbar-height: 2.875rem; }
     #guide-nav { min-height: var(--guide-toolbar-height); }
     .guide-layout > main { padding: 0 1.1rem 3rem; }
+    /* Chapter links should clear both the site header and the mobile guide menu. */
+    :root[data-guide] .guide-layout > nav ~ main {
+        --header-height: calc(var(--site-header-height) + var(--guide-toolbar-height));
+    }
 }
 @media print {
     .guide-layout { padding: 0; display: block; }

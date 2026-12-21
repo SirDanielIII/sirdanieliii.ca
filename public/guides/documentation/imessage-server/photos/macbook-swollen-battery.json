@@ -1,0 +1,31 @@
+{
+  "filename": "macbook-swollen-battery.jpg",
+  "preview_filename": "previews/preview-macbook-swollen-battery.webp",
+  "title": "The swollen battery",
+  "description": "We had to replace the MacBook battery in October 2021.",
+  "alt": "The old MacBook battery with swollen cells pushing its casing open.",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 2810136
+    },
+    "image": {
+      "width": 4032,
+      "height": 3024
+    },
+    "capture": {
+      "date_taken": "2021-10-30T20:31:18-04:00",
+      "camera": "Google Pixel 5",
+      "f_stop": 1.73,
+      "exposure_time_seconds": 0.008335,
+      "iso_speed": 462,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 4.38,
+      "max_aperture_apex": 1.58,
+      "metering_mode": "Center-weighted",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 27.0
+    }
+  }
+}

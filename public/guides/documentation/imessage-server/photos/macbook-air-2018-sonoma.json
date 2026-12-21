@@ -1,0 +1,31 @@
+{
+  "filename": "macbook-air-2018-sonoma.jpg",
+  "preview_filename": "previews/preview-macbook-air-2018-sonoma.webp",
+  "title": "Installing macOS Sonoma",
+  "description": "I set up my 2018 MacBook Air on February 2, 2025, the day I bought it.",
+  "alt": "My 2018 MacBook Air on a wooden table with the macOS Sonoma installer on screen.",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 2750169
+    },
+    "image": {
+      "width": 4080,
+      "height": 3072
+    },
+    "capture": {
+      "date_taken": "2025-02-02T18:49:35-05:00",
+      "camera": "Google Pixel 7 Pro",
+      "f_stop": 1.85,
+      "exposure_time_seconds": 0.00833,
+      "iso_speed": 424,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 6.81,
+      "max_aperture_apex": 1.78,
+      "metering_mode": "Center-weighted",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 24.0
+    }
+  }
+}

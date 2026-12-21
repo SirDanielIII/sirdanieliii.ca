@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Generate editable photo JSON with Python. Optionally create WebP previews; no build or PHP required."""
+"""Generate editable photo JSON. Add --previews to create missing or outdated WebPs."""
 
 import argparse
+from collections import Counter
 from datetime import datetime
 import json
 import math
@@ -128,19 +129,45 @@ def display_title(path):
     return title or "Untitled photograph"
 
 
-def original_path(path, categories):
+def is_guide_folder(folder):
+    root = PUBLIC.resolve() / "guides"
+    if folder.name != "photos" or not folder.is_relative_to(root):
+        return False
+    parts = folder.parent.relative_to(root).parts
+    page = folder.parent / "index.html"
+    return (len(parts) >= 2 and all(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", part) for part in parts)
+            and page.is_file() and not page.is_symlink())
+
+
+def is_preview(path):
+    return path.suffix.lower() == ".webp" and path.name.lower().startswith("preview-")
+
+
+def is_photo_folder(folder, categories):
+    return (folder.parent == ROOT.resolve() and folder.name in categories) or is_guide_folder(folder)
+
+
+def folder_photos(folder):
+    # Both the previews/ subfolder and standalone preview-*.webp files are outputs.
+    return sorted(path for path in folder.iterdir() if path.suffix.lower() in EXTENSIONS
+                  and not is_preview(path) and not path.is_symlink() and path.is_file())
+
+
+def original_path(path, categories, stem_counts=None):
     resolved = path.resolve(strict=True)
     folder = resolved.parent
-    portfolio = folder.parent == ROOT.resolve() and folder.name in categories
-    guide = (folder.name == "photos" and folder.is_relative_to(PUBLIC.resolve() / "guides")
-             and (folder.parent / "index.html").is_file())
-    if (path.is_symlink() or path.parent.is_symlink() or not (folder == PUBLIC.resolve() or portfolio or guide)
-            or not resolved.is_file() or resolved.suffix.lower() not in EXTENSIONS
-            or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_. ()-]*", resolved.name)
-            or ".." in resolved.name):
+    if (path.is_symlink() or path.parent.is_symlink() or not (folder == PUBLIC.resolve() or is_photo_folder(folder, categories))
+            or not resolved.is_file() or resolved.suffix.lower() not in EXTENSIONS or is_preview(resolved)):
         raise ValueError("Use an original in public/, a configured photography category or a guide's photos/ folder.")
-    if any(other != resolved and other.suffix.lower() in EXTENSIONS and other.stem.lower() == resolved.stem.lower()
-           for other in resolved.parent.iterdir() if other.is_file()):
+    # Match Photography\validImageFilename in public/scripts/photography/catalog.php.
+    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_. -]*", resolved.stem) or ".." in resolved.name:
+        raise ValueError("Use letters, digits, spaces, underscores, hyphens and single dots. Start with a letter or digit.")
+    # Count once per folder per run, even when processing a long list of individual files.
+    if stem_counts is None:
+        stem_counts = {}
+    if folder not in stem_counts:
+        stem_counts[folder] = Counter(photo.stem.lower() for photo in folder_photos(folder))
+    if stem_counts[folder][resolved.stem.lower()] > 1:
         raise ValueError("Originals in one category must have unique basenames so their JSON and previews cannot collide.")
     return resolved
 
@@ -156,15 +183,39 @@ def originals(categories):
             continue
         if folder.is_symlink() or not folder.is_dir() or folder.resolve().parent != ROOT.resolve():
             raise ValueError("Photography category is outside its source root.")
-        # No recursion: previews are derived assets, never independent photograph records.
-        paths.extend(path for path in sorted(folder.iterdir()) if path.is_file() and path.suffix.lower() in EXTENSIONS)
+        paths.extend(folder_photos(folder))
     return paths
 
 
-def atomic_json(path, data):
+def guide_originals():
+    """Find originals in published guide folders, including nested guides."""
+    paths = []
+    for folder in sorted((PUBLIC / "guides").rglob("photos")):
+        if not folder.is_symlink() and folder.is_dir() and is_guide_folder(folder):
+            paths.extend(folder_photos(folder))
+    return paths
+
+
+def selected_photos(inputs, categories):
+    """Expand only explicit category and guide photo folders, never the whole public tree."""
+    paths = []
+    for path in inputs:
+        if not path.is_dir():
+            paths.append(path)
+            continue
+        folder = path.resolve()
+        if path.is_symlink() or not is_photo_folder(folder, categories):
+            raise ValueError(f"Expected a portfolio category or a guide's photos/ folder: {path}")
+        paths.extend(folder_photos(folder))
+    return list(dict.fromkeys(path.absolute() for path in paths))
+
+
+def atomic_json(path, data, *, dry_run=False):
     encoded = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
     if path.exists() and path.read_text(encoding="utf-8") == encoded:
-        return
+        return False
+    if dry_run:
+        return True
     descriptor, temporary = tempfile.mkstemp(prefix=".photo-", suffix=".tmp", dir=path.parent)
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
@@ -176,10 +227,49 @@ def atomic_json(path, data):
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
+    return True
 
 
-def generate(path, *, overwrite_curated=False, preview_path=None, create_previews=False):
+def write_preview(path, preview):
+    preview.parent.mkdir(parents=True, exist_ok=True)
+    with Image.open(path) as original:
+        # A square bound works in either orientation. Resize before transposing so the
+        # JPEG decoder can downsample and we avoid copying a full-resolution image.
+        image = original
+        if original.mode not in ("RGB", "RGBA"):
+            alpha = "A" in original.getbands() or "transparency" in original.info
+            image = original.convert("RGBA" if alpha else "RGB")
+        image.thumbnail((1920, 1920), Image.Resampling.LANCZOS)
+        image = ImageOps.exif_transpose(image)
+        with tempfile.NamedTemporaryFile(prefix=".preview-", suffix=".tmp", dir=preview.parent, delete=False) as handle:
+            temporary = Path(handle.name)
+        try:
+            image.save(temporary, format="WEBP", quality=82, method=6)
+            temporary.chmod(0o644)
+            temporary.replace(preview)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def keep_capture_edits(path, existing, metadata):
+    # Some originals have no EXIF. Their dates and camera settings were entered in the JSON.
+    old = existing.get("metadata")
+    if (existing.get("filename") != path.name or not isinstance(old, dict)
+            or old.get("file") != metadata["file"] or old.get("image") != metadata["image"]):
+        return
+    capture = old.get("capture")
+    if isinstance(capture, dict):
+        for key in metadata["capture"]:
+            if capture.get(key) is not None:
+                metadata["capture"][key] = capture[key]
+
+
+def generate(path, *, overwrite_curated=False, preview_path=None, create_previews=False,
+             force=False, dry_run=False, refresh_exif=False):
+    """Return the outputs changed or planned, or None for a disabled photo."""
     sidecar = path.with_suffix(".json")
+    if path.with_suffix(".json.disabled").exists():
+        return None
     if sidecar.is_symlink():
         raise ValueError("Photo JSON must not be a symbolic link.")
     existing = {}
@@ -196,6 +286,13 @@ def generate(path, *, overwrite_curated=False, preview_path=None, create_preview
     # Header extraction only runs during authoring. No source fingerprints or duplicate
     # raw fields need to live in the public JSON; identical output still avoids a write.
     metadata = extract(path)
+    if metadata["image"]["width"] is None and (sidecar.exists() or create_previews or force):
+        raise ValueError("Unreadable image header. Existing JSON and WebP files were left in place.")
+    if not refresh_exif:
+        keep_capture_edits(path, existing, metadata)
+    parent = path.parent.resolve()
+    standalone = parent / f"preview-{path.stem}.webp"
+    standard = parent / "previews" / standalone.name
     preview = preview_path
     if preview is None:
         # Retain authored preview choices; also recognize the standalone home preview.
@@ -203,33 +300,19 @@ def generate(path, *, overwrite_curated=False, preview_path=None, create_preview
         if isinstance(authored, str):
             preview = path.parent / authored
         else:
-            standalone = path.parent / ("preview-" + path.stem + ".webp")
-            preview = standalone if standalone.is_file() else path.parent / "previews" / ("preview-" + path.stem + ".webp")
+            preview = standalone if parent == PUBLIC.resolve() or standalone.is_file() else standard
     preview = preview.absolute()
-    parent = path.parent.resolve()
-    allowed = {parent / "previews" / ("preview-" + path.stem + ".webp"), parent / ("preview-" + path.stem + ".webp")}
-    if preview not in allowed or preview.is_symlink() or preview.parent.is_symlink():
+    if preview not in (standard, standalone) or preview.is_symlink() or preview.parent.is_symlink():
         raise ValueError("Use previews/preview-<original stem>.webp or preview-<original stem>.webp beside the original.")
-    if create_previews and (not preview.is_file() or preview.stat().st_mtime_ns < path.stat().st_mtime_ns):
-        preview.parent.mkdir(parents=True, exist_ok=True)
-        with Image.open(path) as original:
-            image = ImageOps.exif_transpose(original)
-            image.thumbnail((1920, 1920), Image.Resampling.LANCZOS)
-            if image.mode not in ("RGB", "RGBA"):
-                image = image.convert("RGB")
-            descriptor, temporary = tempfile.mkstemp(prefix=".preview-", suffix=".tmp", dir=preview.parent)
-            os.close(descriptor)
-            try:
-                image.save(temporary, format="WEBP", quality=82, method=6)
-                os.chmod(temporary, 0o644)
-                os.replace(temporary, preview)
-            finally:
-                if os.path.exists(temporary):
-                    os.unlink(temporary)
-    has_preview = preview.is_file()
+    changes = []
+    rebuild = force or (create_previews and (not preview.is_file() or preview.stat().st_mtime_ns < path.stat().st_mtime_ns))
+    if rebuild:
+        if not dry_run:
+            write_preview(path, preview)
+        changes.append("WebP")
     data = {
         "filename": path.name,
-        "preview_filename": preview.relative_to(parent).as_posix() if has_preview else None,
+        "preview_filename": preview.relative_to(parent).as_posix() if rebuild or preview.is_file() else None,
         "title": display_title(path), "description": "", "alt": "", "weighting": 0,
         "metadata": metadata,
     }
@@ -237,37 +320,64 @@ def generate(path, *, overwrite_curated=False, preview_path=None, create_preview
         for key in CURATED:
             if key in existing:
                 data[key] = existing[key]
-    atomic_json(sidecar, data)
+    if atomic_json(sidecar, data, dry_run=dry_run):
+        changes.append("JSON")
+    return changes
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("photos", nargs="*", type=Path, help="Original image path(s), relative to your working directory")
-    parser.add_argument("--all", action="store_true", help="Process direct originals in configured categories only")
+    parser.add_argument("photos", nargs="*", type=Path, help="Original files, portfolio category folders or guide photos/ folders")
+    batch = parser.add_mutually_exclusive_group()
+    batch.add_argument("--all", action="store_true", help="Process direct originals in configured portfolio categories only")
+    batch.add_argument("--guides", action="store_true", help="Process originals in guide photos/ folders only")
     parser.add_argument("--overwrite-curated", action="store_true", help="Explicitly reset title, description, alt and weighting")
-    parser.add_argument("--preview", type=Path, help="Existing preview for a single photo")
+    parser.add_argument("--preview", type=Path, help="Override the preview path for one photo")
     parser.add_argument("--previews", action="store_true", help="Create missing/stale WebP previews (originals are never changed)")
-    args = parser.parse_args()
-    if args.all and args.photos:
-        parser.error("Supply image paths or --all, not both")
-    if args.preview and (args.all or len(args.photos) != 1):
+    parser.add_argument("--force", action="store_true", help="Rebuild WebP previews even when current (implies --previews)")
+    parser.add_argument("--dry-run", action="store_true", help="List planned changes without writing any files")
+    parser.add_argument("--refresh-exif", action="store_true", help="Replace saved capture data with the current file's EXIF")
+    args = parser.parse_args(argv)
+    if (args.all or args.guides) and args.photos:
+        parser.error("Supply image paths or a batch option, not both")
+    if not (args.photos or args.all or args.guides):
+        parser.error("Choose a file, folder, --all (portfolio) or --guides")
+    if args.preview and (len(args.photos) != 1 or args.photos[0].is_dir()):
         parser.error("--preview requires exactly one original image")
-    categories = json.loads(CONFIG.read_text(encoding="utf-8"))
-    paths = args.photos
-    if args.all or not paths:
-        try:
+    try:
+        categories = json.loads(CONFIG.read_text(encoding="utf-8"))
+        if args.guides:
+            paths = guide_originals()
+        elif args.all:
             paths = originals(categories)
-        except (OSError, ValueError) as error:
-            parser.error(str(error))
-    failed = False
+        else:
+            paths = selected_photos(args.photos, categories)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
+
+    if args.dry_run:
+        print("Dry run. No files will be written.")
+    changed = unchanged = disabled = failed = 0
+    stem_counts = {}
     for path in paths:
+        label = path.relative_to(PROJECT) if path.is_relative_to(PROJECT) else path
         try:
-            generate(original_path(path, categories), overwrite_curated=args.overwrite_curated,
-                     preview_path=args.preview, create_previews=args.previews)
-        except (OSError, ValueError) as error:
-            failed = True
-            print(f"Could not generate {path.name}: {error}", file=sys.stderr)
-    print(f"Processed {len(paths)} photography original(s).")
+            changes = generate(original_path(path, categories, stem_counts), overwrite_curated=args.overwrite_curated,
+                               preview_path=args.preview, create_previews=args.previews, force=args.force,
+                               dry_run=args.dry_run, refresh_exif=args.refresh_exif)
+            if changes is None:
+                disabled += 1
+                print(f"Skipped {label} (.json.disabled)")
+            elif changes:
+                changed += 1
+                print(f"{label}: {', '.join(changes)}")
+            else:
+                unchanged += 1
+        except (OSError, ValueError, Image.DecompressionBombError) as error:
+            failed += 1
+            print(f"Could not process {label}: {error}", file=sys.stderr)
+    action = "would change" if args.dry_run else "changed"
+    print(f"Photos: {changed} {action}, {unchanged} unchanged, {disabled} disabled, {failed} failed.")
     return 1 if failed else 0
 
 

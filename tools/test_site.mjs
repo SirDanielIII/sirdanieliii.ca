@@ -21,6 +21,24 @@ async function checkPage() {
         input.dispatchEvent(new Event('input', {bubbles: true}));
     };
     const dialog = () => find('dialog[open]');
+    const checkGuideCover = async () => {
+        const selector = 'main > header a.photo[aria-haspopup="dialog"] img';
+        await waitFor(() => find(selector)?.naturalWidth && find(selector).src.includes('.webp'), 'guide cover preview');
+        const image = find(selector);
+        const link = image.closest('a');
+        const cover = new URL(find('meta[name="guide-cover"]').content, location.href);
+        if (link.pathname !== cover.pathname || !image.alt.trim() || document.querySelectorAll('main > header img').length !== 1) {
+            throw new Error('Expected a single labelled header photo linked to the guide cover');
+        }
+        const {clientWidth: width, clientHeight: height} = image;
+        if (!height || height > 320 || Math.abs(width / height - image.naturalWidth / image.naturalHeight) > .01) {
+            throw new Error('Incorrect guide cover proportions');
+        }
+        if (innerWidth < 600 && image.getBoundingClientRect().top < find('main > header .details').getBoundingClientRect().bottom) {
+            throw new Error('Mobile cover should follow the introduction');
+        }
+        return link;
+    };
     if (location.pathname === '/') {
         await waitFor(() => find('#home-section-projects'), 'home cards');
         const toggle = find('button[title="Toggle Theme"]');
@@ -117,17 +135,111 @@ async function checkPage() {
         await waitFor(() => !dialog() && !location.search && document.activeElement === opener, 'project focus return');
     } else if (location.pathname === '/guides/') {
         const article = '/guides/recipes/moms-sweet-and-sour-pork/';
+        const textOnly = '/guides/recipes/dads-ribs-and-carrots/';
+        const row = path => find('main a[href="' + path + '"]');
         await waitFor(() => find('input[type=search]'), 'library');
+        const thumbs = [...document.querySelectorAll('main a img')];
+        const width = innerWidth < 600 ? 72 : 108;
+        if (!thumbs.length || thumbs.some(img => img.clientWidth !== width || img.clientHeight !== width * 2 / 3 ||
+            getComputedStyle(img).objectFit !== 'cover')) throw new Error('Inconsistent guide thumbnails');
+        const tabs = 'nav[aria-label="Guide categories"] a';
+        const toggle = () => find('button[aria-controls="guide-search"]');
+        const input = () => find('input[type=search]');
+        const control = (innerWidth < 600 ? toggle() : input()).getBoundingClientRect();
+        if (getComputedStyle(find(tabs).closest('nav').parentElement).position !== 'sticky' || !control.height ||
+            [...document.querySelectorAll(tabs)].some(tab => {
+                const rect = tab.getBoundingClientRect();
+                return rect.bottom <= control.top || rect.top >= control.bottom;
+            })) throw new Error('Expected sticky category tabs and search on one row');
+        if ([...document.querySelectorAll('main h1, main h2')].some(h => !h.closest('a') && h.offsetHeight > 1) ||
+            find('main').innerText.includes('Family recipes, things I’ve figured out')) throw new Error('Duplicate guide introduction');
+        for (const [index, label] of ['Documentation', 'Blog', 'Recipes'].entries()) {
+            const tab = document.querySelectorAll(tabs)[index];
+            if (!tab?.textContent.includes(label) || !/\p{Extended_Pictographic}/u.test(tab.textContent)) {
+                throw new Error('Missing category name or emoji for ' + label);
+            }
+            if (index) tab.click();
+            await waitFor(() => find(tabs + '[aria-current="page"]')?.textContent.includes(label), label + ' tab');
+            const rows = [...document.querySelectorAll('main a h2')];
+            if (!rows.length || rows.some(title => !title.closest('a').pathname.startsWith('/guides/' + label.toLowerCase() + '/'))) {
+                throw new Error('Expected only ' + label + ' guides');
+            }
+        }
+        if (location.search !== '?category=recipes' || !find('#guide-tree [aria-current="page"]')?.textContent.includes('Recipes')) {
+            throw new Error('Category URL and sidebar should match Recipes');
+        }
+        const fallback = row(textOnly);
+        if (fallback.querySelector('img') || !fallback.querySelector('span svg') ||
+            fallback.querySelector('h2').getBoundingClientRect().left !== row(article).querySelector('h2').getBoundingClientRect().left) {
+            throw new Error('Missing or misaligned category icon');
+        }
+        const recipes = () => find('#guide-tree button[aria-controls="group-recipes"]');
+        const wasExpanded = recipes().ariaExpanded === 'true';
+        if (wasExpanded) recipes().click();
+        await waitFor(() => recipes().ariaExpanded === 'false', 'collapsed Recipes category');
+        fallback.click();
+        await waitFor(() => location.pathname === textOnly && find('main > header h1'), 'text-only guide');
+        await waitFor(() => recipes().ariaExpanded === 'true' &&
+            find('#group-recipes:not([hidden]) a[aria-current="page"]')?.pathname === textOnly,
+            'Recipes automatically expanded to reveal the current guide');
+        if (find('main > header :is(img, .photo, svg)')) throw new Error('Unexpected header placeholder');
+        if (location.hash) throw new Error('Expected a guide link without a chapter');
+        const menu = find('button[aria-controls="guide-panel"]');
+        if (innerWidth <= 960) menu.click();
+        const step = () => find('#guide-tree a[href="' + textOnly + '#step-2"]');
+        await waitFor(() => step()?.offsetHeight &&
+            find('#guide-tree a[aria-current="page"]').previousElementSibling.ariaExpanded === 'true',
+            'chapter links automatically expanded on opening a guide');
+        step().click();
+        await waitFor(() => location.hash === '#step-2' && step()?.getAttribute('aria-current') === 'location' &&
+            menu.ariaExpanded === 'false', 'selected recipe step');
+        history.go(-2);
+        await waitFor(() => row(article), 'back to guide list');
+        await waitFor(() => recipes().ariaExpanded === 'false', 'manual category collapse restored');
+        if (wasExpanded) recipes().click();
+        if (innerWidth < 600) {
+            const collapsed = () => toggle().ariaExpanded === 'false' && !input().offsetWidth;
+            const focused = () => toggle().ariaExpanded === 'true' && input().offsetWidth && document.activeElement === input();
+            if (!collapsed()) throw new Error('Mobile search should start collapsed');
+            toggle().click();
+            await waitFor(focused, 'mobile search focus');
+            toggle().click();
+            await waitFor(collapsed, 'mobile search collapse');
+            toggle().click();
+            await waitFor(focused, 'mobile search reopening');
+        }
         search(' unlikely-nonexistent-guide ');
         await waitFor(() => document.body.innerText.includes('Nothing matched'), 'empty guides');
+        search('family recipe');
+        await waitFor(() => row(article) && !row(article).textContent.toLowerCase().includes('family recipe'), 'hidden keyword search');
         search('Spare Ribs');
-        const card = () => find('a[href="' + article + '"] h2');
-        await waitFor(() => card() && new URLSearchParams(location.search).get('q') === 'Spare Ribs', 'guide search');
-        card().click();
-        await waitFor(() => find('.ingredients input') && find('a.photo[aria-haspopup]'), 'recipe enhancements');
+        await waitFor(() => row(article) && new URLSearchParams(location.search).get('q') === 'Spare Ribs' &&
+            find(tabs + '[aria-current="page"] small')?.textContent === '1', 'filtered recipe and tab count');
+        const thumbnail = row(article).querySelector('img');
+        if (thumbnail.clientWidth !== width) throw new Error('First result thumbnail changed size after filtering');
+        row(article).click();
+        const cover = await checkGuideCover();
+        if (new URL(cover.querySelector('img').src).pathname !== new URL(thumbnail.src).pathname) {
+            throw new Error('Guide header and thumbnail should share a preview');
+        }
+        await waitFor(() => find('.ingredients input'), 'recipe enhancements');
+        const reference = find('main a[href="' + textOnly + '#step-1"]');
+        if (!reference || reference.target) throw new Error('The linked recipe should stay in this tab');
+        const external = find('main .references a[href^="https://"]');
+        if (external?.target !== '_blank' || !external.relList.contains('noopener')) {
+            throw new Error('An external reference should open in a new tab');
+        }
         find('.ingredients input').click();
-        find('a.photo').click();
-        await waitFor(() => dialog() && location.search.includes('photo='), 'guide photo');
+        reference.click();
+        await waitFor(() => location.pathname === textOnly && location.hash === '#step-1' &&
+            find('#guide-tree a[aria-current="location"]')?.hash === '#step-1', 'linked recipe in the same tab');
+        history.back();
+        await waitFor(() => location.pathname === article && find('.ingredients input')?.checked, 'original recipe state');
+        cover.click();
+        await waitFor(() => dialog()?.querySelector('.viewer-image img') && location.search.includes('photo='), 'guide photo');
+        if (new URL(dialog().querySelector('.viewer-image img').src).pathname !== cover.pathname) {
+            throw new Error('Viewer did not open the original cover');
+        }
         const first = location.search;
         find('.viewer-navigation button:last-child').click();
         await waitFor(() => location.search !== first, 'next guide photo');
@@ -138,9 +250,40 @@ async function checkPage() {
         find('[data-viewer-close]').click();
         await waitFor(() => !dialog() && !location.search.includes('photo='), 'close guide photo');
         history.back();
-        await waitFor(() => card() && find('input[type=search]').value === 'Spare Ribs', 'restored search');
+        await waitFor(() => row(article) && find('input[type=search]').value === 'Spare Ribs', 'restored search');
         history.forward();
         await waitFor(() => find('.ingredients input')?.checked, 'cached ingredients');
+        await checkGuideCover();
+    } else if (['/guides/recipes/dads-ribs-and-carrots/', '/guides/documentation/sd-nas/'].includes(location.pathname)) {
+        const chapter = location.pathname.includes('/recipes/') ? '#step-1' : '#remote-access';
+        await waitFor(() => {
+            const header = find('.site-shell > header')?.getBoundingClientRect();
+            const nav = find('nav[aria-label="Guide navigation"]')?.getBoundingClientRect();
+            const number = find(chapter + ' .section-number')?.getBoundingClientRect();
+            if (!header?.height || !nav?.height || !number || !find('#guide-tree a')) return false;
+            const offset = innerWidth <= 960 ? nav.bottom : header.bottom;
+            return location.hash === chapter && Math.abs(nav.top - header.bottom) < 2 &&
+                number.top >= offset && number.bottom <= innerHeight;
+        }, 'site header, guide navigation and visible chapter ' + chapter);
+        const mobile = innerWidth <= 960;
+        const menu = find('button[aria-controls="guide-panel"]');
+        if (mobile) {
+            if (menu.ariaExpanded !== 'false') throw new Error('The guide menu obscures the linked chapter');
+            menu.click();
+        }
+        await waitFor(() => {
+            const selected = document.querySelectorAll('#guide-tree a[aria-current="location"]');
+            if (selected.length !== 1 || selected[0].hash !== chapter) return false;
+            const row = selected[0].getBoundingClientRect();
+            const tree = find('#guide-tree').getBoundingClientRect();
+            return row.height && row.top >= tree.top - 1 && row.bottom <= tree.bottom + 1;
+        }, 'expanded guide and highlighted chapter in the sidebar');
+        const arrow = find('#guide-tree a[aria-current="page"]').previousElementSibling;
+        arrow.click();
+        await waitFor(() => arrow.ariaExpanded === 'false', 'manual collapse of the linked guide');
+        if (mobile) menu.click();
+    } else if (location.pathname === '/guides/documentation/local-ai-infrastructure/') {
+        await checkGuideCover();
     } else if (location.pathname === '/merch/') {
         await waitFor(() => find('article button[aria-haspopup=dialog]'), 'merch');
         find('article button[aria-haspopup=dialog]').click();
@@ -161,7 +304,8 @@ for (const viewport of ['1366x900x1', '390x844x1,mobile,touch']) {
     for (const path of [
         '/', '/projects/', '/projects/?ref=test&embed=Modern_Pong#games',
         '/projects/?ref=test&embed=Modern_Snek#games', '/projects/?ref=test&embed=Snooze_Lose_Repeat#games',
-        '/guides/', '/merch/', '/missing-test-page/',
+        '/guides/', '/guides/recipes/dads-ribs-and-carrots/#step-1', '/guides/documentation/sd-nas/#remote-access',
+        '/guides/documentation/local-ai-infrastructure/', '/merch/', '/missing-test-page/',
     ]) {
         browser('navigate_page', page, '--url', origin + path);
         const result = browser('evaluate_script', checkPage.toString(), '--pageId', page);

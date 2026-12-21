@@ -38,14 +38,14 @@ const highlights = {
 // Mode-aware text and accents shared across pages. The brighter brand highlights stay separate.
 const lightPalette = {
     bodyText: '#232129', muted: '#66616d', border: '#dad5df',
-    pink: '#b51c54', blue: '#11677d', violet: '#705397', green: '#22674e', gold: '#88601b',
+    pink: '#b51c54', blue: '#11677d', violet: '#705397', green: '#22674e', gold: '#88601b', peach: '#a24320',
     violetSoft: '#eee7f5', greenSoft: '#e4f0e9', greenBorder: '#567566',
     merchAccent: '#16784f', merchBorder: '#dedede',
 };
 
 const darkPalette: typeof lightPalette = {
     bodyText: '#e0dfe4', muted: '#aaa5b1', border: '#343039',
-    pink: '#ff8ab0', blue: '#73cfe5', violet: '#c4b3ef', green: '#80cbb4', gold: '#e9c683',
+    pink: '#ff8ab0', blue: '#73cfe5', violet: '#c4b3ef', green: '#80cbb4', gold: '#e9c683', peach: '#ff926b',
     violetSoft: '#30253d', greenSoft: '#20392f', greenBorder: '#688f7e',
     merchAccent: highlights.highlight4, merchBorder: '#353535',
 };

@@ -180,6 +180,21 @@ class RuntimeTests(unittest.TestCase):
         page.parent.mkdir(parents=True, exist_ok=True)
         page.write_text(html, encoding='utf-8')
 
+    def test_guide_templates_work_when_copied_into_a_category(self):
+        templates = PROJECT / 'docs/guide-templates'
+        for category, template in [('blog', 'article'), ('documentation', 'article'), ('recipes', 'recipe')]:
+            source = templates / template / 'index.html'
+            self.write_guide(f'{category}/example', source.read_text(encoding='utf-8'))
+
+        entries = {item['category']: item for item in json.loads(self.get('list_guides')[2])}
+        self.assertEqual(entries['blog']['chapters'], entries['documentation']['chapters'])
+        for category, ids in [('blog', ['background', 'details']), ('recipes', ['step-1', 'step-2'])]:
+            chapters = entries[category]['chapters']
+            self.assertEqual([chapter['id'] for chapter in chapters], ids)
+            self.assertEqual([chapter['number'] for chapter in chapters], [1, 2])
+            self.assertIsNone(entries[category]['cover'])
+            self.assertEqual(entries[category]['photos'], [])
+
     def test_guide_discovery_order_and_chapters(self):
         self.write_guide('recipes/pork', """
             <head><title>Pork</title><meta name="keywords" content="Dinner, Pork, Dinner">
@@ -205,6 +220,69 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(entries[1]['category'], '2025')
         self.assertEqual(entries[2]['url'], '/guides/recipes/pork/extras/')
         self.assertEqual(entries[2]['chapters'], [])
+
+    def test_guide_cover_uses_photo_catalogue_with_or_without_article_link(self):
+        head = '<head><title>Lab</title><meta name="guide-cover" content="./photos/server.jpg"></head>'
+        folder = self.root / 'guides/documentation/lab/photos'
+        (folder / 'previews').mkdir(parents=True)
+        for name in ('fan', 'server'):
+            (folder / f'{name}.jpg').write_bytes(b'original')
+            (folder / f'previews/preview-{name}.webp').write_bytes(b'preview')
+            self.write(folder / f'{name}.json', {
+                'filename': f'{name}.jpg', 'preview_filename': f'previews/preview-{name}.webp',
+                'title': name.title(), 'metadata': {'image': {'width': 200, 'height': 100}},
+            })
+        for link in ('', '<a class="photo" href="photos/server.jpg">Server</a>'):
+            self.write_guide('documentation/lab',
+                             head + '<main><a class="photo" href="photos/fan.jpg">Fan</a>' + link + '</main>')
+            guide, = json.loads(self.get('list_guides')[2])
+            self.assertEqual([p['title'] for p in guide['photos']], ['Fan', 'Server'])
+            cover = guide['photos'][1]
+            self.assertEqual(guide['cover'], cover['preview_src'])
+            self.assertTrue(guide['cover'].startswith('/guides/documentation/lab/photos/previews/preview-server.webp?v='))
+            self.assertEqual(cover['width'], 200)
+        (folder / 'previews/preview-server.webp').unlink()
+        guide, = json.loads(self.get('list_guides')[2])
+        self.assertEqual(guide['cover'], guide['photos'][1]['src'])
+
+    def test_guide_thumbnail_and_crop_only_override_the_listing(self):
+        folder = self.root / 'guides/recipes/ribs'
+        folder.mkdir(parents=True)
+        (folder / 'dish.jpg').write_bytes(b'dish')
+        (folder / 'close-up.webp').write_bytes(b'close-up')
+        self.write_guide('recipes/ribs', """
+            <head><meta name="guide-cover" content="dish.jpg">
+            <meta name="guide-thumbnail" content="close-up.webp">
+            <meta name="guide-cover-position" content="50% 25%"></head>""")
+        guide, = json.loads(self.get('list_guides')[2])
+        self.assertEqual(guide['cover'], '/guides/recipes/ribs/close-up.webp')
+        self.assertEqual(guide['coverPosition'], '50% 25%')
+        (folder / 'close-up.webp').unlink()
+        guide, = json.loads(self.get('list_guides')[2])
+        self.assertEqual(guide['cover'], '/guides/recipes/ribs/dish.jpg')
+        self.write_guide('recipes/ribs', '<meta name="guide-cover-position" content="101% -10%">')
+        guide, = json.loads(self.get('list_guides')[2])
+        self.assertIsNone(guide['cover'])
+        self.assertEqual(guide['coverPosition'], '50% 50%')
+
+    def test_server_guide_reuses_homepage_photo_but_cannot_read_arbitrary_root_files(self):
+        for stem in ('SD_NAS', 'other'):
+            (self.root / f'{stem}.JPG').write_bytes(b'original')
+            (self.root / f'preview-{stem}.webp').write_bytes(b'preview')
+            self.write(self.root / f'{stem}.json', {
+                'filename': f'{stem}.JPG', 'preview_filename': f'preview-{stem}.webp',
+                'title': stem, 'metadata': {},
+            })
+        self.write_guide('documentation/sd-nas', """
+            <head><title>NAS</title><meta name="guide-cover" content="/SD_NAS.JPG"></head>
+            <main><a class="photo" href="/SD_NAS.JPG">Server</a>
+            <a class="photo" href="/other.JPG">Other</a></main>""")
+        guide, = json.loads(self.get('list_guides')[2])
+        photo, = guide['photos']
+        self.assertEqual(photo['title'], 'SD_NAS')
+        self.assertTrue(photo['src'].startswith('/SD_NAS.JPG?v='))
+        self.assertTrue(guide['cover'].startswith('/preview-SD_NAS.webp?v='))
+        self.assertEqual(guide['cover'], photo['preview_src'])
 
     def test_overflowing_guide_order_uses_the_default(self):
         self.write_guide('notes/draft', '<meta name="guide-order" content="1e999">')

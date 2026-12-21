@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SD_NAS service diagram</title>
+    <link rel="stylesheet" href="/guides/_shared/guide.css">
+    <link rel="stylesheet" href="sd-nas.css">
+    <script src="/guides/_shared/guide.js"></script>
+</head>
+<body>
+<main class="sd-nas service-sheet">
+    <nav>
+        <a href="./#services">← Back to guide</a>
+        <button type="button" aria-controls="branches" hidden>Collapse all</button>
+    </nav>
+    <h1>SD_NAS services</h1>
+    <noscript><p>The full view needs JavaScript. You can open each branch in <a href="./#services">the guide</a>.</p></noscript>
+    <div id="branches"></div>
+</main>
+<script type="module">
+    // The guide is the single source for the diagram, including the icons and links.
+    const container = document.getElementById('branches');
+    const toggle = document.querySelector('nav button');
+    try {
+        container.textContent = 'Loading the diagram…';
+        const response = await fetch('./index.html', {mode: 'same-origin'});
+        if (!response.ok) throw new Error('Guide unavailable');
+        const guide = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const diagram = guide.querySelector('#service-map');
+        const branches = [...diagram.querySelectorAll('details')];
+        if (!branches.length) throw new Error('Empty diagram');
+
+        function updateButton() {
+            toggle.textContent = branches.every(branch => branch.open) ? 'Collapse all' : 'Expand all';
+        }
+        function setOpen(open) {
+            for (const branch of branches) branch.open = open;
+            updateButton();
+        }
+
+        // Keep the natural reading order when the columns stack on smaller screens.
+        const split = Math.ceil(branches.length / 2);
+        const columns = [branches.slice(0, split), branches.slice(split)].map(group => {
+            const column = document.createElement('div');
+            column.className = 'service-map';
+            column.append(...group);
+            return column;
+        });
+        setOpen(true);
+        document.querySelector('h1').prepend(diagram.querySelector('figcaption svg'));
+        container.replaceChildren(...columns);
+        container.className = 'service-tree';
+        container.dispatchEvent(new Event('guide:mount', {bubbles: true}));
+        container.addEventListener('toggle', updateButton, true);
+        toggle.addEventListener('click', () => setOpen(!branches.every(branch => branch.open)));
+        toggle.hidden = false;
+    } catch {
+        container.textContent = 'The diagram couldn’t load. Open the guide above to view the individual services.';
+    }
+</script>
+</body>
+</html>

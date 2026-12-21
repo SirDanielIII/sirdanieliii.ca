@@ -1,0 +1,31 @@
+{
+  "filename": "macbook-air-2018.jpg",
+  "preview_filename": "previews/preview-macbook-air-2018.webp",
+  "title": "My iMessage server",
+  "description": "I bought this 2018 MacBook Air for $130 on February 2, 2025.",
+  "alt": "An open space grey MacBook Air seen from behind on a wooden table.",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 2312055
+    },
+    "image": {
+      "width": 4080,
+      "height": 3072
+    },
+    "capture": {
+      "date_taken": "2025-02-02T18:49:45-05:00",
+      "camera": "Google Pixel 7 Pro",
+      "f_stop": 1.85,
+      "exposure_time_seconds": 0.01667,
+      "iso_speed": 520,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 6.81,
+      "max_aperture_apex": 1.78,
+      "metering_mode": "Center-weighted",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 24.0
+    }
+  }
+}

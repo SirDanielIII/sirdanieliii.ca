@@ -1,6 +1,6 @@
 # Publish content
 
-Upload the changed files to the matching paths on the server and refresh. Keep the local copies current for your next deploy.
+Upload the changed files to the matching paths on the server and refresh. Keep the local copies current for your next deploy. Photo viewers open the full original, so check for sensitive details and location metadata before uploading.
 
 ## Add a project or game
 
@@ -12,17 +12,17 @@ Remove `project.json` to unlist a project. Files left on the server are still pu
 
 ## Add a guide
 
-1. Copy the [recipe](guide-templates/recipe/index.html), [blog](guide-templates/blog/index.html) or [documentation](guide-templates/documentation/index.html) template to `public/guides/<category>/<slug>/index.html`. Use lowercase letters, digits and hyphens for folder names.
-2. Update the title, metadata and page text. Give each chapter’s `<h2>` a unique ID. The sidebar and address bar use it as you scroll or select a chapter. Use IDs like `step-2` for recipe instructions, `chapter-2` for a blog post or `models` for documentation. Keep these IDs stable so shared links keep working. Use `<main data-unnumbered>` to omit numbers from the headings and sidebar. Lower `guide-order` values appear first.
-3. When you revise a guide, update the `<time>` in its byline. Set `datetime` to the revision date in YYYY-MM-DD format, put the full date in `title`, and show the month and year above the heading.
-4. For photos, [generate previews](previews.md). Link to the original with `class="photo"` and display the WebP inside the link. The recipe template includes an example.
+1. Copy the [recipe template](guide-templates/recipe/index.html) for recipes or the [article template](guide-templates/article/index.html) for everything else. Save it as `public/guides/<category>/<slug>/index.html`. Use lowercase letters, digits and hyphens for folders.
+2. Replace the metadata and text. Match `<title>` to `<h1>`. In `<time>`, update `datetime`, the tooltip and the visible month and year.
+3. Give each `<h2>` a stable ID like `step-2` or `models`. The sidebar, numbering and chapter links are automatic. Use `<main data-unnumbered>` to hide numbers.
+4. For photos, put originals in `photos/`, [generate previews and JSON](previews.md#guide-photos) and edit the alt text. Set `guide-cover` to the original path, e.g. `photos/cover.jpg`. Leave it empty for no cover.
 
-If the card is missing, check `/scripts/list_guides.php` and make sure PHP has DOM enabled.
+The list crops covers to 3:2. Use `guide-cover-position` (e.g. `50% 25%`) to adjust the crop or `guide-thumbnail` to choose a separate image. Lower `guide-order` values appear first.
 
 ## Update the portfolio
 
 - Edit the [overview](../public/portfolio/portfolio.json) for intro text and cover images.
-- [Generate a preview](previews.md) to add a photograph. Remove its JSON to unlist it.
+- [Generate a preview](previews.md#portfolio-photos) to add a photograph. To unlist it, rename its local JSON to `name.json.disabled` and remove the old `name.json` from the server. The original remains publicly accessible.
 - Copy an existing entry in [Videography](../public/portfolio/video/videography.json) or [Short Films](../public/portfolio/short_film/short-films.json). Give it a unique slug. Array order controls display order.
 - Use a YouTube link or [add a Jellyfin stream](streaming.md). Set `featuredFilm` to a film’s slug or `null` to hide the feature.
 

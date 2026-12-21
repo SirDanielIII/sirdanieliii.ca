@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Match the title to the h1. The description appears in the guide list. -->
+    <title>Article title</title>
+    <meta name="description" content="One sentence about the article.">
+    <meta name="author" content="Daniel Zhuo">
+    <meta name="keywords" content="Topic, Project">
+    <meta name="guide-time" content="5 min read">
+    <!-- Optional original, e.g. photos/cover.jpg. The site adds the cover automatically. -->
+    <meta name="guide-cover" content="">
+    <meta name="guide-colour" content="#58adff">
+    <link rel="preload" href="/fonts/BRLNSR.TTF" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="/scripts/list_guides.php" as="fetch" crossorigin>
+    <link rel="stylesheet" href="/guides/_shared/layout.css">
+    <link rel="stylesheet" href="/guides/_shared/guide.css">
+    <script src="/guides/_shared/guide.js"></script>
+    <script type="module" src="/guides/_shared/site.js"></script>
+</head>
+<body>
+<div id="site-header"></div>
+<div class="guide-layout">
+    <div id="guide-nav"><noscript><a href="/guides/">Guides</a></noscript></div>
+    <main>
+        <header>
+            <div>
+                <p class="byline">Updated <time datetime="2026-12-21" title="Last updated December 21, 2026">December 2026</time></p>
+                <h1>Article title</h1>
+                <p class="details">Introduce the article here.</p>
+                <!-- Optional shortcut to a section.
+                <p class="jump"><a href="#details">Jump to the details ↓</a></p>
+                -->
+            </div>
+        </header>
+        <article class="prose">
+            <!-- Each h2 ID becomes a chapter link. Use h3 for subsections. -->
+            <h2 id="background">Background</h2>
+            <p>Write the first section here.</p>
+
+            <h2 id="details">Details</h2>
+            <p>Write the next section here.</p>
+
+            <!-- Optional photos. Use the original dimensions and repeat the link for each photo.
+            <figure>
+                <div class="photos">
+                    <a class="photo" href="photos/example.jpg">
+                        <img src="photos/previews/preview-example.webp" width="4080" height="3072"
+                             alt="Describe the photo" loading="lazy" decoding="async">
+                    </a>
+                </div>
+                <figcaption>Photo caption.</figcaption>
+            </figure>
+            -->
+        </article>
+    </main>
+</div>
+</body>
+</html>

@@ -1,28 +1,48 @@
-# Generate photo previews
+# Photo and artwork previews
 
-Run these commands from the repo root. Install Pillow once in your Python environment.
+Run commands from the repository root. Install Pillow once per Python environment.
 
-```sh
+```powershell
 python -m pip install -r tools/photography/requirements.txt
 ```
 
-## One photo
+Choose a file, folder or batch below. Quote paths containing spaces. `--previews` updates the photo JSON and creates missing or outdated WebPs.
 
-Put your original directly in a [configured category](../public/scripts/photography/config.json) or a guide’s `photos/` folder. Use a unique filename without parentheses. Replace this example path with yours.
+## Portfolio photos
 
-```sh
-python tools/photography/generate.py --previews public/portfolio/photography/landscapes/cn_tower.jpg
-```
+| Task | Command |
+| --- | --- |
+| One photo | `python tools/photography/generate.py --previews public/portfolio/photography/landscapes/cn_tower.jpg` |
+| Selected photos | `python tools/photography/generate.py --previews public/portfolio/photography/landscapes/cn_tower.jpg public/portfolio/photography/landscapes/ottawa_river.jpg` |
+| One category | `python tools/photography/generate.py --previews public/portfolio/photography/landscapes` |
+| Check all categories without writing | `python tools/photography/generate.py --all --previews --dry-run` |
+| All [configured categories](../public/scripts/photography/config.json) | `python tools/photography/generate.py --all --previews` |
 
-Edit `title`, `description`, `alt` and `weighting` in the new JSON. Higher weights appear first. Upload the original, the JSON and `previews/preview-cn_tower.webp` together. Rerunning the command keeps your edits.
+**To keep a photo unlisted**, rename `name.json` to `name.json.disabled`. The generator skips it. Deleting the JSON lets the next batch recreate it.
 
-## Homepage photo
+## Guide photos
 
-```sh
-python tools/photography/generate.py public/SD_NAS.JPG --previews --preview public/preview-SD_NAS.webp
-```
+| Task | Command |
+| --- | --- |
+| One photo | `python tools/photography/generate.py --previews public/guides/documentation/local-ai-infrastructure/photos/PXL_20261105_232434980.jpg` |
+| One guide | `python tools/photography/generate.py --previews public/guides/recipes/moms-sweet-and-sour-pork/photos` |
+| All guides | `python tools/photography/generate.py --guides --previews` |
 
-## Batch updates
+## Homepage and artwork
 
-- **Portfolio photos** — `python tools/photography/generate.py --all --previews` processes every configured category. **This recreates missing JSON and can relist photos you removed.**
-- **Video and film artwork** — `python tools/portfolio_media/previews.py` generates WebP previews for logos, posters and stills. It skips thumbnails and existing WebP artwork.
+| Task | Command |
+| --- | --- |
+| Homepage photo | `python tools/photography/generate.py --previews public/SD_NAS.JPG` |
+| Video and film artwork (WebP only) | `python tools/portfolio_media/previews.py` |
+
+## Photo options
+
+| Task | Command |
+| --- | --- |
+| Update JSON only | `python tools/photography/generate.py public/SD_NAS.JPG` |
+| Rebuild an up-to-date preview | `python tools/photography/generate.py --force public/SD_NAS.JPG` |
+| Replace saved camera settings and date from EXIF | `python tools/photography/generate.py --refresh-exif public/SD_NAS.JPG` |
+
+Add `--dry-run` to any photo command to check changes first. Saved camera settings and dates take priority when the filename, type, size and dimensions match. `--refresh-exif` clears any capture fields missing from the original.
+
+Edit `title`, `description`, `alt` and `weighting` in the JSON. Reruns preserve those edits. [Deploy](publishing.md) the original, JSON and WebP together. Git ignores the originals and previews in guide and portfolio photo folders.

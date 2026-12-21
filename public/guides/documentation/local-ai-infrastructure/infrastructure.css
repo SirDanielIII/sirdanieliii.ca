@@ -12,7 +12,6 @@
         --line: light-dark(#dad5df, #343039);
         --panel: color-mix(in srgb, var(--violet) 7%, var(--paper));
     }
-    .guide-layout:has(.ai-guide) main :is(h1, h2, h3) { color: var(--ink); }
     .ai-guide thead th { color: var(--gold); }
     .guide-layout:has(.ai-guide) .byline { color: var(--pink); }
     .ai-guide pre { border-left: 3px solid var(--violet); }
@@ -20,13 +19,6 @@
     .ai-guide p a code { color: inherit; }
 }
 
-.ai-jump { margin-top: 1rem; }
-.prose.ai-guide { max-width: none; }
-@media screen and (min-width: 1200px) {
-    .ai-guide { font-size: clamp(1.0625rem, 1.3vw, 1.1875rem); }
-}
-.ai-guide h3 { margin-top: 1.75rem; }
-.ai-guide h3 + p { margin-top: .5rem; }
 .ai-guide pre { font-size: .91rem; line-height: 1.55; white-space: pre-wrap; }
 .ai-guide p code { font-size: .92em; }
 .ai-guide table {

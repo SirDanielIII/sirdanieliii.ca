@@ -10,6 +10,43 @@ if (!document.currentScript.defer) {
     }
     const colour = document.querySelector('meta[name="guide-colour"]')?.content;
     if (/^#[0-9a-f]{6}$/i.test(colour)) root.style.setProperty('--guide-colour', colour);
+    document.addEventListener('DOMContentLoaded', () => {
+        enhanceGuide(document.querySelector('.guide-layout > main, .service-sheet, .parts-page'));
+    });
+}
+
+// Both the local preview and the public site count as internal destinations.
+function prepareGuideLinks(container) {
+    for (const link of container.querySelectorAll('a[href]:not(.photo, [download])')) {
+        const web = link.protocol === 'https:' || link.protocol === 'http:';
+        const internal = link.origin === location.origin || link.hostname === 'sirdanieliii.ca'
+            || link.hostname.endsWith('.sirdanieliii.ca');
+        if (web && !internal) {
+            link.target = '_blank';
+            link.relList.add('noopener');
+        } else {
+            link.removeAttribute('target');
+        }
+    }
+}
+
+// Inline a table from the guide's own folder. The ordinary link still works offline
+// with a local copy of the guide, or when JavaScript is disabled.
+async function loadGuideTable(link) {
+    const file = link.getAttribute('href');
+    if (!/^[a-z0-9-]+\.html$/.test(file)) return;
+    try {
+        const response = await fetch(link.href, {mode: 'same-origin', redirect: 'error'});
+        if (!response.ok) return;
+        const source = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const table = source.querySelector('table');
+        if (table) {
+            prepareGuideLinks(table);
+            link.replaceWith(table);
+        }
+    } catch {
+        // Keep the link to the saved file if the table could not load.
+    }
 }
 
 // A cached article can be opened more than once. Its controls live with its own DOM.
@@ -17,6 +54,11 @@ const enhanced = new WeakSet();
 function enhanceGuide(main) {
     if (!main || enhanced.has(main)) return;
     enhanced.add(main);
+    prepareGuideLinks(main);
+
+    for (const link of main.querySelectorAll('a[data-guide-table]')) {
+        void loadGuideTable(link);
+    }
 
     for (const button of main.querySelectorAll('button[data-guide-section]')) {
         button.addEventListener('click', () => document.getElementById(button.dataset.guideSection)?.scrollIntoView());
@@ -31,4 +73,3 @@ function enhanceGuide(main) {
     }
 }
 document.addEventListener('guide:mount', event => enhanceGuide(event.target));
-document.addEventListener('DOMContentLoaded', () => enhanceGuide(document.querySelector('.guide-layout > main')));

@@ -1,11 +1,11 @@
-import {useLayoutEffect, useMemo, useRef, useState} from 'react';
+import {useLayoutEffect, useRef, useState} from 'react';
 import {Link, useLocation} from 'react-router';
 import {SiteCopyright, WebsiteVersion} from '../../shared/layout/Footer';
-import {guideTree, type Guide, type GuideChapter, type GuideNode} from './guideCatalog';
+import {categoryDetails, guideBranches, type GuideChapter, type GuideNode} from './guideCatalog';
 import {Sidebar, PageRow} from '../../css/guides/GuideSidebar.styles';
 
 interface SidebarProps {
-    guides: Guide[];
+    library: GuideNode;
     page?: string;
     category?: string;
     sections?: GuideChapter[];
@@ -27,21 +27,41 @@ function useBranchPaths(key: string) {
     return [paths, toggle] as const;
 }
 
-export default function GuideSidebar({guides, page, category = '', sections, onCategory, retry}: SidebarProps) {
-    const {hash, search} = useLocation();
+function chapterId(hash: string) {
+    try { return decodeURIComponent(hash.slice(1)); }
+    catch { return ''; }
+}
+
+function showCurrentEntry(list: HTMLElement) {
+    const current = list.querySelector('[aria-current="location"]') ?? list.querySelector('a[aria-current="page"]');
+    const row = current?.getBoundingClientRect();
+    if (!row?.height) return;
+    // Only scroll the tree. scrollIntoView can also move the article.
+    const bounds = list.getBoundingClientRect();
+    if (row.top < bounds.top) list.scrollTop += row.top - bounds.top;
+    else if (row.bottom > bounds.bottom) list.scrollTop += row.bottom - bounds.bottom;
+}
+
+export default function GuideSidebar({library, page, category = '', sections, onCategory, retry}: SidebarProps) {
+    const route = useLocation();
+    const {hash, search} = route;
+    const chapter = chapterId(hash);
     const tree = useRef<HTMLDivElement>(null);
     const [open, setOpen] = useState(false);
-    // Folders start open and documents start closed. Only the arrows change those choices.
     const [expandedDocs, toggleDocument] = useBranchPaths('guides.expandedDocs');
     const [collapsedFolders, toggleFolder] = useBranchPaths('guides.collapsed');
-    const library = useMemo<GuideNode>(() => ({
-        path: '/', label: 'Guides', count: guides.length, children: guideTree(guides),
-    }), [guides]);
+
+    // Opening a guide temporarily reveals its branch. Scrolling updates the highlight
+    // without reopening a branch the reader has since closed.
+    const linkedEntry = () => ({page, chapter, paths: guideBranches(page)});
+    const [linked, setLinked] = useState(linkedEntry);
+    const scrolling = (route.state as {guideScroll?: boolean} | null)?.guideScroll;
+    if (page !== linked.page || (!scrolling && chapter !== linked.chapter)) setLinked(linkedEntry());
 
     // The same list scrolls in both layouts, with a saved position for each.
     useLayoutEffect(() => {
         const list = tree.current;
-        if (!list || !guides.length) return;
+        if (!list || !library.count) return;
         const mobile = window.matchMedia('(max-width: 960px)');
         const key = () => mobile.matches ? 'guides.tree.mobile' : 'guides.tree.desktop';
         const remember = () => {
@@ -53,6 +73,7 @@ export default function GuideSidebar({guides, page, category = '', sections, onC
             if (mobile.matches && !open) return;
             try { list.scrollTop = Number(sessionStorage.getItem(key())); }
             catch { /* Keep the browser's position. */ }
+            showCurrentEntry(list);
         };
         restore();
         mobile.addEventListener('change', restore);
@@ -65,7 +86,11 @@ export default function GuideSidebar({guides, page, category = '', sections, onC
             window.removeEventListener('pagehide', remember);
             list.removeEventListener('scroll', remember);
         };
-    }, [guides.length, open]);
+    }, [library.count, open]);
+
+    useLayoutEffect(() => {
+        if (tree.current) showCurrentEntry(tree.current);
+    }, [page, chapter]);
 
     function categoryLink(id: string, label: string, count: number) {
         if (id === library.path) {
@@ -75,7 +100,10 @@ export default function GuideSidebar({guides, page, category = '', sections, onC
             </Link>;
         }
         const current = !page && category === id ? 'page' : undefined;
-        const children = <>{label}<span>{count}</span></>;
+        const children = <>
+            <span><span aria-hidden="true">{categoryDetails(id).emoji}</span> {label}</span>
+            <span>{count}</span>
+        </>;
         return onCategory ? (
             <button type="button" aria-current={current} onClick={() => {
                 onCategory(id);
@@ -89,12 +117,22 @@ export default function GuideSidebar({guides, page, category = '', sections, onC
         const current = !!guide && guide.url === page;
         const chapters = current ? sections : guide?.chapters;
         const expandable = children.size > 0 || !!chapters?.length;
-        const expanded = guide ? expandedDocs.includes(path) : !collapsedFolders.includes(path);
+        const saved = guide ? expandedDocs.includes(path) : !collapsedFolders.includes(path);
+        const revealed = linked.paths.includes(path);
+        const expanded = saved || revealed;
+        function toggleBranch() {
+            if (revealed) {
+                setLinked({...linked, paths: linked.paths.filter(value => value !== path)});
+                if (!saved) return;
+            }
+            if (guide) toggleDocument(path);
+            else toggleFolder(path);
+        }
         const groupId = node === library ? 'guide-categories' : 'group-' + path;
         const toggle = expandable && (
             <button type="button" aria-expanded={expanded} aria-controls={groupId}
                 aria-label={(expanded ? 'Collapse ' : 'Expand ') + (guide?.title ?? label)}
-                onClick={() => { if (guide) toggleDocument(path); else toggleFolder(path); }}>
+                onClick={toggleBranch}>
                 <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
                     <path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.8"
                         strokeLinecap="round" strokeLinejoin="round"/>
@@ -106,10 +144,15 @@ export default function GuideSidebar({guides, page, category = '', sections, onC
                 {toggle}
                 <Link to={guide.url} replace={current} state={current ? {guideTop: true} : undefined}
                     aria-current={current ? 'page' : undefined}
-                    onClick={() => { setOpen(false); }}>{guide.title}</Link>
+                    onClick={() => {
+                        if (current && !expanded) setLinked(linkedEntry());
+                        setOpen(false);
+                    }}>{guide.title}</Link>
             </PageRow>
         ) : (
-            <PageRow className="group">{toggle}{categoryLink(path, label, count)}</PageRow>
+            <PageRow className="group" $category={categoryDetails(path).accent}>
+                {toggle}{categoryLink(path, label, count)}
+            </PageRow>
         );
 
         if (!expandable) return entry;
@@ -122,7 +165,7 @@ export default function GuideSidebar({guides, page, category = '', sections, onC
                     return <li className="sections" key={section.id}>
                         <Link to={{pathname: guide.url, search: current ? search : '', hash: fragment}}
                             state={{guideSection: section.id}}
-                            aria-current={current && hash === fragment ? 'location' : undefined}
+                            aria-current={current && chapter === section.id ? 'location' : undefined}
                             onClick={() => { setOpen(false); }}>{title}</Link>
                     </li>;
                 })}

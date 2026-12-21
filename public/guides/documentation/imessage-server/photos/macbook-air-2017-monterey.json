@@ -1,0 +1,31 @@
+{
+  "filename": "macbook-air-2017-monterey.jpg",
+  "preview_filename": "previews/preview-macbook-air-2017-monterey.webp",
+  "title": "The 2017 MacBook Air",
+  "description": "This was the first Mac I ran BlueBubbles on.",
+  "alt": "About This Mac showing macOS Monterey 12.7.6 on a 13-inch 2017 MacBook Air with 8 GB of memory.",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 4590095
+    },
+    "image": {
+      "width": 4080,
+      "height": 3072
+    },
+    "capture": {
+      "date_taken": "2025-02-05T00:16:04",
+      "camera": "Google Pixel 7 Pro",
+      "f_stop": 1.85,
+      "exposure_time_seconds": 0.01667,
+      "iso_speed": 137,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 6.81,
+      "max_aperture_apex": 1.78,
+      "metering_mode": "Center-weighted",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 24.0
+    }
+  }
+}

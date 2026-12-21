@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import type {categoryDetails} from '../../pages/guides/guideCatalog';
 
 export const Sidebar = styled.nav`
     --toggle-width: 2.125rem;
@@ -85,7 +86,7 @@ export const Sidebar = styled.nav`
     }
     .site-info > span { color: ${({theme}) => theme.colors.green}; border-color: currentColor; }
     .group, .toggle { font-weight: 600; }
-    .group span, .toggle span { font-size: .85rem; color: ${({theme}) => theme.colors.muted}; }
+    .group > :last-child > span:last-child, .toggle span { font-size: .85rem; color: ${({theme}) => theme.colors.muted}; }
     .toggle { display: none; }
     @media (max-width: 960px) {
         --toggle-width: 2.625rem;
@@ -94,6 +95,19 @@ export const Sidebar = styled.nav`
         padding: 0 .5rem;
         border-right: none;
         border-bottom: 1px solid ${({theme}) => theme.colors.border};
+        :root[data-guide] & {
+            position: sticky;
+            bottom: auto;
+            z-index: 5;
+            background: var(--paper);
+        }
+        :root[data-guide] & #guide-panel.open {
+            position: absolute;
+            inset: 100% 0 auto;
+            padding-inline: .5rem;
+            background: var(--paper);
+            border-bottom: 1px solid ${({theme}) => theme.colors.border};
+        }
         .toggle { display: flex; min-height: calc(var(--guide-toolbar-height) - 1px); }
         #guide-panel:not(.open) { display: none; }
         #guide-panel {
@@ -111,8 +125,8 @@ export const Sidebar = styled.nav`
     @media print { display: none; }
 `;
 
-export const PageRow = styled.div<{$colour?: string}>`
-    --row-colour: ${({$colour, theme}) => $colour ?? theme.colors.gold};
+export const PageRow = styled.div<{$colour?: string; $category?: ReturnType<typeof categoryDetails>['accent']}>`
+    --row-colour: ${({$colour, $category, theme}) => $colour ?? theme.colors[$category ?? 'gold']};
     --row-accent: color-mix(in srgb, var(--row-colour) ${({theme}) => theme.mode === 'dark' ? '68%, white' : '48%, black'});
     display: flex;
     border-radius: 6px;
@@ -129,7 +143,9 @@ export const PageRow = styled.div<{$colour?: string}>`
         padding-inline: 0;
         color: var(--row-accent);
     }
+    &.group { --row-accent: var(--row-colour); }
     &.group > button[aria-expanded] { color: inherit; }
+    &.group > :focus-visible { outline-color: var(--row-colour); }
     button[aria-expanded] svg { width: 22px; height: 22px; padding: 3px; border-radius: 4px; }
     button[aria-expanded=true] svg { transform: rotate(90deg); }
     @media (hover: hover) {

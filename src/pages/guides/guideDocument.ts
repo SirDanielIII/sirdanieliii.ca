@@ -32,6 +32,31 @@ export function isCustomGuideScript(src: string | null, content: string) {
     return !(content.includes('window.__CF$cv$params') && content.includes('/cdn-cgi/challenge-platform/'));
 }
 
+// Match the catalogue's guide-local images and its one shared homepage original.
+export function guideCoverPath(value: string | undefined) {
+    const path = value?.trim().replace(/^\.\//, '');
+    if (!path || path.includes('..')) return null;
+    if (path === '/SD_NAS.JPG' || /^photos\/[a-z0-9][\w. -]*\.(?:jpe?g|png|webp|avif|tiff?|gif|bmp)$/i.test(path)) return path;
+    return /^(?:[\w-]+\/)*[\w.-]+\.(?:webp|jpe?g|png|avif)$/i.test(path) ? path : null;
+}
+
+function addCover(main: HTMLElement, path: string | null) {
+    const header = main.querySelector(':scope > header');
+    if (!path || !header || header.querySelector('.photo')) return;
+
+    // Include the cover in reading order before collecting the viewer links.
+    // GuidePhotos supplies the preview and alt text when the catalogue arrives.
+    const link = main.ownerDocument.createElement('a');
+    link.className = 'photo';
+    link.setAttribute('href', path);
+    link.hidden = true;
+    const image = main.ownerDocument.createElement('img');
+    image.decoding = 'async';
+    link.append(image);
+    header.append(link);
+    return link;
+}
+
 export function readGuide(source: Document, path: string) {
     const main = source.querySelector<HTMLElement>('.guide-layout > main');
     // Independent sites with their own startup scripts need their normal browser lifecycle.
@@ -46,8 +71,9 @@ export function readGuide(source: Document, path: string) {
     const styles = Array.from(source.head.querySelectorAll(
         'style:not([data-styled], [data-vite-dev-id]), link[rel="stylesheet"]:not([href^="/guides/_shared/"])',
     ));
+    const coverLink = addCover(main, guideCoverPath(metadata.find(tag => tag.name === 'guide-cover')?.content));
     return {
-        path, main, sections, metadata, styles, title: source.title, lang: source.documentElement.lang || 'en',
+        path, main, sections, metadata, styles, coverLink, title: source.title, lang: source.documentElement.lang || 'en',
         photoLinks: Array.from(main.querySelectorAll<HTMLAnchorElement>('a.photo[href]')),
         colour: metadata.find(tag => tag.name === 'guide-colour')?.content,
     };
@@ -123,13 +149,15 @@ function useChapterUrl(guide: GuideDocument | null) {
             .map(el => ({id: el.id, label: el.querySelector('.section-number') ?? el}));
         if (!headings.length) return;
         const header = document.querySelector('.site-shell > header');
+        const menu = document.querySelector('.guide-layout > nav .toggle');
         let frame = 0;
         const update = () => {
             frame = 0;
             if (window.location.pathname !== pathname || window.location.hash !== hash) return;
             const height = document.documentElement.clientHeight;
+            const top = Math.max(header?.getBoundingClientRect().bottom ?? 0, menu?.getBoundingClientRect().bottom ?? 0);
             const index = activeChapter(headings.map(({label}) => label.getBoundingClientRect().top),
-                header?.getBoundingClientRect().bottom ?? 0, height, window.scrollY,
+                top, height, window.scrollY,
                 document.documentElement.scrollHeight - height);
             const next = index < 0 ? '' : '#' + encodeURIComponent(headings[index].id);
             if (next !== hash) {
@@ -203,6 +231,7 @@ export function useArticle(guide: GuideDocument | null) {
 
     useChapterUrl(guide);
 
+    // Use the reader for links between guides so Back restores the original article.
     useLayoutEffect(() => {
         if (!guide) return;
         const followLink = (event: MouseEvent) => {
@@ -211,8 +240,7 @@ export function useArticle(guide: GuideDocument | null) {
             if (!link || link.target || link.hasAttribute('download') || link.origin !== location.origin) return;
             if (link.pathname === location.pathname || !/^\/guides\/(?:[a-z0-9-]+\/)*(?:index\.html)?$/.test(link.pathname)) return;
             event.preventDefault();
-            const hash = link.dataset.guideSection ? '#' + encodeURIComponent(link.dataset.guideSection) : link.hash;
-            void navigate(link.pathname + link.search + hash);
+            void navigate(link.pathname + link.search + link.hash);
         };
         guide.main.addEventListener('click', followLink);
         return () => { guide.main.removeEventListener('click', followLink); };

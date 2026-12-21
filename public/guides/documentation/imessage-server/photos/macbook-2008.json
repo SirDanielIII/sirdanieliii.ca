@@ -1,0 +1,31 @@
+{
+  "filename": "macbook-2008.jpg",
+  "preview_filename": "previews/preview-macbook-2008.webp",
+  "title": "My first MacBook",
+  "description": "Ms. Christie gave me this 13-inch MacBook in the fall of 2018. I used it as my iMessage server until 2023.",
+  "alt": "The open aluminium 2008 MacBook on my desk, with the screen off.",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 2922979
+    },
+    "image": {
+      "width": 3072,
+      "height": 4080
+    },
+    "capture": {
+      "date_taken": "2023-12-17T18:53:40-05:00",
+      "camera": "Google Pixel 7",
+      "f_stop": 1.85,
+      "exposure_time_seconds": 0.025,
+      "iso_speed": 174,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 6.81,
+      "max_aperture_apex": 1.78,
+      "metering_mode": "Center-weighted",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 24.0
+    }
+  }
+}

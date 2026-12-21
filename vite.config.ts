@@ -29,12 +29,10 @@ export default defineConfig({
         {
             name: 'guide-directories',
             configureServer(server) {
-                server.middlewares.use((req, res, next) => {
-                    // Keep one module URL for React Fast Refresh and the initial import.
-                    if (req.url === '/guides/_shared/site.js') {
-                        res.setHeader('Content-Type', 'text/javascript')
-                        res.end('import "/src/pages/guides/site.tsx"')
-                        return
+                server.middlewares.use((req, _res, next) => {
+                    // Let Vite transform the development entry and attach its hot-update client.
+                    if (req.url?.split('?')[0] === '/guides/_shared/site.js') {
+                        req.url = req.url.replace('/guides/_shared/site.js', '/src/pages/guides/site.dev.ts')
                     }
                     next()
                 })
