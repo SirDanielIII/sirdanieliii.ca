@@ -1,74 +1,70 @@
 {
   "title": "Devil’s Reach",
-  "description": "A time-traveling Western mystery that blends 2D platforming with 2.5D top-down exploration.",
+  "description": "Devil’s Reach is a Western mystery adventure that blends 2D platforming, top-down exploration, and environmental puzzles.",
   "tags": ["Video Game", "Unity", "C#", "Platformer", "Puzzle"],
-  "version": "1.0.0",
-  "lastUpdated": "2024-04-06",
+  "version": "1.0.2",
+  "lastUpdated": "2026-12-22",
   "thumbnail": "icon.png",
   "thumbnailAlt": "Abigail smiling under a teal knit hat.",
   "showThumbnailBackground": false,
   "actions": {
-    "download": "Devils_Reach-1.0.0_win64.zip",
+    "download": "https://github.com/SirDanielIII/DevilsReach/releases/download/v1.0.2/Devils_Reach-1.0.2_win64.zip",
     "github": "https://github.com/SirDanielIII/DevilsReach"
   },
   "window": {
     "embed": "embed/index.html",
     "paragraphs": [
-      "A mystical artifact lets Abigail see the ghost town as it was a century ago. Use clues from the past to solve puzzles in the present."
+      "While exploring an abandoned frontier town, Abigail uncovers visions of its past, tracing its downfall to a young boy and a mysterious compass. As she pieces together the truth, she discovers the sinister connection between the compass and a ruthless gunslinger."
     ],
     "controlGroups": {
       "Movement": {
-        "Move left": "A or ←",
-        "Move right": "D or →",
-        "Move up (top-down)": "W or ↑",
-        "Move down (top-down)": "S or ↓",
+        "Walk left": "A or ←",
+        "Walk right": "D or →",
+        "Hold to sprint": "Left Shift",
         "Jump": "Space",
-        "Sprint": "Left Shift",
-        "Switch views in a transition zone": "R",
-        "Pause or resume": "Esc"
+        "Move in caves": "WASD or Arrow keys",
+        "Enter or exit caves, use pads": "R"
       },
-      "Chapel Light Puzzle": {
-        "Move left / right": "A / D",
-        "Grab or release the spotlight": "Left Ctrl or Left Click",
-        "Rotate the spotlight": "Z / X",
-        "Look out the window": "R"
-      },
-      "Saloon Bottle Puzzle": {
-        "Break a bottle": "Left Click",
-        "View left / right shelves": "A / D",
-        "Return to front view": "R",
-        "Reset bottles": "Space"
-      },
-      "Menus and Cutscenes": {
+      "Game": {
         "Advance dialogue": "Space",
-        "Select a menu option": "Left Click",
-        "Dismiss instructions": "Left Click",
-        "Continue after solving a puzzle": "Left Click",
-        "Open or close the pause menu": "Esc"
+        "Pause or resume": "Esc",
+        "Toggle fullscreen": "F11 or Alt + Enter"
+      },
+      "Chapel": {
+        "Tap to grab or release the light": "F",
+        "Walk to move the spotlight": "A / D",
+        "Hold to turn counterclockwise": "Q",
+        "Hold to turn clockwise": "E",
+        "Look outside or back inside": "R"
+      },
+      "Saloon": {
+        "Move one view left or right": "A / D",
+        "Break a bottle from the front": "Click",
+        "Reset all bottles": "Space"
       }
     },
     "note": "Made for CISC 226 Game Design at Queen’s University (Winter 2024)."
   },
   "colors": {
     "light": {
-      "title": "#814023",
-      "version": "#945023",
-      "background": "#FFF5E2",
-      "description": "#38271E",
-      "accent": "#305F5A",
-      "border": "#D78B52",
-      "tagBackground": "#C8E2DB",
-      "tagText": "#193F3C"
+      "title": "#234F4D",
+      "version": "#785F49",
+      "background": "#EDF6F3",
+      "description": "#1A161E",
+      "accent": "#30625F",
+      "border": "#659C9C",
+      "tagBackground": "#E3E1BD",
+      "tagText": "#34382B"
     },
     "dark": {
-      "title": "#FFBA74",
-      "version": "#F1A364",
-      "background": "#291A20",
-      "description": "#FFEAD4",
-      "accent": "#A2D6CF",
-      "border": "#995632",
-      "tagBackground": "#345B59",
-      "tagText": "#E6FFFA"
+      "title": "#A0D2CE",
+      "version": "#F4C69C",
+      "background": "#1A161E",
+      "description": "#F4EFEA",
+      "accent": "#CDC999",
+      "border": "#739C98",
+      "tagBackground": "#34382B",
+      "tagText": "#E3E1BD"
     }
   }
 }

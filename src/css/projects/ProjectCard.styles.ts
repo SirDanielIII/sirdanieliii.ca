@@ -28,7 +28,6 @@ export const Card = styled.article<{ $palette: CardPalette }>`
     overflow: clip;
     border: clamp(3px, 0.3vw, 5px) solid ${({$palette}) => $palette.border};
     background: ${({$palette}) => $palette.background};
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.18);
 `;
 
 export const artworkGeometry = css`
