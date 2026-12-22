@@ -77,6 +77,17 @@ function enhanceGuide(main) {
     formatGuideDate(main.querySelector(':scope > header .byline time'));
     prepareGuideLinks(main);
 
+    const dialog = main.querySelector('dialog[data-service-map]');
+    const link = dialog?.closest('figure')?.querySelector('a.ai-explore');
+    if (link && !enhanced.has(dialog)) {
+        // The full-size diagram can mount before the surrounding page finishes loading.
+        enhanced.add(dialog);
+        const url = link.href;
+        void import('/guides/_shared/service-map.js')
+            .then(({mountServiceMap}) => mountServiceMap(main, dialog, link, url))
+            .catch(() => { /* Both links still open the standalone map. */ });
+    }
+
     for (const link of main.querySelectorAll('a[data-guide-table]')) {
         void loadGuideTable(link);
     }

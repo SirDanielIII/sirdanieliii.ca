@@ -327,10 +327,8 @@ command:
                 (Qwen4) and <strong>Homelab</strong> (Bonsai) just by changing
                 the model name. If I ever need to change either server's
                 address, model settings, or API key, I only have to do it in LiteLLM.
-                It also allows me to declare each model's capabilities such as
-                context length, vision, function calling, reasoning, etc. This is useful,
-                because it can be queried through the <code>/model_group/info</code>
-                endpoint and used in... let's say, <em>an AI Status website</em> (definitely not foreshadowing).
+                I can also specify each model’s context length and whether
+                it supports things like vision, function calling and reasoning.
             </p>
 
             <h3 id="failover">Why I Added an "Auto" Endpoint</h3>
@@ -384,6 +382,38 @@ general_settings:
             <p>
                 Health checks run every 10 seconds, so the homelab will pick up new requests when the desktop is down.
                 However, an in-flight reply that started on the desktop still has to be regenerated if it goes down.
+            </p>
+
+            <h3 id="status">My AI Status Page</h3>
+
+            <p>
+                Say I’m on my laptop and I want a coding agent to go through
+                150,000 tokens’ worth of source code. That’ll fit quite
+                comfortably in Qwen4’s context window, but it’s too much for
+                Auto. So I’d have to select Desktop, at which point it’d be
+                nice to know whether I actually left Basalt running. 😅
+            </p>
+
+            <p>
+                Conveniently enough, LiteLLM already knows the answer.
+                I put together a little React site at <code>/status/</code>
+                where my brother, my friends and I can see whether LiteLLM
+                is up, which models are available and which one Auto would
+                try first.
+            </p>
+
+            <p>
+                To keep my API key on SD_NAS, I wrote a PHP script that
+                queries LiteLLM for me. It even pulls the model names and
+                context lengths from <code>/health</code> and
+                <code>/model/info</code>, so I don’t have to hard-code them
+                into the site.
+            </p>
+
+            <p>
+                The page checks for updates every 30 seconds, but I cache the
+                results for a minute. Auto can switch over to Bonsai before
+                the page catches up.
             </p>
 
             <h2 id="frontend">Choosing a Frontend</h2>
@@ -494,196 +524,53 @@ general_settings:
                 Everyone else just picks a model from the dropdown.
             </p>
 
-            <h3 id="presets">Setting context and file limits in LibreChat</h3>
+            <h3 id="mcp">What are MCP servers and why are they useful?</h3>
 
             <p>
-                LibreChat saves the conversation on SD_NAS, so I can keep
-                chatting in the same thread when <a href="#failover">Auto</a>
-                switches to Bonsai. I set <code>maxContextTokens</code> and
-                <code>fileTokenLimit</code> for each preset in
-                <code>librechat.yaml</code>. When I need
-                Qwen4’s full context window, I select Desktop.
-            </p>
-
-            <table class="ai-limits" aria-label="LibreChat presets and token limits">
-                <thead>
-                <tr>
-                    <th scope="col">Preset</th>
-                    <th scope="col">Model</th>
-                    <th scope="col">Context (tokens)</th>
-                    <th scope="col">Tokens per file</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr><th scope="row">Auto</th><td>Qwen4 with Bonsai as fallback</td><td>98,304</td><td>70,000</td></tr>
-                <tr><th scope="row">Desktop</th><td>Qwen4 only</td><td>1,048,576</td><td>500,000</td></tr>
-                <tr><th scope="row">Homelab</th><td>Bonsai only</td><td>98,304</td><td>70,000</td></tr>
-                </tbody>
-            </table>
-
-            <h3 id="mcp">How do I give my models access to tools?</h3>
-
-            <p>
-                LibreChat tells the model which tools are available and what
-                arguments they take. When the model needs a tool, it asks
-                LibreChat to run it. That’s <strong>tool calling</strong>.
-            </p>
-
-            <figure class="ai-tool-call">
-                <figcaption>How web search works on SD_NAS</figcaption>
-                <ol>
-                    <li><strong>Qwen4 or Bonsai</strong>Writes a search query and sends it to LibreChat.</li>
-                    <li><strong>LibreChat</strong>Passes the query to SearXNG, which combines results from several search engines.</li>
-                    <li><strong>Back to the model</strong>LibreChat uses Keenable to fetch the selected pages and returns the relevant passages to the model.</li>
-                </ol>
-            </figure>
-
-            <p>
-                In <code>librechat.yaml</code>, I set the SearXNG address under
-                <code>webSearch</code> to <code>http://searxng:8080</code>.
+                Say I ask Qwen4 to make me a formula sheet for an exam. It can
+                write the whole thing in LaTeX, but I’d much rather download a
+                PDF than copy the code into a text editor, compile it myself and
+                paste any errors back into the chat.
             </p>
 
             <p>
-                For tools like Playwright, I use the
-                <a href="https://modelcontextprotocol.io/">Model Context Protocol (MCP)</a>.
-                LibreChat acts as the <strong>MCP client</strong>, asking each
-                <strong>MCP server</strong> which tools it offers and passing
-                requests and results between the server and the model.
+                An <a href="https://modelcontextprotocol.io/docs/learn/server-concepts">MCP server</a>
+                is a program that makes tools available to applications like
+                LibreChat through the Model Context Protocol (MCP). In my case,
+                one of those tools is a LaTeX compiler running on SD_NAS.
+                Qwen4 can ask LibreChat to compile the document, read any
+                errors the compiler returns and have another go at it.
             </p>
-
-            <details class="ai-extra-info">
-                <summary>How I connected Playwright to LibreChat</summary>
-                <p>
-                    I put Playwright and LibreChat’s API container on the
-                    <code>sdnas_ai_browser</code> network, then allowed Playwright’s
-                    address and registered it in <code>librechat.yaml</code>.
-                </p>
-                <pre><code>mcpSettings:
-  allowedAddresses:
-    - "playwright:8931"
-
-mcpServers:
-  sdnas_ai_browser:
-    title: "Browser Automation"
-    type: streamable-http
-    url: "http://playwright:8931/mcp"
-    requiresOAuth: false</code></pre>
-                <p>
-                    I added <code>sdnas_ai_browser</code> and <code>sdnas_ai_context7</code>
-                    to each preset’s <code>mcpServers</code> list so Playwright and
-                    Context7 are selected by default. To apply the changes, I
-                    recreate just the API container.
-                </p>
-                <pre><code>docker compose -f compose-librechat.yml up -d --no-deps --force-recreate api</code></pre>
-            </details>
-
-            <h3 id="features">LibreChat features and MCP servers</h3>
 
             <p>
-                I use <code>compose-mcp-servers.yml</code> to start my three
-                local MCP servers (Playwright, LaTeX and Blender) alongside
-                SearXNG, Speaches and NexusOCR. GitHub and Context7 host
-                their own MCP servers.
+                What I particularly like about MCP is that each server tells
+                LibreChat which tools it offers and how to use them. Once I’ve
+                connected a server to LibreChat, I can use its tools with
+                both Qwen4 and Bonsai.
             </p>
 
-            <figure class="ai-features" aria-labelledby="features">
-                <div class="ai-feature-columns">
-                    <div>
-                        <h4>LibreChat features</h4>
-                        <ul>
-                            <li id="web-search">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
-                                </svg>
-                                <span><strong>Web search</strong>SearXNG finds results and Keenable fetches the pages.</span>
-                            </li>
-                            <li id="voice">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <rect x="9" y="2" width="6" height="13" rx="3"/>
-                                    <path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/>
-                                </svg>
-                                <span><strong>Voice</strong>Speaches uses Faster Whisper to transcribe speech and Kokoro to read replies aloud.</span>
-                            </li>
-                            <li id="pdfs">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M14 2H5v20h14V7zM14 2v6h5M9 12h6m-6 4h4"/>
-                                </svg>
-                                <span><strong>PDF attachments</strong>HAProxy sends each PDF to one of four NexusOCR workers to extract the text.</span>
-                            </li>
-                            <li id="downloads">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <rect x="2" y="4" width="20" height="16" rx="2"/>
-                                    <path d="m6 9 3 3-3 3m7 0h5"/>
-                                </svg>
-                                <span><strong>Run Code</strong>Code Interpreter runs scripts in a KVM virtual machine and returns files to the chat.</span>
-                            </li>
-                            <li id="projects">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 11h18"/>
-                                </svg>
-                                <span><strong>Projects and file search</strong>LibreChat uses BGE and pgvector to find passages in uploaded files that match the question.</span>
-                            </li>
-                            <li id="memories">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5z"/>
-                                </svg>
-                                <span><strong>Memory</strong>MongoDB stores saved memories separately for each account.</span>
-                            </li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h4>MCP servers</h4>
-                        <ul>
-                            <li id="playwright">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <rect x="2" y="4" width="20" height="16" rx="2"/>
-                                    <path d="M2 9h20M6 6.5h.1m2.9 0h.1m1.9 6 5 2-2 1-1 2z"/>
-                                </svg>
-                                <span><strong>Playwright</strong>Controls Chromium on SD_NAS to browse pages, inspect the console and take screenshots.</span>
-                            </li>
-                            <li id="latex">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M19 7V4H5l8 8-8 8h14v-3"/>
-                                </svg>
-                                <span><strong>LaTeX</strong>Compiles TeX documents into PDFs on SD_NAS and returns the compiler output.</span>
-                            </li>
-                            <li id="blender">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/>
-                                </svg>
-                                <span><strong>Blender</strong>Creates, edits, renders and exports 3D models on SD_NAS.</span>
-                            </li>
-                            <li id="context7">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M6 9h2m-2 4h2m8-4h2m-2 4h2"/>
-                                </svg>
-                                <span><strong>Context7</strong>Retrieves documentation and code snippets for a specific library version.</span>
-                            </li>
-                            <li id="github">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="5" r="2.5"/>
-                                    <circle cx="6" cy="19" r="2.5"/><path d="M6 7.5v9M18 7.5C18 16 6 10 6 16"/>
-                                </svg>
-                                <span><strong>GitHub</strong>Provides read-only access to repositories, issues and pull requests using each person’s token.</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </figure>
+            <p>
+                LibreChat already supports web search and voice chat, although
+                I still had to set up the services behind them. I configured
+                all the features and MCP servers below in <code>librechat.yaml</code>,
+                including the two that Context7 and GitHub host themselves.
+            </p>
+
+            <a id="features" href="librechat-services.html">Open the LibreChat services and MCP servers diagram</a>
 
             <h2 id="apache">Serving LibreChat and the API with Apache2</h2>
 
             <p>
-                LibreChat can reach LiteLLM over Docker, but I also wanted to
-                use my models from my IDE. I published LiteLLM’s port 4000 on
-                SD_NAS’s loopback interface and added <code>/v1</code> to the
-                same Apache2 virtual host I use for LibreChat.
+                I wanted to use the same domain for LibreChat, my API and
+                the <a href="#status">AI status page</a>. I published
+                LiteLLM’s port 4000 on SD_NAS’s loopback interface and let
+                Apache2 handle HTTPS and route each request based on its path.
             </p>
 
             <p>
-                Apache redirects HTTP to HTTPS and handles TLS on port 443.
-                The first matching <code>ProxyPass</code> rule wins, so LibreChat’s
-                catch-all rule has to come last.
+                The order here matters. Apache uses the first matching
+                <code>ProxyPass</code> rule, so if I put LibreChat first,
+                it’d get every request.
             </p>
 
             <table class="ai-http" aria-label="Apache2 routing rules in configuration order">
@@ -691,61 +578,18 @@ mcpServers:
                 <tr><th scope="col">Path</th><th scope="col">Destination on SD_NAS</th><th scope="col">Routing rule</th></tr>
                 </thead>
                 <tbody>
-                <tr><th scope="row"><code>/status/</code></th><td>Status website</td><td>Bypass the proxy and serve the site through <code>Alias</code>.</td></tr>
+                <tr><th scope="row"><code>/status/</code></th><td>AI status page</td><td>Bypass the proxy and serve the site through <code>Alias</code>.</td></tr>
                 <tr><th scope="row"><code>/v1</code></th><td>LiteLLM at <code>127.0.0.1:4000</code></td><td>Keep the <code>/v1</code> prefix and bypass LibreChat.</td></tr>
                 <tr><th scope="row"><code>/</code></th><td>Nginx at <code>127.0.0.1:8082</code></td><td>Forward everything else through Nginx to LibreChat at <code>api:3080</code>.</td></tr>
                 </tbody>
             </table>
 
-            <details class="ai-extra-info">
-                <summary>My Apache2 reverse proxy configuration</summary>
-                <p>
-                    Apache forwards the original hostname and HTTPS scheme
-                    to both services over HTTP.
-                </p>
-                <pre><code>ProxyRequests Off
-ProxyPreserveHost On
-RequestHeader set X-Forwarded-Proto "https"
-
-ProxyPass "/status/" "!"
-ProxyPass "/status" "!"
-RedirectMatch 301 "^/status$" "/status/"
-Alias "/status/" "/SD_NAS/data/SERVER_RESOURCES/Websites/sd_nas-ai_status/"
-
-ProxyPass        "/v1" "http://127.0.0.1:4000/v1" timeout=600
-ProxyPassReverse "/v1" "http://127.0.0.1:4000/v1"
-
-ProxyPass        "/" "http://127.0.0.1:8082/" upgrade=websocket timeout=600
-ProxyPassReverse "/" "http://127.0.0.1:8082/"</code></pre>
-                <p>
-                    The alias points to the contents of Vite’s <code>dist</code>
-                    directory. I redirect <code>/status</code> to
-                    <code>/status/</code> so relative URLs resolve correctly.
-                </p>
-            </details>
-
-            <details class="ai-extra-info">
-                <summary>Chat upload limits</summary>
-                <table class="ai-http" aria-label="Upload limits for chat attachments">
-                    <thead><tr><th scope="col">Service</th><th scope="col">What it limits</th></tr></thead>
-                    <tbody>
-                    <tr><th scope="row">Apache2</th><td>6 GiB per request to <code>/api/files</code>, including overhead</td></tr>
-                    <tr><th scope="row">Nginx</th><td>520 MiB per request body (<code>client_max_body_size 520m</code>)</td></tr>
-                    <tr><th scope="row">LibreChat</th><td>Up to 20 files totalling 512 MiB for my LiteLLM and agent uploads</td></tr>
-                    <tr><th scope="row">NexusOCR</th><td>128 MiB per PDF</td></tr>
-                    </tbody>
-                </table>
-                <p>
-                    LibreChat applies the preset’s <a href="#presets">token limit</a>
-                    after extracting the text.
-                </p>
-            </details>
-
             <h3 id="junie">Connecting JetBrains Junie</h3>
 
             <p>
-                I configured <a href="https://junie.jetbrains.com/">Junie</a>
-                to use LiteLLM as an OpenAI-compatible provider.
+                With <code>/v1</code> pointing to LiteLLM, I could use my
+                local models in <a href="https://junie.jetbrains.com/">JetBrains Junie</a>
+                by adding an OpenAI-compatible provider with the following settings.
             </p>
 
             <dl class="ai-routes-list">
@@ -755,22 +599,12 @@ ProxyPassReverse "/" "http://127.0.0.1:8082/"</code></pre>
             </dl>
 
             <p>
-                Junie bypasses LibreChat’s preset limits, so I have to keep
-                Auto requests within 98,304 tokens myself.
+                Junie talks directly to LiteLLM, so I have to keep
+                <a href="#failover">Auto</a> requests within Bonsai’s
+                98,304-token context window on Junie’s end.
             </p>
 
-            <h3 id="status">The AI status website</h3>
-
-            <p>
-                My React site at <code>/status/</code> shows which servers are
-                online and which one Auto prefers. The browser polls
-                <code>/status/api/status.php</code> every 30 seconds by default.
-                PHP keeps my API key on SD_NAS and caches LiteLLM’s
-                <code>/health</code> response for a minute, so the page can
-                lag behind a switch.
-            </p>
-
-            <h2 id="setup">Infrastructure overview</h2>
+            <h2 id="setup">Infrastructure Overview</h2>
 
             <figure class="ai-map" id="architecture" aria-label="Local AI infrastructure and LiteLLM model routes">
                 <div class="ai-flow">
@@ -839,10 +673,10 @@ ProxyPassReverse "/" "http://127.0.0.1:8082/"</code></pre>
                                     <strong>LiteLLM</strong>
                                     <span>Routing</span>
                                 </div>
-                                <span class="ai-call ai-status" role="img" aria-label="The status site queries LiteLLM for backend health"></span>
+                                <span class="ai-call ai-status" role="img" aria-label="The PHP script queries LiteLLM for model availability and context lengths"></span>
                                 <div class="ai-status">
-                                    <strong>Status<span class="ai-extra"> Site</span></strong>
-                                    <span>Health Checkup</span>
+                                    <strong>PHP</strong>
+                                    <span>Status API</span>
                                 </div>
                             </div>
                         </div>
@@ -856,25 +690,17 @@ ProxyPassReverse "/" "http://127.0.0.1:8082/"</code></pre>
                             </div>
                             <div class="ai-tools" role="group" aria-label="LibreChat tools">
                                 <div class="ai-services">
-                                    <strong>LibreChat Services</strong>
-                                    <dl>
-                                        <dt>Web Search</dt><dd>SearXNG + Keenable</dd>
-                                        <dt>Voice</dt><dd>Speaches</dd>
-                                        <dt>PDFs</dt><dd>NexusOCR</dd>
-                                        <dt>Run Code</dt><dd>Code Interpreter</dd>
-                                        <dt>File Search</dt><dd>BGE + pgvector</dd>
-                                        <dt>Memory</dt><dd>MongoDB</dd>
-                                    </dl>
+                                    <strong>Native Services</strong>
                                 </div>
                                 <div class="ai-mcp">
                                     <strong>MCP Servers</strong>
-                                    <dl>
-                                        <dt>SD_NAS</dt>
-                                        <dd>Playwright, LaTeX, Blender</dd>
-                                        <dt>Hosted</dt>
-                                        <dd>GitHub, Context7</dd>
-                                    </dl>
                                 </div>
+                                <a class="ai-explore" href="librechat-services.html">
+                                    Explore tools
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/>
+                                    </svg>
+                                </a>
                             </div>
                             <div class="ai-models ai-lanes" role="group" aria-label="LiteLLM model names and context limits">
                                 <div class="ai-pc">
@@ -903,34 +729,112 @@ ProxyPassReverse "/" "http://127.0.0.1:8082/"</code></pre>
                             </div>
                             <div class="ai-machines">
                                 <div class="ai-pc">
-                                    <svg viewBox="0 0 76 54" aria-hidden="true">
-                                        <rect x="2" y="5" width="48" height="35" rx="3"/>
-                                        <path d="M3 33h46M22 40l-2 9m10-9 2 9M13 49h26M18 17l-5 4 5 4m14-8 5 4-5 4m-5-11-4 14"/>
-                                        <rect x="56" y="2" width="18" height="47" rx="2.5"/>
-                                        <path d="M60 9h10m-10 5h6M59 49v2m12-2v2"/>
-                                        <circle cx="65" cy="38" r="4"/>
+                                    <svg viewBox="0 0 80 40" aria-hidden="true">
+                                        <defs>
+                                            <g id="astral-fan">
+                                                <circle r="10"/>
+                                                <path id="gpu-blades" d="M0 0Q-3-3 0-5M0 0Q2-4 5-1.6M0 0Q4 1 3 4M0 0Q.7 4-3 4M0 0Q-4 2-5-1.6"/>
+                                            </g>
+                                        </defs>
+                                        <path d="M1 3h5v35M6 8l4-4h64l4 4v22l-4 4H10l-4-4ZM16 34v4h5v-4m4 0v4h17v-4"/>
+                                        <use href="#astral-fan" x="19" y="19"/>
+                                        <use href="#astral-fan" transform="translate(42 19) scale(-1 1)"/>
+                                        <use href="#astral-fan" x="65" y="19"/>
                                     </svg>
-                                    <div>
-                                        <a href="https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound-Basalt">Qwen4-35B-A3B</a>
-                                        <span>RTX 5090</span>
-                                    </div>
+                                    <strong>RTX 5090</strong>
                                 </div>
                                 <div class="ai-nas">
-                                    <svg viewBox="0 0 52 36" aria-hidden="true">
-                                        <rect x="4" y="5" width="46" height="24" rx="3"/>
-                                        <path d="M1 2h3v30M12 29v4h22v-4M39 29v4h4v-4"/>
-                                        <circle cx="16" cy="17" r="8"/>
-                                        <circle cx="38" cy="17" r="8"/>
-                                        <path d="M13 14q3 0 3 3t3 3m-6 0q0-3 3-3t3-3m16 0q3 0 3 3t3 3m-6 0q0-3 3-3t3-3"/>
+                                    <svg viewBox="0 0 64 40" aria-hidden="true">
+                                        <defs>
+                                            <g id="arc-fan">
+                                                <circle r="9"/>
+                                                <use href="#gpu-blades"/>
+                                            </g>
+                                        </defs>
+                                        <path d="M1 6h5v31M16 31v4h5v-4m4 0v4h17v-4"/>
+                                        <rect x="6" y="7" width="56" height="24" rx="4"/>
+                                        <use href="#arc-fan" x="21" y="19"/>
+                                        <use href="#arc-fan" x="47" y="19"/>
                                     </svg>
-                                    <div>
-                                        <a href="https://huggingface.co/kelsey1337/Ternary-Bonsai-2.5-27B-Uncensored-MTP-GGUF">Bonsai 2.5 27B</a>
-                                        <span>Arc B580</span>
-                                    </div>
+                                    <strong>Arc B580</strong>
                                 </div>
                             </div>
                         </div>
                     </div>
+
+                    <details class="ai-boot" id="docker">
+                        <summary>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 2v10M6.5 5a9 9 0 1 0 11 0"/>
+                            </svg>
+                            <span>Startup Order on SD_NAS</span>
+                            <svg class="ai-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="m5 9 7 7 7-7"/>
+                            </svg>
+                        </summary>
+                        <p>
+                            I split my local AI setup into five Docker Compose projects.
+                            That way, I can try out a new build of llama.cpp without
+                            interrupting anyone using the Desktop preset.
+                        </p>
+                        <p>
+                            When I reboot SD_NAS, my
+                            <a href="/guides/documentation/sd-nas/#startup"><code>boot_script.sh</code></a>
+                            creates the <code>localai</code> and <code>sdnas_code</code>
+                            networks if they don’t already exist. It then runs
+                            <code>docker compose config --quiet</code> on each project
+                            before starting them in the following order.
+                        </p>
+                        <ol role="list" aria-label="Docker Compose startup order">
+                            <li class="ai-nas">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect x="2" y="5" width="20" height="13" rx="2"/>
+                                    <circle cx="7.5" cy="11.5" r="3"/>
+                                    <circle cx="16.5" cy="11.5" r="3"/>
+                                    <path d="M5 18v2h12v-2M20 18v2"/>
+                                </svg>
+                                <strong>llama.cpp</strong>
+                                <span>Runs the homelab model on the Arc B580.</span>
+                            </li>
+                            <li class="ai-local-tools">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M14.4 4.1a5.5 5.5 0 0 1 5-.9l-3.6 3.6 1.4 2.4 3.7-3.6a5.5 5.5 0 0 1-6.8 7L6 20.7a2.1 2.1 0 0 1-3-3l8.2-8.2a5.5 5.5 0 0 1 3.2-5.4Z"/>
+                                </svg>
+                                <strong>Tools</strong>
+                                <span>Starts the local services and MCP servers.</span>
+                            </li>
+                            <li class="ai-api">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M3 12h4c6 0 4-7 10-7h4m-4-3 4 3-4 3M7 12c6 0 4 7 10 7h4m-4-3 4 3-4 3"/>
+                                    <circle cx="3.5" cy="12" r="1.5"/>
+                                </svg>
+                                <strong>LiteLLM</strong>
+                                <span>Routes requests to my desktop or SD_NAS.</span>
+                            </li>
+                            <li class="ai-sandbox">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect x="2" y="4" width="20" height="16" rx="2.5"/>
+                                    <path d="m6 9 3 3-3 3m6 0h5"/>
+                                </svg>
+                                <strong>Code Interpreter</strong>
+                                <span>Starts the API and the KVM sandbox.</span>
+                            </li>
+                            <li class="ai-chat">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9l-5 3v-3.8A3 3 0 0 1 3 15V7a3 3 0 0 1 3-3Z"/>
+                                    <path d="M8 11h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.4"/>
+                                </svg>
+                                <strong>LibreChat</strong>
+                                <span>Connects the chat interface to the other services.</span>
+                            </li>
+                        </ol>
+                        <p>
+                            I use <code>--wait --wait-timeout 240</code> to give Tools
+                            and Code Interpreter up to four minutes each to come online.
+                            I start LibreChat last because five of the Docker networks
+                            it needs don’t exist until the Tools project creates them.
+                        </p>
+                    </details>
 
                     <details>
                         <summary>
@@ -946,40 +850,46 @@ ProxyPassReverse "/" "http://127.0.0.1:8082/"</code></pre>
                             </svg>
                         </summary>
                         <p>
-                            LibreChat’s API container joins nine Docker networks.
-                            I can reach each service by name without publishing
-                            a port on SD_NAS for every tool. I marked the five
-                            <code>sdnas_ai_*</code> networks as <code>external</code>
-                            in <code>compose-librechat.override.yml</code> because
-                            the tools project creates them.
+                            By the time I’d finished hooking everything up,
+                            LibreChat’s API container was on nine different
+                            Docker networks. 😅 I marked the five that Tools
+                            creates (<code>sdnas_ai_*</code>) as <code>external</code>
+                            in <code>compose-librechat.override.yml</code> so
+                            Compose knows to join the existing networks.
+                        </p>
+                        <p>
+                            The nice thing about sharing a network with Playwright,
+                            for example, is that I can point LibreChat at
+                            <code>http://playwright:8931/mcp</code> without having
+                            to publish port 8931 on SD_NAS.
                         </p>
                         <dl>
                             <dt><code>default</code></dt>
                             <dd>Nginx forwards API requests to <code>api:3080</code>.</dd>
 
                             <dt><code>localai</code></dt>
-                            <dd>LiteLLM at <code>litellm:4000</code> reaches Bonsai over Docker and my desktop over the LAN.</dd>
+                            <dd>LibreChat sends prompts to <code>litellm:4000</code>. LiteLLM reaches llama.cpp on this network and Basalt over my LAN.</dd>
 
                             <dt><code>sdnas_code</code></dt>
-                            <dd>The Code Interpreter API at <code>sdnas-code-api</code> passes scripts to the sandbox runner.</dd>
+                            <dd>Code Interpreter’s API, <code>sdnas-code-api</code>, passes scripts along to the sandbox.</dd>
 
                             <dt><code>project_api</code></dt>
-                            <dd>For file searches, <code>rag_api</code> reaches BGE and PostgreSQL over <code>project_vectors</code>.</dd>
+                            <dd>To search my files, <code>rag_api</code> connects to BGE and PostgreSQL over <code>project_vectors</code>.</dd>
 
                             <dt><code>sdnas_ai_search</code></dt>
-                            <dd>Search queries go to <code>searxng:8080</code>.</dd>
+                            <dd>Web searches go to <code>searxng:8080</code>.</dd>
 
                             <dt><code>sdnas_ai_browser</code></dt>
-                            <dd>Playwright accepts MCP requests at <code>playwright:8931/mcp</code>.</dd>
+                            <dd>LibreChat uses the Playwright MCP server to control Chromium on SD_NAS.</dd>
 
                             <dt><code>sdnas_ai_speech</code></dt>
-                            <dd>Speech recognition and text-to-speech share <code>speaches:8000</code>.</dd>
+                            <dd>For voice chats, <code>speaches:8000</code> transcribes what I say and reads the replies aloud.</dd>
 
                             <dt><code>sdnas_ai_ocr</code></dt>
-                            <dd>HAProxy at <code>ocr-queue</code> distributes PDFs to NexusOCR workers on <code>sdnas_ai_ocr_workers</code>.</dd>
+                            <dd>When I attach a PDF, HAProxy at <code>ocr-queue</code> sends it to one of four NexusOCR workers on <code>sdnas_ai_ocr_workers</code>.</dd>
 
                             <dt><code>sdnas_ai_tools</code></dt>
-                            <dd>The Nginx gateway <code>tools-gateway</code> routes MCP calls to LaTeX on <code>sdnas_ai_tex</code> or Blender on <code>sdnas_ai_render</code>.</dd>
+                            <dd>My Nginx container, <code>tools-gateway</code>, forwards MCP requests to LaTeX on <code>sdnas_ai_tex</code> or Blender on <code>sdnas_ai_render</code>.</dd>
                         </dl>
                     </details>
                     <a data-expand-diagram href="architecture.html">
@@ -990,45 +900,48 @@ ProxyPassReverse "/" "http://127.0.0.1:8082/"</code></pre>
                         Open the full diagram
                     </a>
                 </div>
+                <dialog class="ai-tools-dialog" data-service-map="features" aria-labelledby="tools-title" closedby="any">
+                    <form method="dialog">
+                        <strong id="tools-title">LibreChat services &amp; MCP servers</strong>
+                        <button type="submit" aria-label="Close service map" autofocus>
+                            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M6 6l12 12M6 18 18 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </button>
+                    </form>
+                </dialog>
                 <figcaption>
-                    Double-headed arrows show requests and replies. The dotted
-                    line marks <a href="#failover">Auto</a>’s preferred route to Qwen4.
+                    Two-way arrows show requests and replies. The dotted line
+                    marks <a href="#failover">Auto</a>’s preferred route to my desktop.
                 </figcaption>
             </figure>
 
-            <h3 id="docker">Starting everything on SD_NAS</h3>
+            <h3 id="code-interpreter">Working Around Active Bugs in Code Interpreter</h3>
 
             <p>
-                I split the services into five Docker Compose projects so I
-                can restart each independently. My <a href="#tools"><code>boot_script.sh</code></a>
-                creates <code>localai</code> and <code>sdnas_code</code> if needed,
-                then checks every Compose file with <code>docker compose config --quiet</code>
-                before starting any containers. LibreChat starts last because
-                it needs the networks the tools project creates.
-            </p>
-
-            <figure class="ai-boot">
-                <figcaption>Startup order on SD_NAS</figcaption>
-                <ol>
-                    <li>Bonsai</li>
-                    <li>Tools</li>
-                    <li>LiteLLM</li>
-                    <li>Code Interpreter</li>
-                    <li>LibreChat</li>
-                </ol>
-            </figure>
-
-            <p>
-                For the tools and Code Interpreter projects, I use
-                <code>--wait --wait-timeout 240</code> to give each up to
-                four minutes to come online.
+                It turns out that leaving Code Interpreter’s KVM sandbox
+                running 24/7 can be a bit of a pain. The
+                <a href="https://github.com/LibreChat-AI/code-interpreter/issues/378">virtual machine’s clock can drift</a>
+                far enough behind to cause it to reject perfectly valid
+                requests. There’s also a
+                <a href="https://github.com/LibreChat-AI/code-interpreter/issues/470">memory leak</a>
+                that gets worse with every network connection, including
+                the ones Docker makes just to check whether the sandbox
+                is still alive.
             </p>
 
             <p>
-                Code Interpreter’s sandbox runner can hang without exiting.
-                A systemd timer checks it every 30 seconds and restarts it if
-                Docker marks it unhealthy, waiting at least five minutes
-                between attempts.
+                On SD_NAS, I’ve had the sandbox stop responding while its
+                container was still running. Funnily enough, I’d almost
+                prefer it if the container just crashed. At least then
+                Docker would restart it for me. 😅
+            </p>
+
+            <p>
+                I got around this with a systemd timer that checks the
+                container’s health every 30 seconds. If Docker marks it
+                <code>unhealthy</code>, the container gets restarted
+                automatically. I leave at least five minutes between attempts.
             </p>
 
             <h2 id="final-thoughts">Final thoughts</h2>

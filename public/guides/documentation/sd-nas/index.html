@@ -288,7 +288,7 @@ ProxyTimeout 3610</code></pre>
             <h3>Bringing up the containers</h3>
             <p>Once the shared Docker networks are in place, the script runs <code>docker compose config --quiet</code> on all nine projects. That catches a malformed Compose file before the script starts the first project. If a container fails to start later on, the script records the failure and tries the remaining projects.</p>
 
-            <p>The first five projects make up my AI setup. Bonsai, the tools, LiteLLM and Code Interpreter come before LibreChat, since LibreChat joins networks that the other projects create. The script gives the tools and Code Interpreter up to four minutes each to come up. Then it starts LibreChat, followed by Jellyfin, Nextcloud, Penpot and Kept.</p>
+            <p>The first five projects make up my AI setup. I start llama.cpp, the tools, LiteLLM and Code Interpreter before LibreChat, since LibreChat joins networks that the other projects create. The script gives the tools and Code Interpreter up to four minutes each to come up. Then it starts LibreChat, followed by Jellyfin, Nextcloud, Penpot and Kept.</p>
 
             <h3>Ubuntu packages and Docker images</h3>
             <p>I use <a href="https://documentation.ubuntu.com/server/how-to/software/automatic-updates/"><code>unattended-upgrades</code></a> to install Ubuntu security updates automatically. Docker images have their own update process. At startup my script tries to pull fresh images for Jellyfin, Penpot and Kept. If the registry is unavailable, it tries the local copies. Nextcloud’s AIO master container handles updates for its own containers.</p>

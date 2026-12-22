@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en-CA" data-guide>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="guide-colour" content="#f50057">
+    <title>LibreChat services and MCP servers | Sir Daniel III</title>
+    <link rel="stylesheet" href="/guides/_shared/guide.css">
+    <link rel="stylesheet" href="/guides/_shared/diagram.css">
+    <link rel="stylesheet" href="index.css">
+    <script src="/guides/_shared/guide.js"></script>
+</head>
+<body>
+<main class="ai-guide service-sheet">
+    <nav><a href="./#features">← Back to guide</a></nav>
+    <h1>LibreChat services and MCP servers</h1>
+
+    <!-- The guide and infrastructure diagram both use this figure. -->
+    <figure class="ai-features" id="features">
+        <div class="ai-feature-columns" role="radiogroup" aria-label="My LibreChat setup">
+            <div class="ai-service-group">
+                <h4>LibreChat’s Native Services</h4>
+                <label id="web-search" class="ai-web-search">
+                    <input type="radio" name="ai-service" aria-describedby="web-search-info">
+                    <svg id="web-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+                    </svg>
+                    <span>Web search</span>
+                </label>
+                <div class="ai-service-info ai-web-search" id="web-search-info">
+                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#web-search-icon"/></svg>Web search</strong>
+                    <p>SearXNG finds results and Keenable fetches the pages.</p>
+                    <b>How I set it up</b>
+                    <p>I put SearXNG on the same Docker network as LibreChat, set its URL to <code>http://searxng:8080</code> under <code>webSearch</code> and configured Keenable as the scraper.</p>
+                </div>
+
+                <label id="voice" class="ai-voice">
+                    <input type="radio" name="ai-service" aria-describedby="voice-info">
+                    <svg id="voice-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="9" y="2" width="6" height="13" rx="3"/>
+                        <path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/>
+                    </svg>
+                    <span>Voice</span>
+                </label>
+                <div class="ai-service-info ai-voice" id="voice-info">
+                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#voice-icon"/></svg>Voice</strong>
+                    <p>Speaches uses Faster Whisper to transcribe speech and Kokoro to read replies aloud.</p>
+                    <b>How I set it up</b>
+                    <p>I set up Speaches on SD_NAS and pointed both speech settings at <code>speaches:8000</code>. I run both models on the CPU to leave the B580’s VRAM free for Bonsai.</p>
+                </div>
+
+                <label id="pdfs" class="ai-pdfs">
+                    <input type="radio" name="ai-service" aria-describedby="pdfs-info" checked>
+                    <svg id="pdfs-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 2H5v20h14V7zM14 2v6h5M9 12h6m-6 4h4"/>
+                    </svg>
+                    <span>PDF attachments</span>
+                </label>
+                <div class="ai-service-info ai-pdfs" id="pdfs-info">
+                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pdfs-icon"/></svg>PDF attachments</strong>
+                    <p>HAProxy sends each PDF to one of four NexusOCR workers to extract the text.</p>
+                    <b>How I set it up</b>
+                    <p>I put the OCR workers behind HAProxy and pointed LibreChat’s <code>ocr</code> setting at <code>ocr-queue</code>. This lets me process several PDFs at once.</p>
+                </div>
+
+                <label id="downloads" class="ai-downloads">
+                    <input type="radio" name="ai-service" aria-describedby="downloads-info">
+                    <svg id="downloads-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                        <path d="m6 9 3 3-3 3m7 0h5"/>
+                    </svg>
+                    <span>Run Code</span>
+                </label>
+                <div class="ai-service-info ai-downloads" id="downloads-info">
+                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#downloads-icon"/></svg>Run Code</strong>
+                    <p>Code Interpreter runs scripts in a KVM virtual machine and returns files to the chat.</p>
+                    <b>How I set it up</b>
+                    <p>I set up the Code Interpreter API on <code>sdnas_code</code> and connected it to a KVM sandbox so generated code runs separately from my personal files on SD_NAS.</p>
+                </div>
+
+                <label id="projects" class="ai-projects">
+                    <input type="radio" name="ai-service" aria-describedby="projects-info">
+                    <svg id="projects-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 11h18"/>
+                    </svg>
+                    <span>Projects and file search</span>
+                </label>
+                <div class="ai-service-info ai-projects" id="projects-info">
+                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#projects-icon"/></svg>Projects and file search</strong>
+                    <p>LibreChat uses BGE and pgvector to find passages in uploaded files that match the question.</p>
+                    <b>How I set it up</b>
+                    <p>I connected LibreChat to <code>rag_api</code>, set up BGE to generate embeddings on the CPU and enabled <code>pgvector</code> in PostgreSQL to store them.</p>
+                </div>
+
+                <label id="memories" class="ai-memories">
+                    <input type="radio" name="ai-service" aria-describedby="memories-info">
+                    <svg id="memories-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5z"/>
+                    </svg>
+                    <span>Memory</span>
+                </label>
+                <div class="ai-service-info ai-memories" id="memories-info">
+                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#memories-icon"/></svg>Memory</strong>
+                    <p>MongoDB stores saved memories separately for each account.</p>
+                    <b>How I set it up</b>
+                    <p>I enabled memory in LibreChat and used its existing MongoDB database. I didn’t have to set up a separate service for this one.</p>
+                </div>
+            </div>
+            <div class="ai-service-group">
+                <h4>MCP Servers</h4>
+                <label id="playwright" class="ai-playwright">
+                    <input type="radio" name="ai-service" aria-describedby="playwright-info">
+                    <svg id="playwright-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                        <path d="M2 9h20M6 6.5h.1m2.9 0h.1m1.9 6 5 2-2 1-1 2z"/>
+                    </svg>
+                    <span>Playwright</span> <small>SD_NAS</small>
+                </label>
+                <div class="ai-service-info ai-playwright" id="playwright-info">
+                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#playwright-icon"/></svg>Playwright</strong>
+                    <p>Controls Chromium on SD_NAS to browse pages, inspect the console and take screenshots.</p>
+                    <b>How I set it up</b>
+                    <p>I set up the Playwright MCP server with Chromium on SD_NAS and added it to my default tools in LibreChat.</p>
+                </div>
+
+                <label id="latex" class="ai-latex">
+                    <input type="radio" name="ai-service" aria-describedby="latex-info">
+                    <svg id="latex-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19 7V4H5l8 8-8 8h14v-3"/>
+                    </svg>
+                    <span>LaTeX</span> <small>SD_NAS</small>
+                </label>
+                <div class="ai-service-info ai-latex" id="latex-info">
+                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#latex-icon"/></svg>LaTeX</strong>
+                    <p>Compiles TeX documents into PDFs on SD_NAS and returns the compiler output.</p>
+                    <b>How I set it up</b>
+                    <p>I put a LaTeX compiler in a Docker container and used my Nginx gateway to connect LibreChat to the MCP server on <code>sdnas_ai_tex</code>.</p>
+                </div>
+
+                <label id="blender" class="ai-blender">
+                    <input type="radio" name="ai-service" aria-describedby="blender-info">
+                    <svg id="blender-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/>
+                    </svg>
+                    <span>Blender</span> <small>SD_NAS</small>
+                </label>
+                <div class="ai-service-info ai-blender" id="blender-info">
+                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#blender-icon"/></svg>Blender</strong>
+                    <p>Creates, edits, renders and exports 3D models on SD_NAS.</p>
+                    <b>How I set it up</b>
+                    <p>I set up Blender to render on the CPU without opening its graphical interface. My Nginx gateway forwards requests to its MCP server on <code>sdnas_ai_render</code>.</p>
+                </div>
+
+                <label id="context7" class="ai-context7" data-external>
+                    <input type="radio" name="ai-service" aria-describedby="context7-info">
+                    <svg id="context7-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M6 9h2m-2 4h2m8-4h2m-2 4h2"/>
+                    </svg>
+                    <span>Context7</span> <small>External</small>
+                </label>
+                <div class="ai-service-info ai-context7" id="context7-info">
+                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#context7-icon"/></svg>Context7</strong>
+                    <p>Retrieves documentation and code snippets for a specific library version.</p>
+                    <b>How I set it up</b>
+                    <p>I added Context7’s hosted MCP server to LibreChat and enabled it by default in all three presets.</p>
+                </div>
+
+                <label id="github" class="ai-github" data-external>
+                    <input type="radio" name="ai-service" aria-describedby="github-info">
+                    <svg id="github-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="5" r="2.5"/>
+                        <circle cx="6" cy="19" r="2.5"/><path d="M6 7.5v9M18 7.5C18 16 6 10 6 16"/>
+                    </svg>
+                    <span>GitHub</span> <small>External</small>
+                </label>
+                <div class="ai-service-info ai-github" id="github-info">
+                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#github-icon"/></svg>GitHub</strong>
+                    <p>Provides read-only access to repositories, issues and pull requests using each person’s token.</p>
+                    <b>How I set it up</b>
+                    <p>I connected LibreChat to GitHub’s hosted MCP server, restricted it to read-only access and had each person supply their own personal access token.</p>
+                </div>
+            </div>
+        </div>
+    </figure>
+</main>
+</body>
+</html>

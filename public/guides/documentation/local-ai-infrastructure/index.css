@@ -44,139 +44,225 @@
     .ai-guide .ai-tree { font-size: clamp(.69rem, 3.45vw, .83rem); padding: .7rem; }
 }
 
-/* Feature diagram and request flows */
-.ai-features, .ai-boot, .ai-tool-call {
+/* Carry each icon's accent from the infrastructure diagram into its detail panel.
+   Native services sit around cyan, MCP servers around violet and pink. */
+.ai-web-search { --service: var(--cyan); }
+.ai-voice { --service: light-dark(#22674e, #65d6ac); }
+.ai-pdfs { --service: light-dark(#235ea1, #82b8ff); }
+.ai-downloads { --service: light-dark(#484eaa, #a1abff); }
+.ai-projects { --service: light-dark(#006c68, #55d2cb); }
+.ai-memories { --service: light-dark(#106397, #66c4ff); }
+.ai-playwright { --service: light-dark(#933c84, #e69ad9); }
+.ai-latex { --service: light-dark(#794499, #d0a5f5); }
+.ai-blender { --service: light-dark(#a24320, #ff996f); }
+.ai-context7 { --service: var(--pink); }
+.ai-github { --service: var(--violet); }
+
+.ai-features {
     container-type: inline-size;
     margin: 1.5rem 0;
     font-size: 1rem;
     line-height: 1.5;
 }
-:is(.ai-boot, .ai-tool-call) figcaption {
-    margin-bottom: 1rem;
-    color: var(--ink);
-    font: 1.35rem/1.2 BRLNSR, sans-serif;
-}
 .ai-feature-columns {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(1rem, 3cqi, 2.2rem);
+    grid-template-columns: 1fr 1.25fr 1fr;
+    grid-auto-flow: dense;
+    gap: .65rem 3cqi;
 }
-.ai-feature-columns > div { --feature-colour: var(--cyan); }
-.ai-feature-columns > div + div { --feature-colour: var(--violet); }
+.ai-service-group {
+    display: contents;
+    --column: 1;
+    --branch: var(--cyan);
+    --wire: color-mix(in srgb, var(--branch) 70%, var(--paper));
+}
+.ai-service-group + .ai-service-group {
+    --column: 3;
+    --branch: var(--violet);
+}
 .ai-features h4 {
-    color: var(--feature-colour);
-    margin: 0;
-    padding-bottom: .5rem;
-    border-bottom: 2px solid;
-    font: 1.3rem/1.3 BRLNSR, sans-serif;
+    grid-column: var(--column);
+    margin: 0 0 .35rem;
+    color: var(--branch);
+    font: 1.35rem/1.3 BRLNSR, sans-serif;
 }
-.ai-features ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+.ai-features label {
+    grid-column: var(--column);
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    min-height: 3.5rem;
+    padding: .6rem .75rem;
+    background: light-dark(#fff, #1b1b1e);
+    border: 1px solid var(--line);
+    border-radius: .6rem;
+    color: var(--ink);
+    font-size: .96rem;
+    font-weight: 600;
+    cursor: pointer;
 }
-.ai-features li {
-    display: grid;
-    grid-template-columns: 1.45rem 1fr;
-    gap: .85rem;
-    padding: .85rem .4rem;
-    margin: 0;
-    border-bottom: 1px solid var(--line);
-    font-size: .94rem;
-    line-height: 1.45;
-    break-inside: avoid;
-}
-.ai-features strong {
-    display: block;
-    margin-bottom: .12rem;
-    font-size: 1.05rem;
+.ai-features small {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 450;
 }
 .ai-features svg {
-    width: 100%;
-    stroke: var(--feature-colour);
+    width: 1.35rem;
+    flex: none;
+    stroke: var(--service);
     stroke-width: 1.7;
     stroke-linecap: round;
     stroke-linejoin: round;
     fill: none;
 }
-@container (max-width: 45rem) {
-    .ai-feature-columns { grid-template-columns: 1fr; gap: 1.7rem; }
-    .ai-features li { padding-inline: 0; gap: .65rem; }
-}
-
-/* Tool calls and Compose projects both run in sequence. */
-.ai-boot, .ai-tool-call { break-inside: avoid; }
-:is(.ai-boot, .ai-tool-call) ol {
-    list-style: none;
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: auto;
-    gap: 2.5rem;
-    padding: 0;
-    margin: 0;
-}
-.ai-tool-call ol { grid-auto-columns: minmax(0, 1fr); }
-.ai-tool-call li {
-    position: relative;
-    margin: 0;
-    padding: .75rem 0;
-    border-top: 1px solid var(--line);
-}
-.ai-tool-call strong { display: block; margin-bottom: .25rem; color: var(--cyan); }
-.ai-boot li {
-    position: relative;
-    margin: 0;
-    padding: .5rem 0;
-    text-align: center;
-    border-block: 1px solid var(--line);
-    color: var(--cyan);
-    font-weight: 600;
-}
-:is(.ai-boot, .ai-tool-call) li + li::before {
-    content: "";
+.ai-features input {
     position: absolute;
-    width: 1.4rem;
-    height: .85rem;
-    top: calc(50% - .425rem);
-    right: calc(100% + .55rem);
-    background: var(--muted);
-    clip-path: polygon(0 44%, 84% 44%, 61% 9%, 68% 0, 100% 50%, 68% 100%, 61% 91%, 84% 56%, 0 56%);
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
 }
-@container (max-width: 41rem) {
-    :is(.ai-boot, .ai-tool-call) ol {
-        grid-auto-flow: row;
-        grid-auto-columns: 1fr;
-        gap: 1.9rem;
-        font-size: .94rem;
+.ai-features label:has(:focus-visible) { outline: 3px solid var(--service); outline-offset: 3px; }
+.ai-features label:hover { border-color: var(--service); }
+.ai-features label:has(:checked) {
+    border-color: var(--service);
+    background: color-mix(in srgb, var(--service) 13%, var(--paper));
+    box-shadow: inset 3px 0 var(--service);
+}
+.ai-service-info {
+    grid-column: 2;
+    grid-row: 2 / span 6;
+    align-self: center;
+    padding: clamp(1rem, 2.2cqi, 1.8rem);
+    background: color-mix(in srgb, var(--service) 6%, var(--paper));
+    border: 1px solid var(--service);
+    border-radius: .85rem;
+}
+.ai-service-info strong {
+    color: var(--service);
+    display: flex;
+    gap: .75rem;
+    align-items: center;
+    font: 1.55rem/1.2 BRLNSR, sans-serif;
+}
+.ai-service-info svg { width: 2rem; }
+.ai-service-info p { margin: .75rem 0 0; }
+.ai-service-info p code { color: var(--service); }
+.ai-service-info b {
+    display: block;
+    margin-top: 1.1rem;
+    padding-top: 1rem;
+    border-top: 1px solid color-mix(in srgb, var(--service) 30%, var(--paper));
+    color: var(--service);
+}
+@media screen {
+    .ai-features label:not(:has(:checked)) + .ai-service-info { display: none; }
+}
+@container (width > 55rem) {
+    /* Join the two columns of controls to the selected service in the middle. */
+    .ai-features label::after {
+        content: "";
+        position: absolute;
+        left: 100%;
+        top: 50%;
+        width: calc(1.5cqi + 1px);
+        border-top: 1px solid var(--wire);
     }
-    :is(.ai-boot, .ai-tool-call) li + li::before {
-        transform: rotate(90deg);
-        top: -1.35rem;
-        left: calc(50% - .7rem);
+    .ai-features label:not(:last-of-type)::after {
+        box-sizing: border-box;
+        height: calc(100% + .65rem + 2px);
+        border-right: 1px solid var(--wire);
     }
-    .ai-boot li { padding-block: .2rem; }
-    .ai-tool-call li { padding: 0; border: 0; }
-    .ai-tool-call li + li::before { left: 0; }
+    .ai-service-group + .ai-service-group label::after {
+        left: auto;
+        right: 100%;
+        transform: scaleX(-1);
+    }
+    .ai-features label:has(:checked)::after { border-top: 2px solid var(--service); }
+    .ai-service-group::after {
+        content: "";
+        grid-column: 2;
+        grid-row: 2 / span 6;
+        place-self: center start;
+        width: 1.5cqi;
+        margin-left: -1.5cqi;
+        border-top: 1px solid var(--wire);
+    }
+    .ai-service-group + .ai-service-group::after {
+        justify-self: end;
+        margin-right: -1.5cqi;
+    }
+}
+@container (max-width: 55rem) {
+    .ai-feature-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: .4rem; }
+    .ai-service-group + .ai-service-group { --column: 2; }
+    .ai-service-info { grid-column: 1 / -1; grid-row: 8; margin-top: .45rem; }
+    .ai-features h4 { font-size: 1.15rem; }
+    .ai-features label { min-height: 2.85rem; padding: .4rem; gap: .45rem; font-size: .88rem; }
+    .ai-features label svg { width: 1.05rem; }
+}
+@container (max-width: 30rem) {
+    .ai-features label { display: grid; grid-template-columns: auto 1fr; gap: 0 .45rem; line-height: 1.25; }
+    .ai-features label svg { grid-row: 1 / span 2; }
+    .ai-features small { grid-column: 2; margin: 0; font-size: .74rem; }
 }
 @media print {
     .ai-feature-columns { display: block; }
-    .ai-extra-info::details-content { content-visibility: visible; }
+    .ai-features label { display: none; }
+    .ai-service-info { margin-block: 1rem; break-inside: avoid; }
 }
 
-.ai-extra-info {
-    margin: 1.15rem 0;
-    border-block: 1px solid var(--line);
-    font-size: 1rem;
+/* Docker Compose startup order */
+.ai-boot ol {
+    list-style: none;
+    counter-reset: boot;
+    break-inside: avoid;
+    padding: 0;
+    margin: 1.5rem var(--gutter);
 }
-.ai-extra-info summary {
-    padding: .65rem 0;
-    color: var(--cyan);
-    font-weight: 600;
-    cursor: pointer;
+.ai-boot .ai-local-tools { --wire: var(--cyan); }
+.ai-boot .ai-sandbox { --wire: var(--violet); }
+.ai-boot li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2rem 1.55rem minmax(10.5rem, 23%) 1fr;
+    align-items: center;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    counter-increment: boot;
 }
-.ai-extra-info summary:hover { text-decoration: underline; text-underline-offset: .22em; }
-.ai-extra-info p { margin: .25rem 0 1rem; }
-.ai-limits :is(th, td):nth-child(2) { text-align: left; }
+.ai-boot li::before {
+    content: counter(boot);
+    display: grid;
+    align-self: start;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    color: var(--wire);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--wire) 13%, var(--canvas));
+    font: 1.08rem BRLNSD, sans-serif;
+}
+.ai-boot li:not(:last-child) { padding-bottom: 1rem; }
+.ai-boot li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 2rem;
+    bottom: 0;
+    left: calc(1rem - 1px);
+    border-left: 2px solid var(--edge);
+}
+.ai-boot li svg { width: 100%; color: var(--wire); }
+.ai-boot li strong { font: 1.18rem BRLNSR, sans-serif; color: var(--wire); }
+.ai-boot li span { font-size: .95rem; }
+@container (max-width: 44rem) {
+    .ai-boot li { grid-template-columns: 2rem 1.25rem 1fr; gap: .25rem .6rem; }
+    .ai-boot li::before { grid-row: 1 / 3; }
+    .ai-boot li span { grid-column: 2 / 4; font-size: .88rem; }
+}
+
 .ai-routes-list { margin: 1.2rem 0; font-size: 1rem; }
 .ai-routes-list div {
     display: grid;
@@ -189,8 +275,6 @@
 .ai-routes-list dt { color: var(--cyan); font-weight: 600; }
 .ai-routes-list dd { margin: 0; }
 @media (max-width: 540px) {
-    .ai-guide .ai-limits { table-layout: auto; }
-    .ai-limits th[scope="row"], .ai-limits td { overflow-wrap: normal; }
     .ai-routes-list div { grid-template-columns: 4.8rem 1fr; }
     .ai-routes-list { font-size: .92rem; }
 }
@@ -207,7 +291,6 @@
 }
 .ai-http th:first-child:nth-last-child(3) { width: 16%; }
 .ai-http :nth-child(2):nth-last-child(2) { width: 42%; }
-.ai-extra-info .ai-http { margin-bottom: 1rem; }
 @media (max-width: 540px) {
     .ai-http th:first-child:nth-last-child(3) { width: 24%; }
     .ai-http :nth-child(2):nth-last-child(2) { width: 38%; }
@@ -240,7 +323,7 @@
     text-align: center;
     font-size: clamp(.86rem, 1.8cqi, 1rem);
 }
-.ai-network svg, .ai-flow summary svg {
+.ai-network svg, .ai-flow summary svg, .ai-boot li svg {
     fill: none;
     stroke: currentColor;
     stroke-width: 1.8;
@@ -368,6 +451,7 @@
 .ai-tools {
     grid-row: 2 / span 3;
     display: grid;
+    min-width: 0;
     align-content: space-evenly;
     gap: .65rem;
     padding: .75rem 1cqi;
@@ -377,19 +461,103 @@
     border-radius: .7rem;
 }
 .ai-tools strong { font-size: clamp(1rem, 1.8cqi, 1.125rem); color: var(--violet); }
-.ai-services strong { color: var(--pink); }
-.ai-tools dl {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: .15rem .45rem;
-    margin: .4rem 0 0;
-    text-align: left;
-}
-.ai-tools dt { font-weight: 600; }
-.ai-tools dd { margin: 0; text-align: right; }
+.ai-services strong { color: var(--cyan); }
+.ai-tools span { display: block; margin-top: .25rem; color: var(--muted); }
 .ai-mcp {
     padding-top: .65rem;
     border-top: 1px solid var(--edge);
+}
+.ai-shortcuts {
+    display: flex;
+    justify-content: center;
+    gap: .4cqi;
+    margin-top: .5rem;
+}
+.ai-shortcuts button {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    min-height: 0;
+    width: clamp(1.5rem, 3.45cqi, 2.75rem);
+    aspect-ratio: 1;
+    color: var(--service);
+    background: color-mix(in srgb, var(--service) 12%, var(--canvas));
+    border: 1px solid color-mix(in srgb, var(--service) 36%, var(--canvas));
+    border-radius: .5rem;
+}
+.ai-shortcuts button:is(:hover, :focus-visible) {
+    background: var(--service);
+    color: var(--canvas);
+    border-color: var(--service);
+}
+.ai-shortcuts svg { width: 61%; }
+.ai-tools .ai-explore {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    min-height: 44px;
+    padding: .45rem .15rem;
+    background: color-mix(in srgb, var(--pink) 11%, var(--canvas));
+    color: var(--pink);
+    border: 1px solid color-mix(in srgb, var(--pink) 70%, var(--canvas));
+    border-radius: .6rem;
+    font: 650 clamp(.8rem, 1.45cqi, 1rem)/1.25 system-ui, sans-serif;
+    text-decoration: none;
+}
+.ai-explore svg { width: 1.05rem; }
+.ai-tools .ai-explore:is(:hover, :focus-visible) { background: var(--pink); color: var(--canvas); }
+@container (width > 44rem) {
+    .ai-tools span:has(+ .ai-shortcuts) { display: none; }
+}
+@container (max-width: 44rem) {
+    .ai-shortcuts, .ai-explore svg { display: none; }
+}
+
+/* The dialog is shared by the guide and the full-size architecture diagram. */
+html:has(.ai-tools-dialog[open]) { overflow: hidden; }
+.ai-tools-dialog {
+    --pad: clamp(.8rem, 2.5vw, 1.75rem);
+    width: min(72rem, 96vw);
+    max-width: none;
+    max-height: 95dvh;
+    padding: 0 var(--pad) var(--pad);
+    background: var(--paper);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    overscroll-behavior: contain;
+}
+.ai-tools-dialog::backdrop { background: #000a; }
+.ai-tools-dialog form {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: var(--pad) 0 .7rem;
+    gap: .75rem;
+    background: var(--paper);
+}
+.ai-tools-dialog form strong { font: clamp(1.3rem, 3vw, 1.85rem)/1.2 BRLNSR, sans-serif; }
+.ai-tools-dialog form button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    padding: 0;
+}
+.ai-tools-dialog .ai-features { margin: 0; }
+@media (max-width: 540px) {
+    .ai-tools-dialog .ai-service-info { font-size: .93rem; }
+    .ai-tools-dialog .ai-service-info p { margin-top: .5rem; }
+    .ai-tools-dialog .ai-service-info b { margin-top: .7rem; padding-top: .6rem; }
+}
+@media print {
+    .ai-tools .ai-shortcuts, .ai-tools .ai-explore { display: none; }
+    .ai-tools span:has(+ .ai-shortcuts) { display: block; }
 }
 
 /* LiteLLM is 18 percentage points into the 68% routing column. */
@@ -449,25 +617,18 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: clamp(.65rem, 2cqi, 1.75rem);
-    padding: .9rem .35rem;
+    gap: clamp(.65rem, 1.6cqi, 1.25rem);
+    min-height: 5.375rem;
+    padding: .6rem .2rem;
     border: 1px solid color-mix(in srgb, var(--wire) 65%, var(--canvas));
-    background: var(--canvas);
     border-radius: .7rem;
-    text-align: left;
-}
-.ai-machines svg { width: clamp(2.5rem, 5.7cqi, 4.75rem); color: var(--wire); }
-.ai-machines a {
-    display: block;
-    margin-bottom: .35rem;
-    font: 1.35rem/1.25 BRLNSR, sans-serif;
     color: var(--wire);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: .18em;
 }
-.ai-machines a:hover { text-decoration-thickness: 2px; }
-.ai-machines span { display: block; }
+.ai-machines svg { height: clamp(2rem, 4.25cqi, 2.6rem); }
+.ai-machines strong {
+    color: inherit;
+    font-size: clamp(.87rem, 3cqi, 1.35rem);
+}
 
 .ai-flow details {
     --gutter: clamp(.75rem, 2.2cqi, 1.25rem);
@@ -475,6 +636,7 @@
     border: 1px solid var(--edge);
     border-radius: var(--corner);
 }
+.ai-flow details + details { margin-top: .75rem; }
 .ai-flow summary {
     display: flex;
     align-items: center;
@@ -519,18 +681,16 @@
 .ai-map figcaption { color: var(--muted); margin-top: .8rem; }
 
 @container (max-width: 52rem) {
-    .ai-tools dl { grid-template-columns: 1fr; gap: 0; text-align: center; }
-    .ai-tools dd { text-align: center; }
-    .ai-tools dd + dt { margin-top: .2rem; }
     .ai-models code {
         max-width: 11ch;
         justify-self: center;
     }
-    .ai-machines > div { flex-direction: column; gap: .45rem; text-align: center; }
 }
 @container (max-width: 45rem) {
     .ai-flow { font-size: .92rem; }
-    .ai-edge strong, .ai-apps strong, .ai-models strong, .ai-machines a { font-size: 1.15rem; }
+    .ai-machines > div { flex-direction: column; gap: .3rem; min-height: auto; }
+    .ai-machines svg { height: clamp(1.6rem, 7cqi, 2.2rem); }
+    .ai-edge strong, .ai-apps strong, .ai-models strong { font-size: 1.15rem; }
     .ai-edge > div { gap: .35rem; }
     .ai-flow details dl { grid-template-columns: 1fr; }
     .ai-flow details dt { padding-bottom: .15rem; }
@@ -546,33 +706,21 @@
     .ai-apps > div > span { font-size: clamp(.68rem, 3.3cqi, .87rem); }
     .ai-call::before, .ai-call::after { width: .35rem; height: .35rem; }
     .ai-call { margin-inline: 2px; }
-    .ai-tools { padding-inline: .05rem; font-size: clamp(.72rem, 3cqi, .75rem); }
+    .ai-tools { padding-inline: .25rem; font-size: clamp(.72rem, 3cqi, .75rem); }
     .ai-tools strong { font-size: clamp(.85rem, 3.6cqi, 1rem); }
-    .ai-services dt { color: var(--pink); }
-    .ai-mcp dt { color: var(--violet); }
-    .ai-tools dd { text-wrap: balance; }
-    .ai-tools dl { line-height: 1.3; }
     .ai-models code { font-size: clamp(.625rem, 2.5cqi, .76rem); }
     .ai-models strong { font-size: clamp(.68rem, 3.6cqi, 1.1rem); }
-    .ai-machines > div { padding-inline: .1rem; }
     .ai-network { padding-block: .35rem 1rem; }
 }
 @container (max-width: 29rem) {
     .ai-models code { min-height: 2lh; }
     .ai-models span { max-width: 8ch; justify-self: center; }
-    .ai-machines a {
-        max-width: 9ch;
-        margin-inline: auto;
-        font-size: clamp(.92rem, 4cqi, 1.1rem);
-        text-wrap: balance;
-    }
 }
 @container (max-width: 22rem) {
     .ai-flow { --inset: 2.2cqi; }
     .ai-network { font-size: .79rem; }
     .ai-models code { max-width: 7ch; min-height: 3lh; }
     .ai-apps strong { font-size: .78rem; }
-    .ai-machines { font-size: .74rem; }
 }
 @media print {
     .ai-network { break-inside: avoid; print-color-adjust: exact; }
