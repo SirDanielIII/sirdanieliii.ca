@@ -89,6 +89,39 @@
     }
     main [id] { scroll-margin-top: calc(var(--header-height) + 1rem); }
     main a { color: var(--accent); text-underline-offset: .25em; }
+    main a[data-expand-diagram] {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: .55rem;
+        width: fit-content;
+        max-width: 100%;
+        min-height: 44px;
+        margin: 1.25rem auto 0;
+        padding: .6rem 1rem;
+        border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--paper));
+        border-radius: .6rem;
+        background: var(--paper);
+        font-size: .96rem;
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+    }
+    main a[data-expand-diagram] svg { flex-shrink: 0; }
+    main a[data-expand-diagram]:is(:hover, :focus-visible) {
+        border-color: currentColor;
+        background: color-mix(in srgb, var(--accent) 10%, var(--paper));
+    }
+    @container (max-width: 48rem) {
+        main a[data-expand-diagram] { font-size: .9rem; }
+    }
+    @container (max-width: 37rem) {
+        main a[data-expand-diagram] {
+            margin-top: .8rem;
+            padding-inline: .55rem;
+            font-size: clamp(.8rem, 4.4cqi, .9rem);
+        }
+    }
     :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
     main button {
         padding: .45rem .95rem;
@@ -279,7 +312,7 @@
             color-scheme: light;
         }
         body { font-size: 11pt; padding: 0; }
-        .site-shell > header, #guide-nav, dialog, .photo, .photos, input, .jump { display: none; }
+        .site-shell > header, #guide-nav, dialog, .photo, .photos, input, .jump, main a[data-expand-diagram] { display: none; }
         main header { padding-block: 0 .75rem; margin-bottom: .75rem; }
         main h1 { font-size: 24pt; }
         main h2 { font-size: 16pt; break-after: avoid; }

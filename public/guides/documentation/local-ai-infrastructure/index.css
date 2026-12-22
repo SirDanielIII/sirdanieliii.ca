@@ -1,12 +1,12 @@
 /* Match the site palette without changing the shared guide styles. */
-.guide-layout:has(.ai-guide) {
+:is(.guide-layout:has(.ai-guide), .service-sheet.ai-guide) {
     --pink: light-dark(#b51c54, #ff8ab0);
     --cyan: light-dark(#11677d, #38c4e7);
     --violet: light-dark(#705397, #aa9eea);
     --gold: light-dark(#88601b, #e9c683);
 }
 @media screen {
-    .guide-layout:has(.ai-guide) {
+    :is(.guide-layout:has(.ai-guide), .service-sheet.ai-guide) {
         --ink: light-dark(#232129, #fff);
         --accent: var(--cyan);
         --line: light-dark(#dad5df, #343039);
@@ -62,7 +62,7 @@
 .ai-flow .ai-ide { --branch: light-dark(#247345, #69e596); }
 .ai-flow .ai-router { --branch: var(--gold); }
 .ai-flow .ai-monitor { --branch: light-dark(#205eae, #73b9ff); }
-.ai-flow .ai-external { --branch: var(--muted); }
+.ai-flow .ai-mcp { --branch: var(--cyan); }
 .ai-flow .ai-nvidia { color: light-dark(#467315, #99d747); }
 .ai-flow .ai-intel { color: light-dark(#00689c, #58c6ff); }
 .ai-clients, .ai-routes, .ai-apps {
@@ -108,13 +108,13 @@
 }
 .ai-routes { padding-top: .45rem; }
 .ai-apps { align-items: stretch; }
-.ai-apps > div, .ai-systems > div {
+.ai-apps > div, .ai-systems details {
     --outline: color-mix(in srgb, var(--branch) var(--outline-strength), var(--paper));
-    padding: .8rem;
     background: var(--paper);
     border: 1px solid var(--outline);
     border-radius: .6rem;
 }
+.ai-apps > div { padding: .8rem; }
 .ai-flow strong { display: block; font: 1.35rem/1.25 BRLNSR, sans-serif; color: var(--branch, inherit); }
 .ai-call { position: relative; align-self: center; }
 .ai-call::after { margin-block: 0; transform: rotate(-90deg); }
@@ -135,11 +135,39 @@
     /* The branch tips land at 24.5% and 75.5% with this 2% gutter. */
     gap: 1rem 2%;
 }
-.ai-systems > div { padding: 1rem 1.2rem; }
-.ai-systems .ai-chat { grid-row: span 2; }
-.ai-systems .ai-external { border-style: dashed; }
-.ai-systems p { margin: .55rem 0 0; }
-.ai-systems dl { margin: .8rem 0 0 .3rem; border-left: 1px solid var(--outline); }
+.ai-systems > div {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+}
+/* Let each column close up independently when a branch is collapsed. */
+.ai-systems:has(details:not([open])) > div {
+    grid-template-rows: auto;
+    align-content: start;
+    row-gap: inherit;
+}
+.ai-systems summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: .9rem 1.2rem;
+    gap: 1rem;
+    cursor: pointer;
+    border-radius: inherit;
+}
+.ai-systems summary:hover { background: color-mix(in srgb, var(--branch) 8%, transparent); }
+.ai-systems summary::-webkit-details-marker { display: none; }
+.ai-systems summary::after {
+    content: '';
+    width: .5rem;
+    height: .5rem;
+    border: solid var(--branch);
+    border-width: 0 2px 2px 0;
+    transform: rotate(-45deg);
+    flex-shrink: 0;
+}
+.ai-systems details[open] summary::after { transform: translateY(-.14rem) rotate(45deg); }
+.ai-systems dl { margin: 0 1.2rem 1rem 1.5rem; border-left: 1px solid var(--outline); }
 .ai-systems dt, .ai-systems dd { padding-left: 1rem; }
 .ai-systems dt { position: relative; font-weight: 600; color: var(--ink); }
 .ai-systems dt::before {
@@ -156,12 +184,20 @@
 .ai-systems a:hover { text-decoration-color: currentColor; }
 .ai-systems dd { margin: .12rem 0 0; }
 .ai-systems dd + dt { margin-top: .65rem; }
+.ai-endpoint {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: .15rem 1rem;
+}
+.ai-endpoint > :nth-child(odd) { color: var(--muted); }
 .ai-map figcaption { color: var(--muted); margin-top: .8rem; }
 
 /* Reflow the two branches when there isn't room beside the guide sidebar. */
 @container (max-width: 48rem) {
     .ai-flow { padding: .9rem; font-size: .9rem; }
-    .ai-apps > div, .ai-systems > div { padding: .7rem; }
+    .ai-apps > div, .ai-systems summary { padding: .7rem; }
+    .ai-endpoint { column-gap: .6rem; }
+    .ai-systems dl { margin: 0 .7rem .8rem 1rem; }
     .ai-flow strong { font-size: 1.15rem; }
     .ai-call span { font-size: clamp(.68rem, 1.8cqi, .74rem); }
     .ai-systems { row-gap: .7rem; }
@@ -173,11 +209,13 @@
     .ai-apps > div { display: grid; align-items: center; padding: .6rem .1rem; }
     .ai-apps strong { font-size: clamp(.78rem, 4cqi, 1.12rem); }
     .ai-systems { grid-template-columns: 1fr; margin-top: .8rem; }
-    .ai-systems .ai-router { grid-row: 1; }
+    .ai-systems > div:last-child { grid-row: 1 / span 2; }
 }
 @media print {
     .ai-map { font-size: 9pt; }
     .ai-flow { padding: .5rem; font-size: inherit; }
     .ai-proxy { color: black; background: white; border: 1px solid; }
+    .ai-systems summary::after { display: none; }
+    .ai-systems details::details-content { content-visibility: visible; }
     .ai-guide pre, .ai-guide table { break-inside: avoid; }
 }
