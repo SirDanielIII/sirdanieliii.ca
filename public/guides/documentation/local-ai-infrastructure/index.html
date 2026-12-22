@@ -29,7 +29,7 @@
                     <time>2026-12-22</time>
                 </p>
                 <h1>How I Built My Local AI Infrastructure</h1>
-                <p class="details">Getting into local AI was a bit intimidating, but one big rabbit hole later, I think I’ve finally built myself
+                <p class="details">Getting into local AI was a bit intimidating, but one rabbit hole later, I think I’ve finally built myself
                     an alternative to ChatGPT that I can be proud of. 😁</p>
                 <p class="jump"><a href="#architecture">View the infrastructure diagram ↓</a></p>
             </div>
@@ -58,15 +58,15 @@
                 He built his own inference server using four RTX 3060s, and I’d highly recommend checking out
                 <a href="https://gilcx.ca/projects/kari-ai/">his write-up on Kari AI</a>, particularly the section on how he got all four GPUs to talk to each other.</p>
 
-            <h2 id="models">Choosing the models and inference backends</h2>
+            <h2 id="models">Choosing the Models and Inference Backends</h2>
 
             <p>The RTX 5090 was the obvious choice for inference, but there was one problem:
-                It’s in my desktop, which, unlike my homelab, <a href="/guides/documentation/sd-nas/">SD_NAS</a>, doesn’t run 24/7.
+                It’s in my desktop, which, unlike my homelab, <a href="/guides/documentation/sd-nas/">SD_NAS</a>, it doesn’t run 24/7.
                 I also don't want to take the whole thing offline every time I shut down my computer because my brother and my friends also need to use my local AI.</p>
 
             <p>Fortunately, SD_NAS has a dedicated GPU of its own, an Intel Arc B580.
                 While considerably slower than the RTX 5090, I figured it would make for a great fallback whenever my desktop was offline.
-                The challenge then, was finding a reasonably capable model that would fit within its 12GB of VRAM (and still have some left for rest of the system).</p>
+                The challenge then, was finding a reasonably capable model that would run on the card, and fit within its 12GB of VRAM (with some room leftover for rest of the system).</p>
 
             <figure>
                 <div class="photos">
@@ -165,8 +165,7 @@
             <p>
                 Since I have sufficient system memory available, I’ve set
                 <code>ple-io</code> to <code>ram</code> in my
-                <code>basalt_config.json</code> below to improve lookup performance
-                and eliminate the need for repeated SSD reads.
+                <code>basalt_config.json</code> below to completely eliminate the need for repeated SSD reads, offloading only to RAM.
             </p>
             <pre><code>{
     "model": "models/Qwen4-35B-A3B-Unbound-NVFP4-PLE-Q8_0.basalt",
@@ -230,23 +229,21 @@
                 What makes a 27-billion-parameter model fit on a 12 GB graphics card
                 is ternary quantization. Rather than storing each weight as a conventional
                 16-bit floating-point number, PrismML represents most of the model's
-                weights using just three values (−1, 0 and 1), with a scale factor
-                shared by each group of 128 weights. In the
+                weights using just three values (−1, 0 and 1). In the
                 <a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md#group-128-ternary-weights-ptq1_0"><code>PTQ1_0</code> format</a>,
-                all 128 weights and their shared scale factor can be packed into just
-                28 bytes. This brings the original model down from 53.8 GB in FP16
-                to only 5.93 GB on disk, roughly one-ninth of its original size.
+                each group of 128 weights, along with a shared scale factor, fits into
+                just 28 bytes. This brings the original model down from 53.8 GB in FP16
+                to 5.93 GB on disk, roughly one-ninth of its original size.
             </p>
 
             <p>
                 More specifically, I run
                 <a href="https://huggingface.co/kelsey1337/Ternary-Bonsai-2.5-27B-Uncensored-MTP-GGUF"><code>Ternary-Bonsai-2.5-27B-Uncensored-PTQ1_0-mtp</code></a>,
                 an uncensored variant of Bonsai 2.5 that is slightly larger at 6.23 GB
-                on disk. It retains the <code>PTQ1_0</code> ternary quantization format
-                but also includes a built-in multi-token prediction (MTP) head, allowing
-                Bonsai to draft its own tokens for speculative decoding without requiring
-                a separate draft model. This serves much the same purpose as DFlash 2
-                in my desktop's Qwen4 setup.
+                on disk. It also includes a built-in multi-token prediction (MTP) head,
+                allowing Bonsai to draft its own tokens for speculative decoding without
+                requiring a separate draft model. This serves much the same purpose as
+                DFlash 2 in my desktop's Qwen4 setup.
             </p>
 
             <p>
@@ -258,10 +255,9 @@
                 loads Bonsai, it
                 <a href="https://github.com/Torchit1/llama.cpp/blob/arc-b580/docs/bonsai-arc-b580.md">repacks the ternary weights</a>
                 into a 2-bit layout that these engines can process directly.
-                Although this increases the memory required to store the ternary weights
-                in VRAM by approximately 31%, it avoids repeatedly unpacking their
-                densely compressed representation and allows the GPU to perform
-                matrix multiplications much more efficiently.
+                Although this increases their VRAM footprint by approximately 31%,
+                it avoids repeatedly unpacking their densely compressed representation
+                and allows the GPU to perform matrix multiplications much more efficiently.
             </p>
 
             <p>
@@ -292,15 +288,15 @@ command:
             <p>
                 Mapping <code>/dev/dri</code> into the container gives llama.cpp access
                 to the GPU. The <code>GGML_SYCL_PTQ1_T2</code> setting enables the
-                XMX-accelerated path for the ternary weights, while
-                <code>GGML_SYCL_FA_DEC_DPAS</code> enables XMX-accelerated attention
-                during token generation and speculative verification without having
-                to convert the entire quantized KV cache back to FP16.
+                2-bit repacking described above, while <code>GGML_SYCL_FA_DEC_DPAS</code>
+                extends XMX acceleration to attention during token generation and
+                speculative verification without having to convert the entire quantized
+                KV cache back to FP16.
             </p>
 
             <p>
-                Unlike on my desktop, where I use an 8-bit KV cache, I’ve gone down
-                to 4-bit quantization (<code>q4_0</code>) for both the keys and values
+                Unlike on my desktop, where I use an 8-bit KV cache, I’ve opted for
+                4-bit quantization (<code>q4_0</code>) for both the keys and values
                 on the B580 to further reduce VRAM consumption. By limiting llama.cpp
                 to one concurrent inference request, I can give Bonsai a context window
                 of 98,304 tokens and still leave enough GPU resources for Jellyfin
@@ -308,20 +304,89 @@ command:
             </p>
 
             <p>
-                I’ve also enabled two complementary speculative decoding methods.
-                <code>draft-mtp</code> makes use of Bonsai’s built-in MTP head, while
-                <code>ngram-mod</code> predicts tokens by identifying recurring patterns
-                in previously processed text. The latter is particularly useful when
-                working with repetitive content such as code, JSON and file edits.
+                I’ve also paired Bonsai’s native speculative decoding
+                (<code>draft-mtp</code>) with <code>ngram-mod</code>, which predicts
+                tokens by identifying recurring patterns in previously processed text.
+                This is particularly useful when working with code, JSON and file edits.
+            </p>
+
+            <h2 id="routing">Routing Requests with LiteLLM</h2>
+
+            <p>
+                Both Basalt and llama.cpp have OpenAI-compatible APIs, so I
+                could’ve connected my chat interface and IDE directly to each
+                of them. However, I wasn’t particularly fond of the idea of
+                having to configure both servers and their respective API keys
+                in every application I wanted to use with my local AI.
             </p>
 
             <p>
-                I’m pretty happy with how much I’ve managed to squeeze out of the Intel Arc B580.
-                While Bonsai is considerably slower than Qwen4 on the RTX 5090, it’s
-                still surprisingly capable at coding and supports tool calling. That's a success in my books. 🥳
+                I ended up running <a href="https://docs.litellm.ai/docs/simple_proxy">LiteLLM</a>
+                on SD_NAS to make both models available through a single API
+                endpoint. I can now switch between <strong>Desktop</strong>
+                (Qwen4) and <strong>Homelab</strong> (Bonsai) just by changing
+                the model name. If I ever need to change either server's
+                address, model settings, or API key, I only have to do it in LiteLLM.
+                It also allows me to declare each model's capabilities such as
+                context length, vision, function calling, reasoning, etc. This is useful,
+                because it can be queried through the <code>/model_group/info</code>
+                endpoint and used in... let's say, <em>an AI Status website</em> (definitely not foreshadowing).
             </p>
 
-            <h2 id="frontend">Choosing a frontend</h2>
+            <h3 id="failover">Why I Added an "Auto" Endpoint</h3>
+
+            <p>
+                Realistically, I could’ve stopped there. Homelab already gave
+                me access to my AI 24/7. However, as impressed as I am with
+                the B580, it’s nowhere near as fast as the RTX 5090, and it
+                seemed a little silly to leave it doing all the work while
+                my desktop was on.
+            </p>
+
+            <p>
+                So I added a third option, <strong>Auto</strong>, which I plan to set as the default in the frontend.
+                Essentially, LiteLLM sends my requests to Qwen4
+                whenever it’s available and falls back to Bonsai when it isn’t.
+                I figure this’ll also come in particularly handy if I ever need
+                round-the-clock access to my AI for a side project.
+            </p>
+
+            <p>
+                The trade-off here is that my desktop gets the fast model whenever it's up, but since the two deployments have different context lengths,
+                the auto endpoint is capped at the B580's limit to keep conversations resumable across both.
+            </p>
+
+            <p>
+                Here is how I have <code>SD_NAS-AI-auto</code> set up in <code>LiteLLM/config.yaml</code>
+            </p>
+
+            <pre><code>model_list:
+  - model_name: SD_NAS-AI-auto
+    litellm_params:
+      model: openai/qwen4-35b
+      api_base: os.environ/DESKTOP_AI_BASE_URL
+      order: 1
+
+  - model_name: SD_NAS-AI-auto
+    litellm_params:
+      model: openai/bonsai-2.5-27b
+      api_base: http://homelab-bonsai:9931/v1
+      order: 2
+
+general_settings:
+  background_health_checks: true
+  enable_health_check_routing: true
+  health_check_interval: 10
+  health_check_staleness_threshold: 30
+  background_health_check_model_groups:
+    - SD_NAS-AI-auto</code></pre>
+
+            <p>
+                Health checks run every 10 seconds, so the homelab will pick up new requests when the desktop is down.
+                However, an in-flight reply that started on the desktop still has to be regenerated if it goes down.
+            </p>
+
+            <h2 id="frontend">Choosing a Frontend</h2>
 
             <p>
                 I spent a lot more time than I would’ve liked trying out different chat
@@ -348,73 +413,38 @@ command:
                 (which is an absolute buggy mess at the time of writing),
                 I eventually settled on
                 <a href="https://www.librechat.ai/">LibreChat</a>. Unlike many of
-                the frontends I tried, LibreChat offers proper multi-user support,
-                allowing everyone to have their own account without needing
-                separate instances.
+                the frontends I tried, LibreChat actually offers proper multi-user support,
+                allowing everyone to have their own account without needing separate instances.
             </p>
 
             <p>
-                I particularly like how much of LibreChat I can configure in
-                <code>librechat.yaml</code>. I can change which models and tools
-                everyone sees by editing one file and restarting the container.
-                Funnily enough, I had ChatGPT help me set up a good chunk of it.
+                I LOVE how much of LibreChat is configurable in through its config files (E.G. <code>librechat.yaml</code>).
+                You can essentially set up the entire frontend without having to boot it at all, which is also fantastic because
+                that means ChatGPT was able to help a lot.
             </p>
 
-            <h3 id="tools">Setting up LibreChat on SD_NAS</h3>
+            <h3 id="tools">Running LibreChat with Docker Compose</h3>
 
             <p>
-                I’m a little particular about how I organize my Docker Compose
-                files. I keep them all in one directory on SD_NAS,
-                <code>/home/sirdanieliii/Videos/SD_NAS-Resources/</code>.
-                Both <code>boot_script.sh</code> and
-                <code>stop_docker_containers.sh</code> change into that
-                directory and work their way through a list of Compose files.
-                Here’s the part of that directory relevant to my AI setup.
+                My startup and shutdown scripts run Docker Compose from
+                <code>/SD_NAS-Resources</code>. LibreChat’s Compose file uses
+                paths relative to its own repository, and both directories
+                have a <code>.env</code> file.
             </p>
 
-            <pre class="ai-tree" aria-label="AI files and directories on SD_NAS"><code>SD_NAS-Resources/
-├── boot_script.sh
-├── stop_docker_containers.sh
-├── backup_local_ai.sh
-├── .env
-├── compose-bonsai.yml
-├── compose-mcp-servers.yml
-├── compose-litellm.yml
-├── compose-code.yml
-├── compose-code.override.yml
-<strong>├── compose-librechat.yml
-├── compose-librechat.override.yml
+            <pre><code class="language-bash">SD_NAS-Resources/
 ├── LibreChat/
 │   ├── .env
-│   └── librechat.yaml</strong>
-├── CodeInterpreter/
-├── LiteLLM/
-├── ai-config/
-├── LaTeXMCP/
-├── NexusOCR/
-├── WebTools/
-├── llama-cpp-b580/
-└── models/</code></pre>
+│   └── librechat.yaml
+├── .env
+├── boot_script.sh
+<strong>├── compose-librechat.override.yml
+├── compose-librechat.yml</strong>
+└── stop_docker_containers.sh</code></pre>
 
             <p>
-                This works quite nicely for most of the services I run.
-                LibreChat, however, comes with its own Compose file. The usual
-                way to get it running is to clone the repository, configure
-                the <code>.env</code> file and run Docker Compose from inside
-                the <code>LibreChat/</code> directory.
-            </p>
-            <p>
-                I didn’t particularly want to make an exception for LibreChat
-                in both scripts. Moving its Compose file up a directory would
-                also mess up all the paths relative to the repository. To
-                complicate things a little further, I already had a
-                <code>.env</code> file in <code>SD_NAS-Resources/</code> and
-                needed Compose to pick up the values in <code>LibreChat/.env</code>
-                as well.
-            </p>
-            <p>
-                I ended up leaving the repository where it was and adding
-                two files to <code>SD_NAS-Resources/</code>.
+                I added two files alongside my scripts so I can update LibreChat
+                without having to reapply my changes.
             </p>
 
             <table class="ai-http ai-compose" aria-label="How I run LibreChat from SD_NAS-Resources">
@@ -424,38 +454,27 @@ command:
                 <tbody>
                 <tr>
                     <th scope="row"><code>compose-librechat.yml</code></th>
-                    <td>My scripts call this file. It loads LibreChat’s Compose file and my override, keeping relative paths based in <code>LibreChat/</code>.</td>
+                    <td>Loads LibreChat’s Compose file and my override, keeping paths relative to <code>LibreChat/</code>.</td>
                 </tr>
                 <tr>
                     <th scope="row"><code>compose-librechat.override.yml</code></th>
-                    <td>This is where I change the port mappings, connect the containers to my Docker networks and configure the services that handle Project files.</td>
+                    <td>Maps Nginx to <code>127.0.0.1:8082</code> for <a href="#apache">Apache2</a>, joins the API container to my Docker networks and configures the services for Project files.</td>
                 </tr>
                 </tbody>
             </table>
 
             <p>
-                This way, I can pull updates to LibreChat without having to
-                reapply my changes to its Compose file. Once the
-                <a href="#docker">other services and networks</a> are up,
-                I can start LibreChat from <code>SD_NAS-Resources/</code>
-                with a single command.
+                Once the <a href="#docker">other services and networks</a> are up,
+                I start LibreChat from <code>SD_NAS-Resources/</code>.
             </p>
 
             <pre><code>docker compose -f compose-librechat.yml up -d</code></pre>
 
             <p>
-                In my override, I mapped port 80 on LibreChat’s Nginx container
-                to <code>127.0.0.1:8082</code> so <a href="#apache">Apache2</a>
-                can forward requests to it. I also put LibreChat’s <code>api</code>
-                container on <code>localai</code>, the Docker network I use for
-                <a href="#routing">LiteLLM</a>. That lets me use the service
-                name <code>litellm</code> as the hostname in LibreChat.
-            </p>
-            <p>
-                That takes care of getting the containers talking to one
-                another. To get my models to actually show up in LibreChat,
-                I added the following under <code>endpoints</code> in
-                <code>LibreChat/librechat.yaml</code>.
+                I added <a href="#routing">LiteLLM</a> as a custom endpoint in
+                <code>LibreChat/librechat.yaml</code>. Since both containers
+                share the <code>localai</code> network, I can use LiteLLM’s
+                Docker service name in the URL.
             </p>
 
             <pre><code>endpoints:
@@ -471,70 +490,73 @@ command:
         fetch: true</code></pre>
 
             <p>
-                I keep the key in an environment variable so I only have to
-                configure it on the server. My brother and friends can sign in
-                with their own LibreChat accounts and pick a model from the
-                dropdown without ever needing my API key.
+                I keep the API key on the server in <code>LITELLM_MASTER_KEY</code>.
+                Everyone else just picks a model from the dropdown.
             </p>
+
+            <h3 id="presets">Setting context and file limits in LibreChat</h3>
+
+            <p>
+                LibreChat saves the conversation on SD_NAS, so I can keep
+                chatting in the same thread when <a href="#failover">Auto</a>
+                switches to Bonsai. I set <code>maxContextTokens</code> and
+                <code>fileTokenLimit</code> for each preset in
+                <code>librechat.yaml</code>. When I need
+                Qwen4’s full context window, I select Desktop.
+            </p>
+
+            <table class="ai-limits" aria-label="LibreChat presets and token limits">
+                <thead>
+                <tr>
+                    <th scope="col">Preset</th>
+                    <th scope="col">Model</th>
+                    <th scope="col">Context (tokens)</th>
+                    <th scope="col">Tokens per file</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr><th scope="row">Auto</th><td>Qwen4 with Bonsai as fallback</td><td>98,304</td><td>70,000</td></tr>
+                <tr><th scope="row">Desktop</th><td>Qwen4 only</td><td>1,048,576</td><td>500,000</td></tr>
+                <tr><th scope="row">Homelab</th><td>Bonsai only</td><td>98,304</td><td>70,000</td></tr>
+                </tbody>
+            </table>
 
             <h3 id="mcp">How do I give my models access to tools?</h3>
 
             <p>
-                Say I want Qwen4 to search the web for me. It can figure out
-                what to search for, come up with a search query and make sense
-                of the results. The one thing it can’t do on its own is send
-                that query to a search engine. I still have to give it a way
-                to communicate with the web.
-            </p>
-            <p>
-                This is what I meant earlier when I said that both Qwen4 and
-                Bonsai support <strong>tool calling</strong>. LibreChat tells
-                the model which tools are available and what information each
-                one needs. The model can then ask LibreChat to run a particular
-                tool and supply the arguments for it.
+                LibreChat tells the model which tools are available and what
+                arguments they take. When the model needs a tool, it asks
+                LibreChat to run it. That’s <strong>tool calling</strong>.
             </p>
 
             <figure class="ai-tool-call">
                 <figcaption>How web search works on SD_NAS</figcaption>
                 <ol>
-                    <li><strong>Qwen4 or Bonsai</strong>Generates a search query and asks LibreChat to run a web search.</li>
-                    <li><strong>LibreChat</strong>Sends the query to SearXNG on SD_NAS. SearXNG queries multiple search engines and combines the results.</li>
-                    <li><strong>Back to the model</strong>LibreChat uses Keenable to fetch the selected pages and passes the relevant content to the model for its reply.</li>
+                    <li><strong>Qwen4 or Bonsai</strong>Writes a search query and sends it to LibreChat.</li>
+                    <li><strong>LibreChat</strong>Passes the query to SearXNG, which combines results from several search engines.</li>
+                    <li><strong>Back to the model</strong>LibreChat uses Keenable to fetch the selected pages and returns the relevant passages to the model.</li>
                 </ol>
             </figure>
 
             <p>
-                Enabling web search in <code>librechat.yaml</code> gives me
-                the button in the chat. I still had to set up SearXNG on
-                SD_NAS, put it on the same Docker network as LibreChat’s
-                API container and point LibreChat at <code>http://searxng:8080</code>.
-                I also configured Keenable to fetch the pages.
+                In <code>librechat.yaml</code>, I set the SearXNG address under
+                <code>webSearch</code> to <code>http://searxng:8080</code>.
             </p>
+
             <p>
-                LibreChat already knows how to talk to SearXNG. For tools
-                that other applications provide, I use the
+                For tools like Playwright, I use the
                 <a href="https://modelcontextprotocol.io/">Model Context Protocol (MCP)</a>.
-                An <strong>MCP server</strong> makes an application’s functions
-                available as tools. LibreChat acts as the <strong>MCP client</strong>.
-                It asks the server for a list of tools, tells the model how
-                to use them and passes requests and results between the two.
-            </p>
-            <p>
-                I set up three MCP servers on SD_NAS for Playwright, LaTeX
-                and Blender. I connected LibreChat to two more hosted by
-                GitHub and Context7. Once I’ve registered a server in
-                <code>librechat.yaml</code>, I can make its tools available
-                to both Qwen4 and Bonsai.
+                LibreChat acts as the <strong>MCP client</strong>, asking each
+                <strong>MCP server</strong> which tools it offers and passing
+                requests and results between the server and the model.
             </p>
 
             <details class="ai-extra-info">
                 <summary>How I connected Playwright to LibreChat</summary>
                 <p>
-                    I put the Playwright and LibreChat API containers on the
-                    <code>sdnas_ai_browser</code> network. I then allowed
-                    LibreChat to connect to Playwright’s internal address and
-                    registered the server in <code>librechat.yaml</code>.
-                    Here are the relevant settings.
+                    I put Playwright and LibreChat’s API container on the
+                    <code>sdnas_ai_browser</code> network, then allowed Playwright’s
+                    address and registered it in <code>librechat.yaml</code>.
                 </p>
                 <pre><code>mcpSettings:
   allowedAddresses:
@@ -547,11 +569,10 @@ mcpServers:
     url: "http://playwright:8931/mcp"
     requiresOAuth: false</code></pre>
                 <p>
-                    I added <code>sdnas_ai_browser</code> and
-                    <code>sdnas_ai_context7</code> to the <code>mcpServers</code>
-                    list in each of my three regular presets so they’re
-                    preselected when I start a chat. To apply my changes, I
-                    recreate just the LibreChat API container.
+                    I added <code>sdnas_ai_browser</code> and <code>sdnas_ai_context7</code>
+                    to each preset’s <code>mcpServers</code> list so Playwright and
+                    Context7 are selected by default. To apply the changes, I
+                    recreate just the API container.
                 </p>
                 <pre><code>docker compose -f compose-librechat.yml up -d --no-deps --force-recreate api</code></pre>
             </details>
@@ -559,12 +580,10 @@ mcpServers:
             <h3 id="features">LibreChat features and MCP servers</h3>
 
             <p>
-                I ended up putting quite a bit more than just MCP servers
-                in <code>compose-mcp-servers.yml</code>. Alongside Playwright,
-                LaTeX and Blender, I use it to start SearXNG for web search,
-                Speaches for voice and NexusOCR for PDF attachments. LibreChat
-                connects to those last three through its <code>webSearch</code>,
-                <code>speech</code> and <code>ocr</code> settings.
+                I use <code>compose-mcp-servers.yml</code> to start my three
+                local MCP servers (Playwright, LaTeX and Blender) alongside
+                SearXNG, Speaches and NexusOCR. GitHub and Context7 host
+                their own MCP servers.
             </p>
 
             <figure class="ai-features" aria-labelledby="features">
@@ -652,105 +671,19 @@ mcpServers:
                 </div>
             </figure>
 
-            <h2 id="routing">Model routing and API access</h2>
+            <h2 id="apache">Serving LibreChat and the API with Apache2</h2>
 
             <p>
-                I wanted my desktop to handle as much of the inference as
-                possible and SD_NAS to take over whenever I shut it down.
-                Since Basalt and llama.cpp both support the OpenAI API, I
-                put <a href="https://docs.litellm.ai/">LiteLLM</a> in front
-                of them to handle the switch.
-            </p>
-            <p>
-                In <code>compose-litellm.yml</code>, I connected LiteLLM to
-                the <code>localai</code> network and mounted
-                <code>LiteLLM/config.yaml</code> read-only at
-                <code>/app/config.yaml</code>. I use that file to map the
-                model names in <a href="#tools">LibreChat</a> to my two servers.
+                LibreChat can reach LiteLLM over Docker, but I also wanted to
+                use my models from my IDE. I published LiteLLM’s port 4000 on
+                SD_NAS’s loopback interface and added <code>/v1</code> to the
+                same Apache2 virtual host I use for LibreChat.
             </p>
 
-            <h3 id="failover">How I configured automatic failover</h3>
-
-            <p>
-                I have three model names but four entries in <code>model_list</code>.
-                <code>SD_NAS-AI-desktop</code> points to Qwen4 and
-                <code>SD_NAS-AI-homelab</code> points to Bonsai. For
-                <strong>Auto</strong>, my default, I listed both servers
-                under <code>SD_NAS-AI-auto</code> and used <code>order</code>
-                to give Qwen4 priority.
-            </p>
-
-            <pre><code>model_list:
-  - model_name: SD_NAS-AI-auto
-    litellm_params:
-      model: openai/qwen4-35b
-      api_base: os.environ/DESKTOP_AI_BASE_URL
-      order: 1
-
-  - model_name: SD_NAS-AI-auto
-    litellm_params:
-      model: openai/bonsai-2.5-27b
-      api_base: http://homelab-bonsai:9931/v1
-      order: 2
-
-general_settings:
-  background_health_checks: true
-  enable_health_check_routing: true
-  health_check_interval: 10
-  health_check_staleness_threshold: 30
-  background_health_check_model_groups:
-    - SD_NAS-AI-auto</code></pre>
-
-            <p>
-                LiteLLM gets my desktop’s address from
-                <code>DESKTOP_AI_BASE_URL</code> and reaches Bonsai by its
-                Docker service name. I enabled health checks for Auto only.
-                LiteLLM checks both servers every 10 seconds and discards
-                results older than 30 seconds.
-            </p>
-            <p>
-                While Qwen4 is unavailable, new requests go to Bonsai.
-                LibreChat stores the conversation on SD_NAS, so I can
-                continue in the same chat. I do have to regenerate any
-                reply that was interrupted. Qwen4 gets priority again
-                once it’s healthy.
-            </p>
-            <p>
-                The catch is that every Auto request has to fit in Bonsai’s
-                smaller context window. I set <code>maxContextTokens</code>
-                and <code>fileTokenLimit</code> in <code>librechat.yaml</code>
-                accordingly. To use Qwen4’s full context window, I select
-                Desktop and give up automatic failover.
-            </p>
-
-            <table class="ai-limits" aria-label="LibreChat presets and token limits">
-                <thead>
-                <tr>
-                    <th scope="col">Preset</th>
-                    <th scope="col">Model</th>
-                    <th scope="col">Context (tokens)</th>
-                    <th scope="col">Tokens per file</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr><th scope="row">Auto</th><td>Qwen4 with Bonsai as fallback</td><td>98,304</td><td>70,000</td></tr>
-                <tr><th scope="row">Desktop</th><td>Qwen4 only</td><td>1,048,576</td><td>500,000</td></tr>
-                <tr><th scope="row">Homelab</th><td>Bonsai only</td><td>98,304</td><td>70,000</td></tr>
-                </tbody>
-            </table>
-
-            <h3 id="apache">Routing requests with Apache2</h3>
-
-            <p>
-                LibreChat reaches LiteLLM at <code>http://litellm:4000/v1</code>
-                inside Docker. To use the same API from my IDE, I published
-                port 4000 on SD_NAS’s loopback interface and added a
-                <code>/v1</code> route to my existing Apache2 virtual host.
-            </p>
             <p>
                 Apache redirects HTTP to HTTPS and handles TLS on port 443.
-                The first matching <code>ProxyPass</code> rule wins, so I
-                put the status site and API ahead of LibreChat’s catch-all rule.
+                The first matching <code>ProxyPass</code> rule wins, so LibreChat’s
+                catch-all rule has to come last.
             </p>
 
             <table class="ai-http" aria-label="Apache2 routing rules in configuration order">
@@ -767,9 +700,8 @@ general_settings:
             <details class="ai-extra-info">
                 <summary>My Apache2 reverse proxy configuration</summary>
                 <p>
-                    Apache passes the original hostname and HTTPS scheme to
-                    both services over HTTP. I set both proxy timeouts to
-                    600 seconds and enabled WebSocket upgrades for LibreChat.
+                    Apache forwards the original hostname and HTTPS scheme
+                    to both services over HTTP.
                 </p>
                 <pre><code>ProxyRequests Off
 ProxyPreserveHost On
@@ -804,7 +736,7 @@ ProxyPassReverse "/" "http://127.0.0.1:8082/"</code></pre>
                     </tbody>
                 </table>
                 <p>
-                    LibreChat applies the preset’s <a href="#failover">token limit</a>
+                    LibreChat applies the preset’s <a href="#presets">token limit</a>
                     after extracting the text.
                 </p>
             </details>
@@ -823,29 +755,22 @@ ProxyPassReverse "/" "http://127.0.0.1:8082/"</code></pre>
             </dl>
 
             <p>
-                Junie calls LiteLLM directly, so LibreChat’s preset limits
-                don’t apply. For Auto to work on either server, I have to
-                keep requests within 98,304 tokens on Junie’s end.
+                Junie bypasses LibreChat’s preset limits, so I have to keep
+                Auto requests within 98,304 tokens myself.
             </p>
 
             <h3 id="status">The AI status website</h3>
 
             <p>
-                My React site at <code>/status/</code> shows which servers
-                are online and which one Auto prefers. By default, the browser
-                polls <code>/status/api/status.php</code> every 30 seconds.
-                PHP queries LiteLLM’s <code>/health</code> endpoint and caches
-                the result for a minute. That keeps my API key on SD_NAS,
-                though the page can lag behind LiteLLM’s routing decisions.
+                My React site at <code>/status/</code> shows which servers are
+                online and which one Auto prefers. The browser polls
+                <code>/status/api/status.php</code> every 30 seconds by default.
+                PHP keeps my API key on SD_NAS and caches LiteLLM’s
+                <code>/health</code> response for a minute, so the page can
+                lag behind a switch.
             </p>
 
             <h2 id="setup">Infrastructure overview</h2>
-
-            <p>
-                All three paths through Apache2 lead to SD_NAS. LibreChat
-                and Junie share the same three model names at <code>/v1</code>,
-                and my desktop only needs to be on for Qwen4.
-            </p>
 
             <figure class="ai-map" id="architecture" aria-label="Local AI infrastructure and LiteLLM model routes">
                 <div class="ai-flow">
@@ -1021,43 +946,40 @@ ProxyPassReverse "/" "http://127.0.0.1:8082/"</code></pre>
                             </svg>
                         </summary>
                         <p>
-                            In <code>compose-librechat.override.yml</code>, I put LibreChat’s
-                            API container on nine networks. Docker resolves service names
-                            on each shared network, so I don’t have to publish a port on
-                            SD_NAS for every tool.
-                        </p>
-                        <p>
-                            I marked the five <code>sdnas_ai_*</code> networks as
-                            <code>external</code> because the tools project creates them.
-                            LibreChat just joins them when it starts.
+                            LibreChat’s API container joins nine Docker networks.
+                            I can reach each service by name without publishing
+                            a port on SD_NAS for every tool. I marked the five
+                            <code>sdnas_ai_*</code> networks as <code>external</code>
+                            in <code>compose-librechat.override.yml</code> because
+                            the tools project creates them.
                         </p>
                         <dl>
                             <dt><code>default</code></dt>
-                            <dd>Apache2 sends web chat traffic to Nginx, which forwards API requests to LibreChat at <code>api:3080</code>.</dd>
+                            <dd>Nginx forwards API requests to <code>api:3080</code>.</dd>
 
                             <dt><code>localai</code></dt>
-                            <dd>LibreChat calls <code>litellm:4000</code> directly. LiteLLM reaches Bonsai over <code>localai</code> and my desktop over the LAN.</dd>
+                            <dd>LiteLLM at <code>litellm:4000</code> reaches Bonsai over Docker and my desktop over the LAN.</dd>
 
                             <dt><code>sdnas_code</code></dt>
-                            <dd>Run Code sends scripts to <code>sdnas-code-api</code>, the Code Interpreter API. The sandbox runner executes them in a VM.</dd>
+                            <dd>The Code Interpreter API at <code>sdnas-code-api</code> passes scripts to the sandbox runner.</dd>
 
                             <dt><code>project_api</code></dt>
-                            <dd>LibreChat sends file searches to <code>rag_api</code>, which uses <code>project_vectors</code> to reach the BGE embedding model and PostgreSQL.</dd>
+                            <dd>For file searches, <code>rag_api</code> reaches BGE and PostgreSQL over <code>project_vectors</code>.</dd>
 
                             <dt><code>sdnas_ai_search</code></dt>
-                            <dd>LibreChat queries SearXNG at <code>searxng:8080</code>. Keenable fetches the pages separately.</dd>
+                            <dd>Search queries go to <code>searxng:8080</code>.</dd>
 
                             <dt><code>sdnas_ai_browser</code></dt>
-                            <dd>LibreChat sends MCP commands to Playwright at <code>playwright:8931/mcp</code>.</dd>
+                            <dd>Playwright accepts MCP requests at <code>playwright:8931/mcp</code>.</dd>
 
                             <dt><code>sdnas_ai_speech</code></dt>
-                            <dd>LibreChat uses <code>speaches:8000</code> for both speech recognition and text-to-speech.</dd>
+                            <dd>Speech recognition and text-to-speech share <code>speaches:8000</code>.</dd>
 
                             <dt><code>sdnas_ai_ocr</code></dt>
-                            <dd>LibreChat sends PDFs to <code>ocr-queue</code>. HAProxy distributes them across four NexusOCR workers on <code>sdnas_ai_ocr_workers</code>.</dd>
+                            <dd>HAProxy at <code>ocr-queue</code> distributes PDFs to NexusOCR workers on <code>sdnas_ai_ocr_workers</code>.</dd>
 
                             <dt><code>sdnas_ai_tools</code></dt>
-                            <dd>The Nginx container <code>tools-gateway</code> routes MCP calls from LibreChat to LaTeX on <code>sdnas_ai_tex</code> or Blender on <code>sdnas_ai_render</code>.</dd>
+                            <dd>The Nginx gateway <code>tools-gateway</code> routes MCP calls to LaTeX on <code>sdnas_ai_tex</code> or Blender on <code>sdnas_ai_render</code>.</dd>
                         </dl>
                     </details>
                     <a data-expand-diagram href="architecture.html">
@@ -1069,9 +991,8 @@ ProxyPassReverse "/" "http://127.0.0.1:8082/"</code></pre>
                     </a>
                 </div>
                 <figcaption>
-                    Double-headed arrows show requests and replies.
-                    <a href="#failover">Auto</a> tries Qwen4 on my desktop first
-                    (the dotted line) and falls back to Bonsai on SD_NAS.
+                    Double-headed arrows show requests and replies. The dotted
+                    line marks <a href="#failover">Auto</a>’s preferred route to Qwen4.
                 </figcaption>
             </figure>
 
@@ -1079,15 +1000,11 @@ ProxyPassReverse "/" "http://127.0.0.1:8082/"</code></pre>
 
             <p>
                 I split the services into five Docker Compose projects so I
-                can restart each one independently. I start LibreChat last
-                because it joins five networks the tools project creates.
-            </p>
-            <p>
-                My <a href="#tools"><code>boot_script.sh</code></a> creates
-                <code>localai</code> and <code>sdnas_code</code> if they’re
-                missing, then validates every Compose file with
-                <code>docker compose config --quiet</code> before starting
-                any containers.
+                can restart each independently. My <a href="#tools"><code>boot_script.sh</code></a>
+                creates <code>localai</code> and <code>sdnas_code</code> if needed,
+                then checks every Compose file with <code>docker compose config --quiet</code>
+                before starting any containers. LibreChat starts last because
+                it needs the networks the tools project creates.
             </p>
 
             <figure class="ai-boot">
@@ -1102,15 +1019,16 @@ ProxyPassReverse "/" "http://127.0.0.1:8082/"</code></pre>
             </figure>
 
             <p>
-                I use <code>--wait --wait-timeout 240</code> for the tools
-                and Code Interpreter projects. That gives each one up to
-                four minutes to come online before the script moves on.
+                For the tools and Code Interpreter projects, I use
+                <code>--wait --wait-timeout 240</code> to give each up to
+                four minutes to come online.
             </p>
+
             <p>
-                Code Interpreter’s sandbox runner can stop responding without
-                exiting. I set up a systemd timer to check it every 30 seconds
-                and restart it if Docker marks it unhealthy, with at least
-                five minutes between attempts.
+                Code Interpreter’s sandbox runner can hang without exiting.
+                A systemd timer checks it every 30 seconds and restarts it if
+                Docker marks it unhealthy, waiting at least five minutes
+                between attempts.
             </p>
 
             <h2 id="final-thoughts">Final thoughts</h2>
