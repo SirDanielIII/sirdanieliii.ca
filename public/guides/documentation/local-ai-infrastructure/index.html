@@ -119,8 +119,8 @@
                 </tr>
                 <tr>
                     <th scope="row">Model</th>
-                    <td>Qwen4-35B-A3B Unbound</td>
-                    <td>Ternary Bonsai 2.5 27B</td>
+                    <td><a href="https://huggingface.co/nokeepai/Muse-Glimmer-1.5-30B-Unbound-Basalt">Muse Glimmer 1.5 30B Unbound</a></td>
+                    <td><a href="https://huggingface.co/kelsey1337/Ternary-Bonsai-2.5-27B-Uncensored-MTP-GGUF">Ternary Bonsai 2.5 27B</a></td>
                 </tr>
                 <tr>
                     <th scope="row">Inference engine</th>
@@ -135,55 +135,119 @@
                 </tbody>
             </table>
 
-            <h3 id="desktop">Qwen4 on the RTX 5090</h3>
-            <p>I used to run Qwen3.8-27B on my RTX 5090 with <a href="https://github.com/syv-ai/HyperQwen">HyperQwen</a>, which uses a patched version of vLLM to improve speed.
-                When Qwen4-35B-A3 came out, it seemed like everybody and their mother were raving about it, so I immediately switched over, alongside a backend inference transition
-                to <a href="https://basalt.jgulfo.com/">Basalt</a>.</p>
-
-            <p>My favourite thing about Qwen4 is that I get a million-token context window on my own desktop. That’s on par with what frontier models like
-                <a href="https://claude.com/resources/articles/1m-context-ga">Claude Opus 4.6 and Sonnet 4.6</a> offer.</p>
-
-            <p>That's extremely useful during E.G. long debugging sessions. Say I’m working with a coding agent, and we try a fix that gets one test
-                passing but breaks three others. A few dozen messages later, I still want the agent to remember why we reverted that change.
-                Between the source files, test outputs, and tool calls, the context fills up pretty quickly. The more of that history the agent can keep
-                remember and fit in the context limit, the less likely it is to forget what went wrong and hallucinate.</p>
-
-            <p>The <strong>35B</strong> in the name refers to the 35 billion parameters in Qwen4’s core language model. It’s a mixture-of-experts model, so only about
-                3 billion of those parameters are active for any given token (hence the <strong>A3B</strong>). Qwen4 also looks up embeddings for short sequences of
-                tokens, or n-grams. That lookup table adds another 20 billion parameters.</p>
-
-            <p>I’m currently running <a href="https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound-Basalt">nokeep’s Unbound build</a> with the experts quantized
-                to NVFP4 and the n-gram table to Q8_0. This model takes up 44.6 GB on disk, which is a fair bit more than the 32GB of VRAM on my RTX 5090.</p>
+            <h3 id="desktop">Running Basalt on the RTX 5090</h3>
 
             <p>
-                Fortunately, almost half of that file (21.8 GB) consists of the lookup
-                table, which doesn’t need to reside in VRAM. Basalt can either read
-                individual rows from my SSD on demand or load the entire table into
-                system RAM at startup, with
-                <a href="https://github.com/jesdga95/basalt/blob/main/docs/configuration/index.md#expert-cache-and-memory">RAM-based lookups offering better performance</a>.
+                I used to run Qwen3.8-27B on my RTX 5090 with
+                <a href="https://github.com/syv-ai/HyperQwen">HyperQwen</a>,
+                which uses a patched version of vLLM to speed up inference.
+                When  <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B">Qwen4-35B-A3B</a>  came out, it seemed like everybody and their mother
+                was raving about it, so I switched over almost immediately.
+                That’s also when I started using
+                <a href="https://basaltllm.com/">Basalt</a>, an inference engine
+                optimized for NVIDIA’s Blackwell GPUs.
             </p>
+
             <p>
-                Since I have sufficient system memory available, I’ve set
-                <code>ple-io</code> to <code>ram</code> in my
-                <code>basalt_config.json</code> below to completely eliminate the need for repeated SSD reads, offloading only to RAM.
+                I came across Meta’s Muse Glimmer 1.5 while browsing
+                <a href="https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard">OpenEvals’ Local LLM Leaderboard</a>.
+                What caught my eye was how well it did on DeepSWE, which tests
+                coding agents on real open-source projects. When OpenEvals ran
+                the 4-bit <code>UD-Q4_K_XL</code> builds of both models in
+                llama.cpp, Muse completed 73 of the 113 tasks, compared to 62
+                for Qwen4. Considering how often I use a coding agent, I figured
+                I’d give Muse a shot.
             </p>
-            <pre><code>{
-    "model": "models/Qwen4-35B-A3B-Unbound-NVFP4-PLE-Q8_0.basalt",
-    "kv": "int8",
-    "max-context": 1048576,
-    "max-running": 1,
-    "expert-cache": "auto",
-    "ple-io": "ram",
-    "drafter": "dflash2",
-    "spec": 8,
-    "vision": "dynamic",
-    "conversation-cache-mib": 2048,
-    "conversation-cache-disk-mib": 0
+
+            <p>
+                Fortunately, nokeep had already packaged
+                <a href="https://huggingface.co/nokeepai/Muse-Glimmer-1.5-30B-Unbound-Basalt">Muse Glimmer 1.5 30B Unbound</a>,
+                their uncensored version of Muse, for Basalt. The weights,
+                vision encoder and DFlash 2 draft model all come in a single
+                <code>.basalt</code> file. Basalt uses DFlash 2 to propose up
+                to 16 tokens at a time for Muse to verify in a single pass.
+            </p>
+
+            <p>
+                I run Basalt natively on Windows. My <code>run.bat</code>
+                file in <code>C:\Tools\basalt</code> starts the server with
+                the following command.
+            </p>
+
+            <pre><code>basalt.exe serve --config basalt_config.json ^
+    --api-key-file "C:\Tools\basalt\basalt_api_key.txt"</code></pre>
+
+            <p>
+                Here’s how I’ve set up <code>basalt_config.json</code> for Muse.
+            </p>
+
+            <pre><code class="language-json">{
+  "version": 2,
+  "models": [
+    {
+      "alias": "muse-glimmer-1.5-30b",
+      "model": "models/Muse-Glimmer-1.5-30B-Unbound-NVFP4.basalt",
+      "gpu": "0",
+
+      "kv": "nvfp4",
+      "max-context": 1048576,
+      "max-running": 4,
+      "grammar": false,
+      "vram-reserve-mib": 1024,
+
+      "spec": 16,
+      "vision": "dynamic",
+      "reasoning-effort": "xhigh",
+      "temperature": 1.0,
+      "top-p": 0.95,
+      "top-k": 64,
+
+      "prompt-cache": 6,
+      "conversation-cache-mib": 8192,
+      "conversation-cache-disk-mib": 0
+    }
+  ],
+  "server": {
+    "host": "0.0.0.0",
+    "port": 18020,
+    "image-remote-only": true
+  }
 }</code></pre>
-            <p>I use an 8-bit key-value (KV) cache to roughly halve the VRAM required for the cache compared to its 16-bit counterpart, making longer conversations more practical.
-                I’ve also enabled speculative decoding using a smaller draft model called DFlash 2. It predicts several tokens in a single pass, which Qwen4 then verifies
-                together. The more draft tokens Qwen4 accepts, the fewer forward passes it needs to generate a response, potentially increasing generation speed
-                without sacrificing output quality.</p>
+            <p>
+                At 16 bits per parameter, Muse’s weights alone would take up
+                roughly 60 GB, almost twice the 32 GB of VRAM on my RTX 5090.
+                I went with the 4-bit NVFP4 build, which comes in at 19.31 GB
+                and lets Basalt use the 5090’s Tensor Cores for 4-bit matrix
+                multiplications when processing a prompt.
+            </p>
+
+            <p>
+                So how do I still have room for a million tokens? As Basalt
+                processes a conversation, it saves the keys and values it
+                calculates in a
+                <a href="https://github.com/jesdga95/basalt/blob/v0.10.0/docs/models/museglimmer.md#memory">key-value (KV) cache</a>
+                so it can reuse them when generating each new token.
+                What’s particularly neat about Muse is that 39 of its 52
+                layers only look at the last 2,048 tokens.
+            </p>
+
+            <p>
+                For the 13 layers that do look at the entire conversation,
+                I’ve configured Basalt to store their keys and values in
+                NVFP4. At 1,048,576 tokens, that portion of the cache takes
+                up roughly 3.7 GiB, down from 13 GiB in FP16. I get to keep
+                the same context window I had with Qwen4, which comes in
+                handy when I’m several thousand lines of test output into
+                a debugging session.
+            </p>
+
+            <p>
+                I’ve also bumped <code>max-running</code> from one to four
+                so Basalt can handle multiple requests at once. It allocates
+                space for each conversation as it grows, so I don’t need
+                four million tokens’ worth of VRAM just to let my brother
+                ask a question while my coding agent is running. 😅
+            </p>
 
             <h3 id="homelab">Ternary Bonsai on the Intel Arc B580</h3>
 
@@ -242,8 +306,7 @@
                 an uncensored variant of Bonsai 2.5 that is slightly larger at 6.23 GB
                 on disk. It also includes a built-in multi-token prediction (MTP) head,
                 allowing Bonsai to draft its own tokens for speculative decoding without
-                requiring a separate draft model. This serves much the same purpose as
-                DFlash 2 in my desktop's Qwen4 setup.
+                requiring a separate draft model.
             </p>
 
             <p>
@@ -295,8 +358,7 @@ command:
             </p>
 
             <p>
-                Unlike on my desktop, where I use an 8-bit KV cache, I’ve opted for
-                4-bit quantization (<code>q4_0</code>) for both the keys and values
+                I’ve opted for 4-bit quantization (<code>q4_0</code>) for both the keys and values
                 on the B580 to further reduce VRAM consumption. By limiting llama.cpp
                 to one concurrent inference request, I can give Bonsai a context window
                 of 98,304 tokens and still leave enough GPU resources for Jellyfin
@@ -324,7 +386,7 @@ command:
                 I ended up running <a href="https://docs.litellm.ai/docs/simple_proxy">LiteLLM</a>
                 on SD_NAS to make both models available through a single API
                 endpoint. I can now switch between <strong>Desktop</strong>
-                (Qwen4) and <strong>Homelab</strong> (Bonsai) just by changing
+                and <strong>Homelab</strong> (Bonsai) just by changing
                 the model name. If I ever need to change either server's
                 address, model settings, or API key, I only have to do it in LiteLLM.
                 I can also specify each model’s context length and whether
@@ -343,7 +405,7 @@ command:
 
             <p>
                 So I added a third option, <strong>Auto</strong>, which I plan to set as the default in the frontend.
-                Essentially, LiteLLM sends my requests to Qwen4
+                Essentially, LiteLLM sends my requests to Desktop
                 whenever it’s available and falls back to Bonsai when it isn’t.
                 I figure this’ll also come in particularly handy if I ever need
                 round-the-clock access to my AI for a side project.
@@ -361,7 +423,7 @@ command:
             <pre><code>model_list:
   - model_name: SD_NAS-AI-auto
     litellm_params:
-      model: openai/qwen4-35b
+      model: openai/muse-glimmer-1.5-30b
       api_base: os.environ/DESKTOP_AI_BASE_URL
       order: 1
 
@@ -388,10 +450,10 @@ general_settings:
 
             <p>
                 Say I’m on my laptop and I want a coding agent to go through
-                150,000 tokens’ worth of source code. That’ll fit quite
-                comfortably in Qwen4’s context window, but it’s too much for
-                Auto. So I’d have to select Desktop, at which point it’d be
-                nice to know whether I actually left Basalt running. 😅
+                150,000 tokens’ worth of source code. That’s too much for
+                Auto, but it’ll fit quite comfortably if I select Desktop.
+                At that point, it’d be nice to know whether I actually left
+                Basalt running. 😅
             </p>
 
             <p>
@@ -527,7 +589,7 @@ general_settings:
             <h3 id="mcp">What are MCP servers and why are they useful?</h3>
 
             <p>
-                Say I ask Qwen4 to make me a formula sheet for an exam. It can
+                Say I ask my AI to make me a formula sheet for an exam. It can
                 write the whole thing in LaTeX, but I’d much rather download a
                 PDF than copy the code into a text editor, compile it myself and
                 paste any errors back into the chat.
@@ -538,7 +600,7 @@ general_settings:
                 is a program that makes tools available to applications like
                 LibreChat through the Model Context Protocol (MCP). In my case,
                 one of those tools is a LaTeX compiler running on SD_NAS.
-                Qwen4 can ask LibreChat to compile the document, read any
+                The model can ask LibreChat to compile the document, read any
                 errors the compiler returns and have another go at it.
             </p>
 
@@ -546,7 +608,7 @@ general_settings:
                 What I particularly like about MCP is that each server tells
                 LibreChat which tools it offers and how to use them. Once I’ve
                 connected a server to LibreChat, I can use its tools with
-                both Qwen4 and Bonsai.
+                both my desktop model and Bonsai.
             </p>
 
             <p>
@@ -558,50 +620,42 @@ general_settings:
 
             <a id="features" href="librechat-services.html">Open the LibreChat services and MCP servers diagram</a>
 
-            <h2 id="apache">Serving LibreChat and the API with Apache2</h2>
+            <h2 id="apache">Serving Everything on One Domain with Apache2</h2>
+
 
             <p>
-                I wanted to use the same domain for LibreChat, my API and
-                the <a href="#status">AI status page</a>. I published
-                LiteLLM’s port 4000 on SD_NAS’s loopback interface and let
-                Apache2 handle HTTPS and route each request based on its path.
-            </p>
-
-            <p>
-                The order here matters. Apache uses the first matching
-                <code>ProxyPass</code> rule, so if I put LibreChat first,
-                it’d get every request.
+                My Apache2 configuration for my local AI domain routes each
+                request based on its path. The order here matters because Apache
+                uses the first matching <code>ProxyPass</code> rule. For example, if I put
+                <code>/</code> first, then every request would go to LibreChat.
             </p>
 
             <table class="ai-http" aria-label="Apache2 routing rules in configuration order">
                 <thead>
-                <tr><th scope="col">Path</th><th scope="col">Destination on SD_NAS</th><th scope="col">Routing rule</th></tr>
+                <tr><th scope="col">Path</th><th scope="col">Destination on SD_NAS</th><th scope="col">What Apache2 does</th></tr>
                 </thead>
                 <tbody>
-                <tr><th scope="row"><code>/status/</code></th><td>AI status page</td><td>Bypass the proxy and serve the site through <code>Alias</code>.</td></tr>
-                <tr><th scope="row"><code>/v1</code></th><td>LiteLLM at <code>127.0.0.1:4000</code></td><td>Keep the <code>/v1</code> prefix and bypass LibreChat.</td></tr>
-                <tr><th scope="row"><code>/</code></th><td>Nginx at <code>127.0.0.1:8082</code></td><td>Forward everything else through Nginx to LibreChat at <code>api:3080</code>.</td></tr>
+                <tr><th scope="row"><code>/status/</code></th><td>AI status page</td><td>Serves the site directly using <code>Alias</code>.</td></tr>
+                <tr><th scope="row"><code>/v1</code></th><td>LiteLLM at <code>127.0.0.1:4000</code></td><td>Forwards API requests with the <code>/v1</code> prefix intact.</td></tr>
+                <tr><th scope="row"><code>/</code></th><td>Nginx at <code>127.0.0.1:8082</code></td><td>Routes everything else through Nginx to LibreChat at <code>api:3080</code>.</td></tr>
                 </tbody>
             </table>
 
-            <h3 id="junie">Connecting JetBrains Junie</h3>
-
             <p>
-                With <code>/v1</code> pointing to LiteLLM, I could use my
-                local models in <a href="https://junie.jetbrains.com/">JetBrains Junie</a>
-                by adding an OpenAI-compatible provider with the following settings.
+                Honestly, I was too lazy to set up three separate subdomains.
+                As it turns out, having LibreChat, my API and my AI status
+                page all on the same domain is ridiculously convenient!
             </p>
 
-            <dl class="ai-routes-list">
-                <div><dt>Base URL</dt><dd>My HTTPS chat URL with <code>/v1</code> appended</dd></div>
-                <div><dt>API key</dt><dd>A key for my LiteLLM proxy</dd></div>
-                <div><dt>Model</dt><dd><code>SD_NAS-AI-auto</code>, <code>SD_NAS-AI-desktop</code> or <code>SD_NAS-AI-homelab</code></dd></div>
-            </dl>
-
-            <p>
-                Junie talks directly to LiteLLM, so I have to keep
-                <a href="#failover">Auto</a> requests within Bonsai’s
-                98,304-token context window on Junie’s end.
+            <p id="junie">
+                When I set up
+                <a href="https://junie.jetbrains.com/">JetBrains Junie</a>,
+                the coding agent I use in my IDE, I just tacked <code>/v1</code>
+                onto my LibreChat URL and entered that as the API base URL.
+                Now I can ask Junie to figure out why a test is failing, fix
+                the bug and rerun the test, all using my local AI. That same
+                URL works with other coding agents too, as long as they
+                support a custom OpenAI-compatible endpoint.
             </p>
 
             <h2 id="setup">Infrastructure Overview</h2>
@@ -952,13 +1006,6 @@ general_settings:
                 running on Intel Arc to serving a 27B model around the clock
                 with a 98,304-token context window, speculative decoding and
                 tool calling. I still use the same card for Jellyfin.
-            </p>
-            <p>
-                The main limitation I’d like to address is concurrency. I’ve
-                configured each machine to generate one reply at a time.
-                Auto checks availability, so a busy GPU can still pass its
-                health checks and receive more requests. I can distribute
-                the work manually with the Desktop and Homelab presets.
             </p>
             <p>
                 I still use ChatGPT all the time. What I particularly like
