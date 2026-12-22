@@ -1,0 +1,74 @@
+{
+  "title": "Devil’s Reach",
+  "description": "A time-traveling Western mystery that blends 2D platforming with 2.5D top-down exploration.",
+  "tags": ["Video Game", "Unity", "C#", "Platformer", "Puzzle"],
+  "version": "1.0.0",
+  "lastUpdated": "2024-04-06",
+  "thumbnail": "icon.png",
+  "thumbnailAlt": "Abigail smiling under a teal knit hat.",
+  "showThumbnailBackground": false,
+  "actions": {
+    "download": "Devils_Reach-1.0.0_win64.zip",
+    "github": "https://github.com/SirDanielIII/DevilsReach"
+  },
+  "window": {
+    "embed": "embed/index.html",
+    "paragraphs": [
+      "A mystical artifact lets Abigail see the ghost town as it was a century ago. Use clues from the past to solve puzzles in the present."
+    ],
+    "controlGroups": {
+      "Movement": {
+        "Move left": "A or ←",
+        "Move right": "D or →",
+        "Move up (top-down)": "W or ↑",
+        "Move down (top-down)": "S or ↓",
+        "Jump": "Space",
+        "Sprint": "Left Shift",
+        "Switch views in a transition zone": "R",
+        "Pause or resume": "Esc"
+      },
+      "Chapel Light Puzzle": {
+        "Move left / right": "A / D",
+        "Grab or release the spotlight": "Left Ctrl or Left Click",
+        "Rotate the spotlight": "Z / X",
+        "Look out the window": "R"
+      },
+      "Saloon Bottle Puzzle": {
+        "Break a bottle": "Left Click",
+        "View left / right shelves": "A / D",
+        "Return to front view": "R",
+        "Reset bottles": "Space"
+      },
+      "Menus and Cutscenes": {
+        "Advance dialogue": "Space",
+        "Select a menu option": "Left Click",
+        "Dismiss instructions": "Left Click",
+        "Continue after solving a puzzle": "Left Click",
+        "Open or close the pause menu": "Esc"
+      }
+    },
+    "note": "Made for CISC 226 Game Design at Queen’s University (Winter 2024)."
+  },
+  "colors": {
+    "light": {
+      "title": "#814023",
+      "version": "#945023",
+      "background": "#FFF5E2",
+      "description": "#38271E",
+      "accent": "#305F5A",
+      "border": "#D78B52",
+      "tagBackground": "#C8E2DB",
+      "tagText": "#193F3C"
+    },
+    "dark": {
+      "title": "#FFBA74",
+      "version": "#F1A364",
+      "background": "#291A20",
+      "description": "#FFEAD4",
+      "accent": "#A2D6CF",
+      "border": "#995632",
+      "tagBackground": "#345B59",
+      "tagText": "#E6FFFA"
+    }
+  }
+}

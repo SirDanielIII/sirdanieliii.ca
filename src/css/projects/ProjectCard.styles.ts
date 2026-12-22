@@ -54,7 +54,7 @@ export const ThumbnailImg = styled.img`
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
 `;
 
 export const ArtworkPlaceholder = styled.div<{ $color: string }>`

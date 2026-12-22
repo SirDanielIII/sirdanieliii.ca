@@ -24,16 +24,20 @@ import {
     SkeletonGrid,
 } from '../../css/projects/ProjectsPage.styles';
 
+function searchText(value: string) {
+    return value.toLocaleLowerCase().replace(/['’]/g, '');
+}
+
 function ProjectsPage() {
     const {data: projects, status, error, retry} = useRequest(loadProjects);
     const [params] = useSearchParams();
     const selectedFolder = params.get('embed');
     const [query, setQuery] = useState('');
-    const normalizedQuery = query.trim().toLocaleLowerCase();
+    const normalizedQuery = searchText(query.trim());
     const filteredProjects = useMemo(() => {
         if (!projects) return [];
         if (!normalizedQuery) return projects;
-        const matches = (value: string) => value.toLocaleLowerCase().includes(normalizedQuery);
+        const matches = (value: string) => searchText(value).includes(normalizedQuery);
         return projects.filter(project =>
             // Forward can reopen a project after the search has changed.
             (project.window !== undefined && project.folder === selectedFolder)

@@ -59,6 +59,18 @@ function normalizeColors(mixed $colors, array $defaults): array
     return $colors;
 }
 
+function normalizeControls(mixed $controls): array
+{
+    if (! is_array($controls)) return [];
+    $normalized = [];
+    foreach ($controls as $action => $keys) {
+        if (is_string($action) && trim($action) !== '' && is_string($keys) && trim($keys) !== '') {
+            $normalized[trim($action)] = trim($keys);
+        }
+    }
+    return $normalized;
+}
+
 function projectRecord(string $entry, string $folderPath, array $decoded): array
 {
     $defaults = defaultProject($entry, $folderPath);
@@ -96,10 +108,13 @@ function projectRecord(string $entry, string $folderPath, array $decoded): array
             $paragraphs = array_map('trim', array_filter($window['paragraphs'], 'is_string'));
             $settings['paragraphs'] = array_values(array_filter($paragraphs, static fn(string $p): bool => $p !== ''));
         }
-        if (is_array($window['controls'] ?? null)) {
-            foreach ($window['controls'] as $action => $keys) {
-                if (is_string($action) && trim($action) !== '' && is_string($keys) && trim($keys) !== '') {
-                    $settings['controls'][trim($action)] = trim($keys);
+        $controls = normalizeControls($window['controls'] ?? null);
+        if ($controls) $settings['controls'] = $controls;
+        if (is_array($window['controlGroups'] ?? null)) {
+            foreach ($window['controlGroups'] as $title => $group) {
+                $bindings = normalizeControls($group);
+                if (is_string($title) && trim($title) !== '' && $bindings) {
+                    $settings['controlGroups'][trim($title)] = $bindings;
                 }
             }
         }

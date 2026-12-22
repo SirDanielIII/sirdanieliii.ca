@@ -20,6 +20,23 @@ interface ProjectWindowProps {
     openerId: string;
 }
 
+function ControlList({controls}: {controls: Record<string, string>}) {
+    return (
+        <dl>
+            {Object.entries(controls).map(([action, keys]) => (
+                <div key={action}>
+                    <dt>{action}</dt>
+                    <dd>
+                        {keys.split(/(\s+(?:or|\/)\s+)/i).map((part, index) =>
+                            index % 2 === 0 ? <kbd key={index}>{part}</kbd> : part,
+                        )}
+                    </dd>
+                </div>
+            ))}
+        </dl>
+    );
+}
+
 export default function ProjectWindow({
     project, palette, thumbnail, download, embed, version, updatedDate, openerId,
 }: ProjectWindowProps) {
@@ -35,7 +52,8 @@ export default function ProjectWindow({
     }, [`#${CSS.escape(openerId)}`]);
     const player = useRef<HTMLIFrameElement>(null);
     const {visit, github} = project.actions ?? {};
-    const controls = Object.entries(project.window?.controls ?? {});
+    const controls = project.window?.controls;
+    const groups = Object.entries(project.window?.controlGroups ?? {});
     const enterFullscreen = () => {
         const frame = player.current;
         if (!frame) return;
@@ -81,7 +99,7 @@ export default function ProjectWindow({
                     </div>
                 </div>
             )}
-            <aside>
+            <aside className={groups.length ? 'grouped-sidebar' : undefined}>
                 <div className="project-meta">
                     {thumbnail && <img src={thumbnail} alt=""/>}
                     <div>
@@ -98,21 +116,16 @@ export default function ProjectWindow({
                 {project.window?.paragraphs?.map((paragraph, index) => (
                     <p key={index}>{paragraph}</p>
                 ))}
-                {controls.length > 0 && (
+                {(controls !== undefined || groups.length > 0) && (
                     <section className="game-controls" aria-labelledby="game-controls-title">
                         <h3 id="game-controls-title">Controls</h3>
-                        <dl>
-                            {controls.map(([action, keys]) => (
-                                <div key={action}>
-                                    <dt>{action}</dt>
-                                    <dd>
-                                        {keys.split(/(\s+(?:or|\/)\s+)/i).map((part, index) =>
-                                            index % 2 === 0 ? <kbd key={index}>{part}</kbd> : part,
-                                        )}
-                                    </dd>
-                                </div>
-                            ))}
-                        </dl>
+                        {controls && <ControlList controls={controls}/>}
+                        {groups.map(([title, bindings], index) => (
+                            <details key={title} open={index === 0}>
+                                <summary>{title}</summary>
+                                <ControlList controls={bindings}/>
+                            </details>
+                        ))}
                     </section>
                 )}
                 {project.window?.note && <p className="project-note">{project.window.note}</p>}

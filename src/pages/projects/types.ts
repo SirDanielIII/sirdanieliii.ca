@@ -31,6 +31,7 @@ export interface ProjectData {
         launchLabel?: string;
         paragraphs?: string[];
         controls?: Record<string, string>;
+        controlGroups?: Record<string, Record<string, string>>;
         note?: string;
     };
     colors: {

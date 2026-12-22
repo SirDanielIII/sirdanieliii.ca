@@ -5,7 +5,7 @@ Upload the changed files to the matching paths on the server and refresh. Keep t
 ## Add a project or game
 
 1. Copy [Modern Pong’s project.json](../public/projects/Modern_Pong/project.json) into `public/projects/<name>/`. Update the details and icon. Put `download`, `github` and `visit` links under `actions`. Remove `window` for a regular project.
-2. For a game, extract the web build into `embed/` and point `window.embed` at its HTML file. List keys under `window.controls`. Use `Space / W / ↑` for alternatives.
+2. For a game, extract the web build into `embed/` and point `window.embed` at its HTML file. List keys under `window.controls`. Use `Space / W / ↑` for alternatives. For separate control lists by game mode, put each list under its heading in `window.controlGroups`, as in [Devil’s Reach](../public/projects/Devils_Reach/project.json).
 3. Upload the entire project folder, including downloads. Test Play, then copy the address to share the game.
 
 Remove `project.json` to unlist a project. Files left on the server are still public.
