@@ -744,3 +744,144 @@ html:has(.ai-tools-dialog[open]) { overflow: hidden; }
     .ai-guide pre, .ai-guide table { break-inside: avoid; }
     .ai-config pre { break-inside: auto; overflow: visible; }
 }
+
+/* Inline and standalone LibreChat panels. The overview has its own map. */
+.lc-setup {
+    container-type: inline-size;
+    margin-block: .9rem 2rem;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+.lc-columns:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+.lc-group {
+    --tone: var(--cyan);
+    --surface: light-dark(#fff, #1b1b1e);
+    --inset: clamp(.7rem, 2cqi, 1.1rem);
+    border-radius: .85rem;
+    border: 1px solid color-mix(in srgb, var(--tone) 35%, var(--line));
+    background: color-mix(in srgb, var(--tone) 3%, var(--paper));
+    padding: var(--inset);
+}
+.lc-columns .lc-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+.lc-columns .lc-group + .lc-group { --tone: var(--violet); }
+.lc-group h4 {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin: 0;
+    color: var(--tone);
+    font: 1.35rem/1.25 BRLNSR, sans-serif;
+}
+.lc-group svg {
+    width: 1.2rem;
+    flex: none;
+    fill: none;
+    color: var(--tone);
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+.lc-group h4 svg { width: 1.35rem; }
+.lc-group small {
+    margin-left: auto;
+    color: var(--muted);
+    font: 400 .83rem/1.35 system-ui, sans-serif;
+}
+
+/* Keep the list's space while reading, so opening a short entry never shrinks a panel. */
+.lc-menu, .lc-page { grid-area: 1 / 1; }
+.lc-menu {
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+}
+.lc-menu[inert] { visibility: hidden; }
+.lc-list {
+    flex: 1;
+    display: grid;
+    grid-auto-rows: 1fr;
+    gap: .45rem;
+}
+.lc-list button, .lc-group summary {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    min-height: 3rem;
+    padding: .6rem var(--inset);
+    background: var(--surface);
+    font-size: .96rem;
+    font-weight: 600;
+    text-align: left;
+    text-wrap: wrap;
+}
+.lc-list button span:last-child, .lc-group summary span { margin-right: auto; }
+.lc-list button::after, .lc-group summary::after {
+    content: "";
+    width: .45rem;
+    height: .45rem;
+    flex: none;
+    margin-right: .15rem;
+    border-top: 2px solid;
+    border-right: 2px solid;
+    color: var(--muted);
+    transform: rotate(45deg);
+}
+.lc-group :is(summary, button):focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+.lc-group button:hover, .lc-group details[open] summary, .lc-group summary:hover {
+    color: var(--tone);
+    border-color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 8%, var(--surface));
+}
+.lc-page > button {
+    margin-bottom: 1rem;
+    font-size: .87rem;
+    padding-inline: clamp(.55rem, 1.5cqi, .85rem);
+    background: var(--surface);
+    font-weight: 600;
+    color: var(--tone);
+}
+.lc-page, .lc-skills details p { font-size: .95rem; line-height: 1.55; }
+.lc-page h4 { margin-bottom: 1rem; }
+.lc-page b { color: var(--tone); }
+.lc-page p { margin: .2rem 0 0; }
+.lc-page p + b { display: block; margin-top: .8rem; }
+
+.lc-skills { --tone: var(--gold); margin-top: 1rem; }
+.lc-skills > p { margin: .8rem 0 1rem; }
+.lc-skills details { --edge: var(--line); --corner: .6rem; }
+.lc-skills details + details { margin-top: .45rem; }
+.lc-skills details:is([open], :hover) { --edge: var(--tone); }
+.lc-skills details[open] summary::after { color: var(--tone); transform: rotate(135deg); }
+.lc-skills details p { margin: 0; padding: var(--inset); }
+.lc-skills summary svg { width: 1.2rem; color: var(--tone); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .lc-menu:not([inert]), .lc-page:not([hidden]) { animation: lc-reveal .16s ease-out; }
+    @keyframes lc-reveal {
+        from { opacity: 0; transform: translateY(3px); }
+    }
+    .lc-group summary::after { transition: transform .18s ease; }
+}
+@container (max-width: 38rem) {
+    .lc-columns:not([hidden]) { grid-template-columns: 1fr; }
+    .lc-menu[inert] { display: none; }
+    .lc-group h4 { font-size: 1.25rem; }
+}
+@container (max-width: 27rem) {
+    .lc-list button, .lc-group summary { gap: .5rem; font-size: .9rem; }
+    .lc-group small, .lc-page > button { font-size: .76rem; }
+}
+@media print {
+    .lc-columns:not([hidden]), .lc-columns .lc-group, .lc-page[hidden] { display: block; }
+    .lc-menu, .lc-page > button, .lc-group summary::after { display: none; }
+    .lc-group { margin: 1rem 0; padding: 0; border: 0; }
+    .lc-page, .lc-group details { break-inside: avoid; margin-bottom: 1rem; }
+}

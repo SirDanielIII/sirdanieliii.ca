@@ -5,18 +5,42 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="guide-colour" content="#f50057">
     <link rel="icon" type="image/png" href="/favicon.png">
-    <title>LibreChat services and MCP servers | Sir Daniel III</title>
+    <title>My LibreChat Setup | Sir Daniel III</title>
     <link rel="stylesheet" href="/guides/_shared/guide.css">
     <link rel="stylesheet" href="/guides/_shared/diagram.css">
     <link rel="stylesheet" href="index.css">
     <script src="/guides/_shared/guide.js"></script>
+    <script type="module" src="/guides/_shared/service-map.js"></script>
 </head>
 <body>
 <main class="ai-guide service-sheet">
     <nav><a href="./#features">← Back to guide</a></nav>
-    <h1>LibreChat services and MCP servers</h1>
+    <h1>My LibreChat Setup</h1>
+    <div class="lc-setup">
+        <template class="lc-detail">
+            <div class="lc-page" hidden>
+                <button type="button">← Back</button>
+                <h4></h4>
+                <b>What it does</b>
+                <b>How I set it up</b>
+            </div>
+        </template>
+        <div class="lc-columns" hidden>
+            <section class="lc-group">
+                <h4>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v7H3zM3 14h18v7H3zM6 6.5h2M6 17.5h2"/></svg>
+                    LibreChat services
+                </h4>
+            </section>
+            <section class="lc-group">
+                <h4>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7a6 6 0 0 0-7-5l3 4-4 4-4-3a6 6 0 0 0 7 7l8 8 5-5-8-8z"/></svg>
+                    MCP servers
+                </h4>
+            </section>
+        </div>
 
-    <!-- The guide and infrastructure diagram both use this figure. -->
+        <!-- The overview uses this original radio map. It also works without JavaScript. -->
     <figure class="ai-features" id="features">
         <div class="ai-feature-columns" role="radiogroup" aria-label="My LibreChat setup">
             <div class="ai-service-group">
@@ -74,7 +98,7 @@
                 </label>
                 <div class="ai-service-info ai-downloads" id="downloads-info">
                     <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#downloads-icon"/></svg>Run Code</strong>
-                    <p>Runs scripts in an isolated environment and returns the results to the chat, including downloadable files.</p>
+                    <p>Runs scripts and attaches the files they create to the chat. It can also work with files returned by my MCP servers.</p>
                     <b>How I Set It Up</b>
                     <p>I connected LibreChat to Code Interpreter and enabled KVM so generated code runs inside a separate Linux virtual machine, keeping it isolated from my personal files.</p>
                 </div>
@@ -88,9 +112,9 @@
                 </label>
                 <div class="ai-service-info ai-projects" id="projects-info">
                     <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#projects-icon"/></svg>Projects and file search</strong>
-                    <p>Finds relevant passages in files uploaded to a Project, even when the question uses different wording. File search is available in every chat in that Project.</p>
+                    <p>Finds relevant passages even if I use different wording. I can upload my notes once and search them from any chat in the same Project.</p>
                     <b>How I Set It Up</b>
-                    <p>I set up BAAI General Embedding (BGE) to match questions to passages by meaning. I added pgvector to my PostgreSQL database so LibreChat could store and search the index.</p>
+                    <p>I enabled File Search on all seven presets. For Projects, I use BAAI General Embedding (BGE) to match questions to passages by meaning and pgvector to store and search the index in PostgreSQL.</p>
                 </div>
 
                 <label id="memories" class="ai-memories">
@@ -119,9 +143,9 @@
                 </label>
                 <div class="ai-service-info ai-playwright" id="playwright-info">
                     <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#playwright-icon"/></svg>Playwright</strong>
-                    <p>Opens web pages in a browser, clicks through menus, checks for errors and takes screenshots.</p>
+                    <p>Opens web pages, clicks through menus, checks for errors and saves pages as PDFs or screenshots.</p>
                     <b>How I Set It Up</b>
-                    <p>I ran Playwright’s MCP server in Docker and connected it to LibreChat over a private Docker network. I configured Chromium to start each session with a fresh browser profile.</p>
+                    <p>I run Playwright in Docker with a fresh Chromium profile for each session. I added a small script so I can download a PDF or a ZIP containing the screenshot right from the chat.</p>
                 </div>
 
                 <label id="latex" class="ai-latex">
@@ -129,13 +153,13 @@
                     <svg id="latex-icon" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M19 7V4H5l8 8-8 8h14v-3"/>
                     </svg>
-                    <span>LaTeX</span> <small>Self-Hosted</small>
+                    <span>PDF Renderer</span> <small>Self-Hosted</small>
                 </label>
                 <div class="ai-service-info ai-latex" id="latex-info">
-                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#latex-icon"/></svg>LaTeX</strong>
-                    <p>Compiles documents such as formula sheets and reports into formatted PDFs. If compilation fails, the model can use the error messages to correct the document.</p>
+                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#latex-icon"/></svg>PDF Renderer</strong>
+                    <p>Turns LaTeX into a downloadable PDF. If there’s a mistake in the LaTeX, the model can use the error message to fix it and try again.</p>
                     <b>How I Set It Up</b>
-                    <p>I built a Docker image for my LaTeX MCP server and set up Nginx to forward requests from LibreChat to it. In LibreChat, I filtered the server’s tools so the model can only use the one that compiles LaTeX into PDFs.</p>
+                    <p>I run my LaTeX server in Docker behind Nginx. Its only tool, <code>render_pdf</code>, compiles the document and checks the PDF before sending it back. I set a limit of 200 pages and 8 MiB per PDF.</p>
                 </div>
 
                 <label id="blender" class="ai-blender">
@@ -147,9 +171,9 @@
                 </label>
                 <div class="ai-service-info ai-blender" id="blender-info">
                     <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#blender-icon"/></svg>Blender</strong>
-                    <p>Creates and edits 3D models, renders previews and exports files for download.</p>
+                    <p>Creates 3D models and renders previews. I can download the model as a GLB and the editable Blender project together in one ZIP.</p>
                     <b>How I Set It Up</b>
-                    <p>I set up Blender to run in the background and render on the CPU. I connected its MCP server to LibreChat through Nginx and added Blender to the chat’s tools menu so I can turn it on when I need it.</p>
+                    <p>I run Blender on the CPU and added a tool to export the objects I select. Everyone shares the same scene, so I leave Blender off by default and enable it from the tools menu when I need it.</p>
                 </div>
 
                 <label id="context7" class="ai-context7" data-external>
@@ -183,6 +207,54 @@
             </div>
         </div>
     </figure>
+
+        <section class="lc-group lc-skills">
+            <h4>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5Q7 2 2 5V19Q7 16 12 20Q17 16 22 19V5Q17 2 12 5V20"/></svg>
+                Skills
+            </h4>
+            <p>
+                I keep a separate <code>SKILL.md</code> file for each type of task.
+                That way, my AI can look up how to use Blender without having to read
+                through all those instructions every time I ask it a question about calculus.
+            </p>
+            <details name="lc-skills" id="skill-research">
+                <summary>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                    <span>Research</span>
+                </summary>
+                <p>I have my AI check the original sources and cite them alongside its findings. If I’m researching several independent topics, it can split the work between subagents.</p>
+            </details>
+            <details name="lc-skills" id="skill-latex">
+                <summary>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4H5l8 8-8 8h14v-3"/></svg>
+                    <span>LaTeX</span>
+                </summary>
+                <p>I use this Skill to explain how I want equations, tables and citations laid out. It also tells my AI to check for errors after compiling the PDF.</p>
+            </details>
+            <details name="lc-skills" id="skill-office">
+                <summary>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 11h18"/></svg>
+                    <span>Office documents</span>
+                </summary>
+                <p>I have my AI use Python through Run Code to create and edit Office documents. When I give it an existing file, it saves a copy and reopens it to check the changes.</p>
+            </details>
+            <details name="lc-skills" id="skill-blender">
+                <summary>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>
+                    <span>Blender</span>
+                </summary>
+                <p>Once I enable Blender, this Skill tells my AI how to check the model’s scale, materials and textures, then package the objects I asked for into a ZIP.</p>
+            </details>
+            <details name="lc-skills" id="skill-downloads">
+                <summary>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-6-6 6 6 6-6M4 15v6h16v-6"/></svg>
+                    <span>Downloads</span>
+                </summary>
+                <p>To avoid getting two files called <code>document.pdf</code> again, I have my AI give each file a distinct name and check that it’s attached to the chat before exporting the next one.</p>
+            </details>
+        </section>
+    </div>
 </main>
 </body>
 </html>

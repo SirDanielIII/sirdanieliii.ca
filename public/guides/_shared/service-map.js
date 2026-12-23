@@ -20,9 +20,12 @@ export async function mountServiceMap(main, dialog, link, url) {
     const source = page.getElementById(dialog.dataset.serviceMap);
     if (!source) return;
 
-    // The article displays the original figure. The full-size diagram only needs the pop-up.
+    // The article uses a separate copy for its panels. The full-size diagram only needs the pop-up.
     const inline = main.querySelector('#' + source.id);
-    inline?.replaceWith(source);
+    if (inline) {
+        const setup = source.closest('.lc-setup');
+        inline.replaceWith(setup ? setupPanels(setup.cloneNode(true)) : source);
+    }
     if (!dialog.showModal) return;
     const tools = link.closest('.ai-tools');
     const map = inline ? copyMap(source) : source;
@@ -74,3 +77,83 @@ export async function mountServiceMap(main, dialog, link, url) {
     button.addEventListener('click', open);
     link.replaceWith(button);
 }
+
+// Use the same descriptions for the guide and the standalone page. The overview
+// keeps its original radio controls and shortcuts, without the Skills section.
+function setupPanels(setup) {
+    const source = setup.querySelector('.ai-features');
+    const columns = setup.querySelector('.lc-columns');
+    const template = setup.querySelector('.lc-detail');
+    const hash = location.hash.slice(1);
+    let linked;
+
+    source.querySelectorAll('.ai-service-group').forEach((group, index) => {
+        const panel = columns.children[index];
+        const heading = panel.querySelector('h4');
+        panel.setAttribute('aria-label', heading.textContent.trim());
+        const menu = document.createElement('div');
+        menu.className = 'lc-menu';
+        const list = document.createElement('div');
+        list.className = 'lc-list';
+        menu.append(heading, list);
+        panel.append(menu);
+
+        for (const label of group.querySelectorAll('label')) {
+            const info = label.nextElementSibling;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.id = label.id;
+            button.append(...label.querySelectorAll('svg, span, small'));
+            list.append(button);
+
+            const page = template.content.firstElementChild.cloneNode(true);
+            page.id = info.id;
+            const title = page.querySelector('h4');
+            title.id = page.id + '-title';
+            const icon = button.querySelector('svg').cloneNode(true);
+            icon.removeAttribute('id');
+            title.append(icon, button.querySelector('span').textContent);
+            const [what, how] = info.querySelectorAll('p');
+            page.querySelector('b').after(what);
+            page.append(how);
+            panel.append(page);
+
+            const back = page.querySelector('button');
+            back.setAttribute('aria-label', 'Back');
+            back.setAttribute('aria-describedby', title.id);
+            function showDetail() {
+                menu.inert = true;
+                page.hidden = false;
+            }
+            button.addEventListener('click', () => {
+                showDetail();
+                back.focus();
+            });
+            back.addEventListener('click', () => {
+                page.hidden = true;
+                menu.inert = false;
+                button.focus();
+            });
+            if (hash === button.id || hash === page.id) {
+                showDetail();
+                linked = page;
+            }
+        }
+    });
+    source.remove();
+    template.remove();
+    setup.id = source.id;
+    columns.hidden = false;
+
+    const skill = hash && setup.querySelector('details#' + CSS.escape(hash));
+    if (skill) {
+        skill.open = true;
+        linked = skill;
+    }
+    // The article inserts these targets after the initial fragment navigation.
+    if (linked) requestAnimationFrame(() => linked.scrollIntoView());
+    return setup;
+}
+
+const standalone = document.querySelector('.service-sheet > .lc-setup');
+if (standalone) setupPanels(standalone);
