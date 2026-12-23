@@ -54,7 +54,7 @@
                 I already had a homelab running 24/7, and I dropped a month and a half’s worth of income on an Asus ROG Astral GeForce RTX™ 5090 back in November 2025.
                 So I figured, <em>screw it</em>, I may as well give it a shot. 😅</p>
 
-            <p>A big thank you to my friend <a href="https://gilcx.ca/">Christopher Gil</a> for teaching me much of what I know about running AI models locally.
+            <p>A big thank you to my friend <a href="https://gilcx.ca/">Christopher Gil</a> by the way, for teaching me much of what I know about running AI models locally.
                 He built his own inference server using four RTX 3060s, and I’d highly recommend checking out
                 <a href="https://gilcx.ca/projects/kari-ai/">his write-up on Kari AI</a>, particularly the section on how he got all four GPUs to talk to each other.</p>
 
@@ -93,7 +93,7 @@
                 <tr>
                     <th scope="col">Hardware &amp; software</th>
                     <th scope="col">Desktop</th>
-                    <th scope="col">SD_NAS</th>
+                    <th scope="col">Homelab</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -141,8 +141,7 @@
                 I used to run Qwen3.8-27B on my RTX 5090 with
                 <a href="https://github.com/syv-ai/HyperQwen">HyperQwen</a>,
                 which uses a patched version of vLLM to speed up inference.
-                When  <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B">Qwen4-35B-A3B</a>  came out, it seemed like everybody and their mother
-                was raving about it, so I switched over almost immediately.
+                When  <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B">Qwen4-35B-A3B</a>  came out, everybody was talking about how amazing it was for local AI, so I switched over almost immediately.
                 That’s also when I started using
                 <a href="https://basaltllm.com/">Basalt</a>, an inference engine
                 optimized for NVIDIA’s Blackwell GPUs.
@@ -169,16 +168,13 @@
             </p>
 
             <p>
-                I run Basalt natively on Windows. My <code>run.bat</code>
-                file in <code>C:\Tools\basalt</code> starts the server with
-                the following command.
+                Unlike HyperQwen, which had to be run through WSL, Basalt natively runs on Windows! (See the command I use below).
             </p>
 
-            <pre><code>basalt.exe serve --config basalt_config.json ^
-    --api-key-file "C:\Tools\basalt\basalt_api_key.txt"</code></pre>
+            <pre><code>basalt.exe serve --config basalt_config.json --api-key-file "C:\Tools\basalt\basalt_api_key.txt"</code></pre>
 
             <p>
-                Here’s how I’ve set up <code>basalt_config.json</code> for Muse.
+                My <code>basalt_config.json</code> for Muse looks like this:
             </p>
 
             <pre><code class="language-json">{
@@ -203,8 +199,9 @@
       "top-k": 64,
 
       "prompt-cache": 6,
-      "conversation-cache-mib": 8192,
-      "conversation-cache-disk-mib": 0
+      "conversation-cache-mib": 16384,
+      "conversation-cache-disk-mib": 0,
+      "ram-reserve-mib": 4096
     }
   ],
   "server": {
@@ -214,39 +211,35 @@
   }
 }</code></pre>
             <p>
-                At 16 bits per parameter, Muse’s weights alone would take up
-                roughly 60 GB, almost twice the 32 GB of VRAM on my RTX 5090.
-                I went with the 4-bit NVFP4 build, which comes in at 19.31 GB
-                and lets Basalt use the 5090’s Tensor Cores for 4-bit matrix
-                multiplications when processing a prompt.
+                At 16 bits per parameter, Muse’s weights alone would take up roughly 60 GB, nearly twice the 32 GB of VRAM on my RTX 5090.
+                Thus, I went with the 4-bit NVFP4 build, which comes in at 19.31 GB and allows Basalt to leverage the 5090’s fifth-generation
+                Tensor Cores for native 4-bit matrix multiplications during prompt processing (prefill). During token generation (decode),
+                Basalt instead uses 4-bit weights with 16-bit activations. NVFP4 therefore provides a practical balance between model fidelity,
+                inference performance, and available VRAM.
             </p>
 
             <p>
-                So how do I still have room for a million tokens? As Basalt
-                processes a conversation, it saves the keys and values it
-                calculates in a
+                So how do I still have room for a million tokens? As Basalt processes
+                a conversation, it stores previously computed keys and values in a
                 <a href="https://github.com/jesdga95/basalt/blob/v0.10.0/docs/models/museglimmer.md#memory">key-value (KV) cache</a>
-                so it can reuse them when generating each new token.
-                What’s particularly neat about Muse is that 39 of its 52
-                layers only look at the last 2,048 tokens.
+                rather than recalculating them every time it generates a new token.
+                What’s particularly neat about Muse is that 39 of its 52 layers only
+                attend to the most recent 2,048 tokens, keeping their memory
+                requirements small. That leaves 13 layers that need to keep track of the entire
+                conversation. By configuring Basalt to use NVFP4 for the KV cache
+                as well, those layers need roughly 3.7 GiB at 1,048,576 tokens
+                instead of 13 GiB in FP16. Between Muse’s sliding-window attention
+                and the reduced memory footprint of the KV cache, a million-token
+                context window becomes practical on a single RTX 5090.
             </p>
 
             <p>
-                For the 13 layers that do look at the entire conversation,
-                I’ve configured Basalt to store their keys and values in
-                NVFP4. At 1,048,576 tokens, that portion of the cache takes
-                up roughly 3.7 GiB, down from 13 GiB in FP16. I get to keep
-                the same context window I had with Qwen4, which comes in
-                handy when I’m several thousand lines of test output into
-                a debugging session.
-            </p>
-
-            <p>
-                I’ve also bumped <code>max-running</code> from one to four
-                so Basalt can handle multiple requests at once. It allocates
-                space for each conversation as it grows, so I don’t need
-                four million tokens’ worth of VRAM just to let my brother
-                ask a question while my coding agent is running. 😅
+                Finally, I bumped <code>max-running</code> from one to four so my
+                frontend can run multiple subagents in parallel. Rather than
+                reserving a million tokens’ worth of cache for each request,
+                Basalt dynamically allocates space from a shared KV cache as
+                conversations grow. This allows shorter requests to run alongside
+                longer ones without unnecessarily reserving VRAM for unused context.
             </p>
 
             <h3 id="homelab">Ternary Bonsai on the Intel Arc B580</h3>
@@ -315,12 +308,21 @@
                 for Intel GPU acceleration. What I found particularly neat about his
                 implementation is how it takes advantage of the B580’s XMX matrix
                 engines, Intel’s equivalent of NVIDIA’s Tensor Cores. When llama.cpp
-                loads Bonsai, it
-                <a href="https://github.com/Torchit1/llama.cpp/blob/arc-b580/docs/bonsai-arc-b580.md">repacks the ternary weights</a>
+                first uses Bonsai’s ternary weights, it
+                <a href="https://github.com/Torchit1/llama.cpp/blob/arc-b580/docs/bonsai-arc-b580.md">repacks them</a>
                 into a 2-bit layout that these engines can process directly.
-                Although this increases their VRAM footprint by approximately 31%,
-                it avoids repeatedly unpacking their densely compressed representation
-                and allows the GPU to perform matrix multiplications much more efficiently.
+                Although this increases their VRAM footprint, it avoids repeatedly
+                decoding their densely packed base-3 representation and allows the
+                GPU to perform matrix multiplications much more efficiently.
+            </p>
+
+            <p>
+                While many of the optimizations in Torchit1’s fork are enabled by
+                default, the XMX acceleration described above needs to be explicitly
+                enabled. I used his
+                <a href="https://github.com/Torchit1/llama.cpp/blob/arc-b580/docs/bonsai-arc-b580.md#run">recommended configuration</a>
+                as a starting point, adapting it to accommodate Bonsai 2.5’s vision
+                capabilities and the other workloads running on my server.
             </p>
 
             <p>
@@ -332,44 +334,94 @@
 
 environment:
   GGML_SYCL_PTQ1_T2: "all"
+  LLAMA_ARG_SPEC_DRAFT_UBATCH: "512"
+  GGML_SYCL_FA_ONEDNN_MAX_KV: "98304"
   GGML_SYCL_FA_DEC_DPAS: "1"
+  GGML_SYCL_T2_W8A8_MIN: "1024"
 
 command:
   - --model
   - /models/Ternary-Bonsai-2.5-27B-Uncensored-PTQ1_0-mtp.gguf
+  - --mmproj
+  - /models/Ternary-Bonsai-2.5-27B-mmproj-Q8_0.gguf
+  - --n-gpu-layers
+  - "99"
   - --ctx-size
   - "98304"
   - --cache-type-k
   - q4_0
   - --cache-type-v
   - q4_0
+  - -ctkd
+  - q4_0
+  - -ctvd
+  - q4_0
   - --parallel
   - "1"
   - --spec-type
-  - draft-mtp,ngram-mod</code></pre>
+  - draft-mtp,ngram-mod
+  - --spec-draft-n-max
+  - "4"
+  - --spec-ngram-mod-n-max
+  - "256"
+  - --ubatch-size
+  - "1024"
+  - --batch-size
+  - "2048"</code></pre>
 
             <p>
-                Mapping <code>/dev/dri</code> into the container gives llama.cpp access
-                to the GPU. The <code>GGML_SYCL_PTQ1_T2</code> setting enables the
-                2-bit repacking described above, while <code>GGML_SYCL_FA_DEC_DPAS</code>
-                extends XMX acceleration to attention during token generation and
-                speculative verification without having to convert the entire quantized
-                KV cache back to FP16.
+                Mapping <code>/dev/dri</code> into the container gives llama.cpp
+                access to the GPU. The <code>GGML_SYCL_PTQ1_T2</code> setting
+                enables the 2-bit repacking described above, while
+                <code>GGML_SYCL_FA_DEC_DPAS</code> extends XMX acceleration to
+                attention during token generation and speculative verification
+                without having to convert the entire quantized KV cache back
+                to FP16.
             </p>
 
             <p>
-                I’ve opted for 4-bit quantization (<code>q4_0</code>) for both the keys and values
-                on the B580 to further reduce VRAM consumption. By limiting llama.cpp
-                to one concurrent inference request, I can give Bonsai a context window
-                of 98,304 tokens and still leave enough GPU resources for Jellyfin
-                to transcode my videos.
+                The <code>--mmproj</code> argument points to Bonsai’s multimodal
+                projector, which allows the model to interpret images alongside
+                text. I’ve also set <code>--n-gpu-layers</code> to 99 to ensure
+                that all of Bonsai’s layers are offloaded to the GPU.
             </p>
 
             <p>
-                I’ve also paired Bonsai’s native speculative decoding
-                (<code>draft-mtp</code>) with <code>ngram-mod</code>, which predicts
-                tokens by identifying recurring patterns in previously processed text.
-                This is particularly useful when working with code, JSON and file edits.
+                Following Torchit1’s recommendations, I’ve opted for 4-bit
+                quantization (<code>q4_0</code>) for both the keys and values
+                in the main and draft KV caches to further reduce VRAM consumption.
+                I’ve also limited llama.cpp to one concurrent inference request,
+                which allows it to take advantage of additional memory-saving
+                optimizations and improves speculative decoding efficiency.
+            </p>
+
+            <p>
+                Although Torchit1 demonstrated that a 128K context window was
+                achievable on the B580 with Bonsai 2, I settled on 96K (98,304
+                tokens) to leave some additional VRAM available for vision
+                processing and the rest of the system.
+            </p>
+
+            <p>
+                Another feature I found particularly interesting is speculative
+                decoding. The version of Bonsai I’m running includes a native
+                multi-token prediction (MTP) head, which allows it to predict
+                several upcoming tokens ahead of time. The main model can then
+                verify these predictions in a single forward pass, potentially
+                generating multiple tokens in the time it would otherwise take
+                to generate just one.
+            </p>
+
+            <p>
+                Following Torchit1’s configuration, I’ve paired Bonsai’s native
+                multi-token prediction (<code>draft-mtp</code>) with
+                <code>ngram-mod</code>, which predicts tokens by identifying
+                recurring patterns in previously processed text. This is
+                particularly useful when working with code, JSON and file edits,
+                where large portions of the output may already exist in the
+                conversation. Since Bonsai still verifies the proposed tokens,
+                speculative decoding can significantly improve token generation
+                speeds without sacrificing output quality.
             </p>
 
             <h2 id="routing">Routing Requests with LiteLLM</h2>
