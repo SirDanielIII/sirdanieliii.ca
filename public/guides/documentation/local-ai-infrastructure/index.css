@@ -282,13 +282,6 @@
 .ai-http :is(th, td) { text-align: left; }
 .ai-http td code { font-size: .9em; }
 .ai-http th:first-child { width: 40%; }
-.ai-compose th code { font-size: .9em; }
-@media (max-width: 64rem) {
-    .ai-compose thead { display: none; }
-    .ai-compose tbody, .ai-compose tr, .ai-compose :is(th, td) { display: block; }
-    .ai-compose th:first-child { width: auto; padding-bottom: 0; border-bottom: 0; }
-    .ai-compose td { padding-left: 0; }
-}
 .ai-http th:first-child:nth-last-child(3) { width: 16%; }
 .ai-http :nth-child(2):nth-last-child(2) { width: 42%; }
 @media (max-width: 540px) {
@@ -323,7 +316,7 @@
     text-align: center;
     font-size: clamp(.86rem, 1.8cqi, 1rem);
 }
-.ai-network svg, .ai-flow summary svg, .ai-boot li svg {
+.ai-network svg, .ai-guide summary svg, .ai-boot li svg {
     fill: none;
     stroke: currentColor;
     stroke-width: 1.8;
@@ -630,14 +623,15 @@ html:has(.ai-tools-dialog[open]) { overflow: hidden; }
     font-size: clamp(.87rem, 3cqi, 1.35rem);
 }
 
-.ai-flow details {
+/* Configuration files and infrastructure notes share the same disclosure controls. */
+.ai-guide details {
     --gutter: clamp(.75rem, 2.2cqi, 1.25rem);
     --corner: .75rem;
     border: 1px solid var(--edge);
     border-radius: var(--corner);
 }
-.ai-flow details + details { margin-top: .75rem; }
-.ai-flow summary {
+.ai-guide details + details { margin-top: .75rem; }
+.ai-guide summary {
     display: flex;
     align-items: center;
     gap: clamp(.65rem, 2cqi, 1rem);
@@ -651,19 +645,38 @@ html:has(.ai-tools-dialog[open]) { overflow: hidden; }
     list-style: none;
     cursor: pointer;
 }
-.ai-flow summary::-webkit-details-marker { display: none; }
-.ai-flow summary svg { width: 1.35rem; color: var(--cyan); }
-.ai-flow summary .ai-chevron { margin-left: auto; stroke-width: 2.2; }
-.ai-flow summary:hover { background: color-mix(in srgb, var(--cyan) 7%, var(--surface)); }
-.ai-flow summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
-.ai-flow details[open] summary {
+.ai-guide summary::-webkit-details-marker { display: none; }
+.ai-guide summary svg { width: 1.35rem; color: var(--cyan); }
+.ai-guide summary .ai-chevron { margin-left: auto; stroke-width: 2.2; }
+.ai-guide summary:hover { background: color-mix(in srgb, var(--cyan) 7%, var(--surface)); }
+.ai-guide summary:focus-visible, .ai-config pre:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.ai-guide details[open] summary {
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
     border-bottom: 1px solid var(--edge);
 }
-.ai-flow details[open] .ai-chevron { transform: rotate(180deg); }
+.ai-guide details[open] .ai-chevron { transform: rotate(180deg); }
 @media (prefers-reduced-motion: no-preference) {
-    .ai-flow .ai-chevron { transition: transform .18s ease; }
+    .ai-guide .ai-chevron { transition: transform .18s ease; }
+}
+.ai-config {
+    --surface: var(--panel);
+    --edge: var(--line);
+}
+.ai-config summary code { font-size: clamp(.85rem, 3.8vw, 1rem); }
+.ai-config pre {
+    margin: 0;
+    padding: 1rem var(--gutter);
+    background: transparent;
+    border: 0;
+    border-radius: 0 0 var(--corner) var(--corner);
+}
+@media screen {
+    .ai-config pre {
+        max-height: min(60vh, 32rem);
+        white-space: pre;
+        overflow: auto;
+    }
 }
 .ai-flow details p { margin: .9rem var(--gutter); }
 .ai-flow details dl {
@@ -724,7 +737,8 @@ html:has(.ai-tools-dialog[open]) { overflow: hidden; }
 }
 @media print {
     .ai-network { break-inside: avoid; print-color-adjust: exact; }
-    .ai-flow .ai-chevron { display: none; }
-    .ai-flow details::details-content { content-visibility: visible; }
+    .ai-guide .ai-chevron { display: none; }
+    .ai-guide details::details-content { content-visibility: visible; }
     .ai-guide pre, .ai-guide table { break-inside: avoid; }
+    .ai-config pre { break-inside: auto; overflow: visible; }
 }

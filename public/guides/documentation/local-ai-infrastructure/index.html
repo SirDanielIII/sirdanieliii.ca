@@ -167,17 +167,30 @@
                 to 16 tokens at a time for Muse to verify in a single pass.
             </p>
 
-            <p>
-                Unlike HyperQwen, which had to be run through WSL, Basalt natively runs on Windows! (See the command I use below).
-            </p>
+            <details class="ai-config">
+                <summary>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 2H5v20h14V7l-5-5v5h5M10 12l-2 2 2 2m4-4 2 2-2 2"/>
+                    </svg>
+                    <code>run.bat</code>
+                    <svg class="ai-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m5 9 7 7 7-7"/>
+                    </svg>
+                </summary>
+                <pre tabindex="0"><code class="language-batch">basalt.exe serve --config basalt_config.json --api-key-file "C:\Tools\basalt\basalt_api_key.txt"</code></pre>
+            </details>
 
-            <pre><code>basalt.exe serve --config basalt_config.json --api-key-file "C:\Tools\basalt\basalt_api_key.txt"</code></pre>
-
-            <p>
-                My <code>basalt_config.json</code> for Muse looks like this:
-            </p>
-
-            <pre><code class="language-json">{
+            <details class="ai-config">
+                <summary>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 2H5v20h14V7l-5-5v5h5M10 12l-2 2 2 2m4-4 2 2-2 2"/>
+                    </svg>
+                    <code>basalt_config.json</code>
+                    <svg class="ai-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m5 9 7 7 7-7"/>
+                    </svg>
+                </summary>
+                <pre tabindex="0"><code class="language-json">{
   "version": 2,
   "models": [
     {
@@ -210,6 +223,8 @@
     "image-remote-only": true
   }
 }</code></pre>
+            </details>
+
             <p>
                 At 16 bits per parameter, Muse’s weights alone would take up roughly 60 GB, nearly twice the 32 GB of VRAM on my RTX 5090.
                 Thus, I went with the 4-bit NVFP4 build, which comes in at 19.31 GB and allows Basalt to leverage the 5090’s fifth-generation
@@ -303,12 +318,16 @@
             </p>
 
             <p>
+            <p>
                 To run Bonsai, I built my own Docker image of llama.cpp from Torchit1’s
                 fork using the <a href="https://www.khronos.org/sycl/">SYCL</a> backend
                 for Intel GPU acceleration. What I found particularly neat about his
                 implementation is how it takes advantage of the B580’s XMX matrix
-                engines, Intel’s equivalent of NVIDIA’s Tensor Cores. When llama.cpp
-                first uses Bonsai’s ternary weights, it
+                engines, Intel’s equivalent of NVIDIA’s Tensor Cores.
+            </p>
+
+            <p>
+                When llama.cpp first uses Bonsai’s ternary weights, it
                 <a href="https://github.com/Torchit1/llama.cpp/blob/arc-b580/docs/bonsai-arc-b580.md">repacks them</a>
                 into a 2-bit layout that these engines can process directly.
                 Although this increases their VRAM footprint, it avoids repeatedly
@@ -317,111 +336,133 @@
             </p>
 
             <p>
-                While many of the optimizations in Torchit1’s fork are enabled by
-                default, the XMX acceleration described above needs to be explicitly
-                enabled. I used his
+                I used Torchit1’s
                 <a href="https://github.com/Torchit1/llama.cpp/blob/arc-b580/docs/bonsai-arc-b580.md#run">recommended configuration</a>
-                as a starting point, adapting it to accommodate Bonsai 2.5’s vision
-                capabilities and the other workloads running on my server.
+                as a starting point, enabling XMX acceleration and opting for a
+                4-bit KV cache to reduce VRAM consumption. Although he managed to
+                squeeze a 128K context window onto the B580 with Bonsai 2, I settled
+                on 96K (98,304 tokens) to leave some breathing room for Bonsai 2.5’s
+                vision capabilities and Jellyfin’s hardware-accelerated video transcoding.
             </p>
 
+
+            <details class="ai-config">
+                <summary>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 2H5v20h14V7l-5-5v5h5M10 12l-2 2 2 2m4-4 2 2-2 2"/>
+                    </svg>
+                    <code>compose-bonsai.yml</code>
+                    <svg class="ai-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m5 9 7 7 7-7"/>
+                    </svg>
+                </summary>
+                <pre tabindex="0"><code class="language-yaml">name: bonsai
+
+services:
+  homelab-bonsai:
+    image: local/bonsai-b580-sycl:arc-b580
+    pull_policy: never
+    container_name: homelab-bonsai
+    restart: "no"
+
+    devices:
+      - /dev/dri:/dev/dri
+
+    environment:
+      GGML_SYCL_PTQ1_T2: "all"
+      LLAMA_ARG_SPEC_DRAFT_UBATCH: "512"
+      GGML_SYCL_FA_ONEDNN_MAX_KV: "98304"
+      GGML_SYCL_FA_DEC_DPAS: "1"
+      GGML_SYCL_T2_W8A8_MIN: "1024"
+
+    volumes:
+      - ./models/bonsai:/models:ro
+      - ./llama-cpp-b580/docs/bonsai-arc-b580-windows/bonsai-chat-template.jinja:/templates/bonsai-chat-template.jinja:ro
+
+    command:
+      - --model
+      - /models/Ternary-Bonsai-2.5-27B-Uncensored-PTQ1_0-mtp.gguf
+
+      - --mmproj
+      - /models/Ternary-Bonsai-2.5-27B-mmproj-Q8_0.gguf
+
+      - --alias
+      - bonsai-2.5-27b
+
+      - --host
+      - 0.0.0.0
+
+      - --port
+      - "9931"
+
+      - --api-key
+      - ${HOMELAB_AI_API_KEY}
+
+      - --n-gpu-layers
+      - "99"
+
+      - --ctx-size
+      - "98304"
+
+      - --cache-type-k
+      - q4_0
+
+      - --cache-type-v
+      - q4_0
+
+      - -ctkd
+      - q4_0
+
+      - -ctvd
+      - q4_0
+
+      - --parallel
+      - "1"
+
+      - --spec-type
+      - draft-mtp,ngram-mod
+
+      - --spec-draft-n-max
+      - "4"
+
+      - --spec-ngram-mod-n-max
+      - "256"
+
+      - --ubatch-size
+      - "1024"
+
+      - --batch-size
+      - "2048"
+
+      - --reasoning
+      - "on"
+
+      - --jinja
+
+      - --chat-template-file
+      - /templates/bonsai-chat-template.jinja
+
+    ports:
+      - "127.0.0.1:9931:9931"
+
+    networks:
+      - localai
+
+networks:
+  localai:
+    external: true
+    name: localai</code></pre>
+            </details>
+
+
             <p>
-                Here’s the relevant part of my <code>compose-bonsai.yml</code> file.
-            </p>
-
-            <pre><code>devices:
-  - /dev/dri:/dev/dri
-
-environment:
-  GGML_SYCL_PTQ1_T2: "all"
-  LLAMA_ARG_SPEC_DRAFT_UBATCH: "512"
-  GGML_SYCL_FA_ONEDNN_MAX_KV: "98304"
-  GGML_SYCL_FA_DEC_DPAS: "1"
-  GGML_SYCL_T2_W8A8_MIN: "1024"
-
-command:
-  - --model
-  - /models/Ternary-Bonsai-2.5-27B-Uncensored-PTQ1_0-mtp.gguf
-  - --mmproj
-  - /models/Ternary-Bonsai-2.5-27B-mmproj-Q8_0.gguf
-  - --n-gpu-layers
-  - "99"
-  - --ctx-size
-  - "98304"
-  - --cache-type-k
-  - q4_0
-  - --cache-type-v
-  - q4_0
-  - -ctkd
-  - q4_0
-  - -ctvd
-  - q4_0
-  - --parallel
-  - "1"
-  - --spec-type
-  - draft-mtp,ngram-mod
-  - --spec-draft-n-max
-  - "4"
-  - --spec-ngram-mod-n-max
-  - "256"
-  - --ubatch-size
-  - "1024"
-  - --batch-size
-  - "2048"</code></pre>
-
-            <p>
-                Mapping <code>/dev/dri</code> into the container gives llama.cpp
-                access to the GPU. The <code>GGML_SYCL_PTQ1_T2</code> setting
-                enables the 2-bit repacking described above, while
-                <code>GGML_SYCL_FA_DEC_DPAS</code> extends XMX acceleration to
-                attention during token generation and speculative verification
-                without having to convert the entire quantized KV cache back
-                to FP16.
-            </p>
-
-            <p>
-                The <code>--mmproj</code> argument points to Bonsai’s multimodal
-                projector, which allows the model to interpret images alongside
-                text. I’ve also set <code>--n-gpu-layers</code> to 99 to ensure
-                that all of Bonsai’s layers are offloaded to the GPU.
-            </p>
-
-            <p>
-                Following Torchit1’s recommendations, I’ve opted for 4-bit
-                quantization (<code>q4_0</code>) for both the keys and values
-                in the main and draft KV caches to further reduce VRAM consumption.
-                I’ve also limited llama.cpp to one concurrent inference request,
-                which allows it to take advantage of additional memory-saving
-                optimizations and improves speculative decoding efficiency.
-            </p>
-
-            <p>
-                Although Torchit1 demonstrated that a 128K context window was
-                achievable on the B580 with Bonsai 2, I settled on 96K (98,304
-                tokens) to leave some additional VRAM available for vision
-                processing and the rest of the system.
-            </p>
-
-            <p>
-                Another feature I found particularly interesting is speculative
-                decoding. The version of Bonsai I’m running includes a native
-                multi-token prediction (MTP) head, which allows it to predict
-                several upcoming tokens ahead of time. The main model can then
-                verify these predictions in a single forward pass, potentially
-                generating multiple tokens in the time it would otherwise take
-                to generate just one.
-            </p>
-
-            <p>
-                Following Torchit1’s configuration, I’ve paired Bonsai’s native
-                multi-token prediction (<code>draft-mtp</code>) with
-                <code>ngram-mod</code>, which predicts tokens by identifying
-                recurring patterns in previously processed text. This is
-                particularly useful when working with code, JSON and file edits,
-                where large portions of the output may already exist in the
-                conversation. Since Bonsai still verifies the proposed tokens,
-                speculative decoding can significantly improve token generation
-                speeds without sacrificing output quality.
+                I’ve also enabled a technique called speculative decoding, which
+                allows Bonsai to predict several upcoming tokens and verify them
+                all at once. It can even take advantage of recurring patterns in
+                previously processed text. For example, if I ask Bonsai to make a
+                small change to a large block of code, it can reuse much of the
+                original code to predict its response, speeding up token generation
+                without sacrificing output quality.
             </p>
 
             <h2 id="routing">Routing Requests with LiteLLM</h2>
@@ -469,7 +510,7 @@ command:
             </p>
 
             <p>
-                Here is how I have <code>SD_NAS-AI-auto</code> set up in <code>LiteLLM/config.yaml</code>
+                Here’s the part of <code>LiteLLM/config.yaml</code> that controls routing and health checks for <code>SD_NAS-AI-auto</code>.
             </p>
 
             <pre><code>model_list:
@@ -478,12 +519,18 @@ command:
       model: openai/muse-glimmer-1.5-30b
       api_base: os.environ/DESKTOP_AI_BASE_URL
       order: 1
+    model_info:
+      allowed_fails: 0
+      health_check_reasoning_effort: "low"
+      health_check_max_tokens: 1
 
   - model_name: SD_NAS-AI-auto
     litellm_params:
       model: openai/bonsai-2.5-27b
       api_base: http://homelab-bonsai:9931/v1
       order: 2
+    model_info:
+      health_check_max_tokens: 1
 
 general_settings:
   background_health_checks: true
@@ -491,43 +538,54 @@ general_settings:
   health_check_interval: 10
   health_check_staleness_threshold: 30
   background_health_check_model_groups:
-    - SD_NAS-AI-auto</code></pre>
+    - SD_NAS-AI-auto
+
+router_settings:
+  num_retries: 0
+  cooldown_time: 60</code></pre>
 
             <p>
-                Health checks run every 10 seconds, so the homelab will pick up new requests when the desktop is down.
-                However, an in-flight reply that started on the desktop still has to be regenerated if it goes down.
+                Every 10 seconds, LiteLLM sends a small test request to each model.
+                Since I only need to know whether the models respond, I’ve limited
+                each health check to a single output token and set Muse’s reasoning
+                effort to <code>low</code> for these checks. That keeps the overhead
+                down without changing how Muse handles my actual prompts.
+            </p>
+
+            <p>
+                Once LiteLLM detects that my desktop is down, it sends new Auto
+                requests to Bonsai. If my desktop goes offline halfway through
+                a reply, though, I still have to regenerate that reply.
             </p>
 
             <h3 id="status">My AI Status Page</h3>
 
             <p>
-                Say I’m on my laptop and I want a coding agent to go through
-                150,000 tokens’ worth of source code. That’s too much for
-                Auto, but it’ll fit quite comfortably if I select Desktop.
-                At that point, it’d be nice to know whether I actually left
-                Basalt running. 😅
+                With how often my desktop AI goes offline, I thought it’d
+                be neat to have a <a href="https://github.com/SirDanielIII/sd_nas-ai_status">status page</a>
+                where people could see which of my local AIs are up and
+                running. That way, my brother and my friends know exactly
+                when to bug me to turn my desktop AI back on.
             </p>
 
             <p>
-                Conveniently enough, LiteLLM already knows the answer.
-                I put together a little React site at <code>/status/</code>
-                where my brother, my friends and I can see whether LiteLLM
-                is up, which models are available and which one Auto would
-                try first.
+                It’s handy for me as well since I can see at a glance
+                whether the LiteLLM Gateway is up and which models are
+                available. From there, the page works out whether Auto
+                would try Desktop first, fall back to Homelab or have
+                nowhere to send my request.
             </p>
 
             <p>
-                To keep my API key on SD_NAS, I wrote a PHP script that
-                queries LiteLLM for me. It even pulls the model names and
-                context lengths from <code>/health</code> and
-                <code>/model/info</code>, so I don’t have to hard-code them
-                into the site.
-            </p>
-
-            <p>
-                The page checks for updates every 30 seconds, but I cache the
-                results for a minute. Auto can switch over to Bonsai before
-                the page catches up.
+                Since LiteLLM was already running health checks on both
+                models for Auto, I figured I might as well use the results
+                for the status page too. So I <s>wrote</s> vibecoded a little PHP script
+                on SD_NAS that grabs those results from
+                <code>/health</code> and checks whether the gateway itself
+                is responding at <code>/health/liveliness</code>. The page
+                asks the script for an update every 30 seconds, but I cache
+                the results for a minute, so Auto can switch over to Homelab
+                before the page catches up.
             </p>
 
             <h2 id="frontend">Choosing a Frontend</h2>
@@ -570,62 +628,92 @@ general_settings:
             <h3 id="tools">Running LibreChat with Docker Compose</h3>
 
             <p>
-                My startup and shutdown scripts run Docker Compose from
-                <code>/SD_NAS-Resources</code>. LibreChat’s Compose file uses
-                paths relative to its own repository, and both directories
-                have a <code>.env</code> file.
+                On SD_NAS, I manage all my Docker Compose projects from
+                <code>~/Videos/SD_NAS-Resources/</code>. I keep a shared
+                <code>.env</code> file there and name each Compose file after
+                what it runs, like <code>compose-bonsai.yml</code> or
+                <code>compose-litellm.yml</code>. That way, my startup and
+                shutdown scripts can pick which project to start or stop
+                just by changing the filename they pass to <code>sudo docker compose -f</code>.
             </p>
 
-            <pre><code class="language-bash">SD_NAS-Resources/
+            <p>
+                To deploy LibreChat, you clone its repository and run Docker
+                Compose with the included <code>deploy-compose.yml</code>.
+                The issue for me is that I like to call all my compose files from <code>SD_NAS-Resources/</code>, and I couldn’t just move that file up
+                a directory and rename it <code>compose-librechat.yml</code>.
+                Its paths are relative to the LIbreChat repository, so moving it would
+                make Compose look for <code>librechat.yaml</code> in the
+                wrong directory and load my shared <code>.env</code> in
+                place of LibreChat’s own.
+            </p>
+
+            <p>
+                I could’ve pointed my scripts directly at <code>LibreChat/deploy-compose.yml</code>,
+                but connecting LibreChat to LiteLLM required a few configuration changes.
+                Editing that file would’ve left me with uncommitted changes that could
+                conflict with future updates. Instead, I left the original file untouched
+                and added the two files highlighted below.
+            </p>
+
+            <pre><code>SD_NAS-Resources/
 ├── LibreChat/
 │   ├── .env
+│   ├── deploy-compose.yml
 │   └── librechat.yaml
 ├── .env
 ├── boot_script.sh
-<strong>├── compose-librechat.override.yml
-├── compose-librechat.yml</strong>
+├── compose-bonsai.yml
+<strong>├── compose-librechat.yml
+├── compose-librechat.override.yml</strong>
+├── compose-litellm.yml
 └── stop_docker_containers.sh</code></pre>
 
             <p>
-                I added two files alongside my scripts so I can update LibreChat
-                without having to reapply my changes.
+                <code>compose-librechat.yml</code> uses
+                <a href="https://docs.docker.com/compose/how-tos/multiple-compose-files/include/">Docker Compose’s include feature</a>
+                to load LibreChat’s <code>deploy-compose.yml</code> first, then
+                apply whatever settings I’ve put in <code>compose-librechat.override.yml</code>.
+                That way, I can pass LibreChat my LiteLLM API key and tell it
+                which Docker networks to join without ever having to edit the original file.
             </p>
 
-            <table class="ai-http ai-compose" aria-label="How I run LibreChat from SD_NAS-Resources">
-                <thead>
-                <tr><th scope="col">File</th><th scope="col">What I use it for</th></tr>
-                </thead>
-                <tbody>
-                <tr>
-                    <th scope="row"><code>compose-librechat.yml</code></th>
-                    <td>Loads LibreChat’s Compose file and my override, keeping paths relative to <code>LibreChat/</code>.</td>
-                </tr>
-                <tr>
-                    <th scope="row"><code>compose-librechat.override.yml</code></th>
-                    <td>Maps Nginx to <code>127.0.0.1:8082</code> for <a href="#apache">Apache2</a>, joins the API container to my Docker networks and configures the services for Project files.</td>
-                </tr>
-                </tbody>
-            </table>
+            <details class="ai-config">
+                <summary>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 2H5v20h14V7l-5-5v5h5M10 12l-2 2 2 2m4-4 2 2-2 2"/>
+                    </svg>
+                    <code>compose-librechat.yml</code>
+                    <svg class="ai-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m5 9 7 7 7-7"/>
+                    </svg>
+                </summary>
+                <pre tabindex="0"><code class="language-yaml">name: librechat
+
+include:
+  - path:
+      - ./LibreChat/deploy-compose.yml
+      - ./compose-librechat.override.yml
+    project_directory: ./LibreChat
+    env_file: ./LibreChat/.env</code></pre>
+            </details>
 
             <p>
-                Once the <a href="#docker">other services and networks</a> are up,
-                I start LibreChat from <code>SD_NAS-Resources/</code>.
+                With these two files, now I can start LibreChat from <code>SD_NAS-Resources/</code> with a single command:
             </p>
 
-            <pre><code>docker compose -f compose-librechat.yml up -d</code></pre>
+            <pre><code class="language-bash">sudo docker compose -f compose-librechat.yml up -d</code></pre>
 
             <p>
-                I added <a href="#routing">LiteLLM</a> as a custom endpoint in
-                <code>LibreChat/librechat.yaml</code>. Since both containers
-                share the <code>localai</code> network, I can use LiteLLM’s
-                Docker service name in the URL.
+                Finally, I added LiteLLM as a custom
+                endpoint in <code>LibreChat/librechat.yaml</code>.
             </p>
 
-            <pre><code>endpoints:
+            <pre><code class="language-yaml">endpoints:
   custom:
     - name: LiteLLM
       apiKey: "${LITELLM_MASTER_KEY}"
-      baseURL: "http://litellm:4000/v1"
+      baseURL: "&lt;your LiteLLM base URL&gt;"
       models:
         default:
           - SD_NAS-AI-auto
@@ -633,48 +721,58 @@ general_settings:
           - SD_NAS-AI-homelab
         fetch: true</code></pre>
 
-            <p>
-                I keep the API key on the server in <code>LITELLM_MASTER_KEY</code>.
-                Everyone else just picks a model from the dropdown.
-            </p>
-
             <h3 id="mcp">What are MCP servers and why are they useful?</h3>
 
             <p>
-                Say I ask my AI to make me a formula sheet for an exam. It can
-                write the whole thing in LaTeX, but I’d much rather download a
-                PDF than copy the code into a text editor, compile it myself and
-                paste any errors back into the chat.
+                Say I’ve just loaded my desktop's AI model and I ask it to
+                search the web for the latest driver for my Intel Arc B580.
+                Even though my computer is connected to the internet, the
+                model itself has no way to search the web. It can suggest
+                what to type into a search engine, but I’d still have to
+                run the search myself.
             </p>
 
             <p>
-                An <a href="https://modelcontextprotocol.io/docs/learn/server-concepts">MCP server</a>
-                is a program that makes tools available to applications like
-                LibreChat through the Model Context Protocol (MCP). In my case,
-                one of those tools is a LaTeX compiler running on SD_NAS.
-                The model can ask LibreChat to compile the document, read any
-                errors the compiler returns and have another go at it.
+                That’s where MCP servers come in. The
+                <a href="https://modelcontextprotocol.io/docs/learn/server-concepts">Model Context Protocol (MCP)</a>
+                provides a standardized way for servers to make tools and resources available to AI applications.
+                These can include anything from code execution and document generation to shared workspaces
+                and calendar integrations.
             </p>
 
             <p>
-                What I particularly like about MCP is that each server tells
-                LibreChat which tools it offers and how to use them. Once I’ve
-                connected a server to LibreChat, I can use its tools with
-                both my desktop model and Bonsai.
+                In the case of web searches, I can connect my chat application to an MCP server
+                that offers a web search tool. The model can then make a <strong>tool call</strong>,
+                asking the server to search the web for <em>“Intel Arc B580 latest driver”</em>.
+                The server performs the search and returns the results to my chat application,
+                which passes them along to the model to analyze and decide what to do next.
             </p>
 
             <p>
-                LibreChat already supports web search and voice chat, although
-                I still had to set up the services behind them. I configured
-                all the features and MCP servers below in <code>librechat.yaml</code>,
-                including the two that Context7 and GitHub host themselves.
+                Now, what I absolutely love about LibreChat is that I can connect practically
+                any MCP server I want to it. Unfortunately, LibreChat is also fairly bare-bones
+                out of the box. Even some of its advertised features, like web search and code
+                execution, require you to set up the underlying services yourself or connect
+                to a third-party provider with an API key. And let me tell you, getting some
+                of these services up and running was <em>far</em> from straightforward.
+            </p>
+
+            <p>
+                I suppose that’s the trade-off for having such a configurable frontend.
+                I wanted the freedom to configure practically everything, and as it turns
+                out, I <em>had</em> to configure practically everything. 😅
+            </p>
+
+            <p>
+                Below is a summary of the services I set up for LibreChat’s built-in
+                features, alongside the MCP servers that make my local AI genuinely
+                useful for day-to-day work.
             </p>
 
             <a id="features" href="librechat-services.html">Open the LibreChat services and MCP servers diagram</a>
 
             <h2 id="apache">Serving Everything on One Domain with Apache2</h2>
-
-
+            
             <p>
                 My Apache2 configuration for my local AI domain routes each
                 request based on its path. The order here matters because Apache
