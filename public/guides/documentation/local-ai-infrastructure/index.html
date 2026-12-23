@@ -7,6 +7,7 @@
     <meta name="author" content="Daniel Zhuo">
     <meta name="guide-time" content="15 min read">
     <meta name="guide-colour" content="#f50057">
+    <link rel="icon" type="image/png" href="/favicon.png">
 
     <link rel="preload" href="/fonts/BRLNSR.TTF" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="/scripts/list_guides.php" as="fetch" crossorigin>
@@ -29,7 +30,7 @@
                     <time>2026-12-22</time>
                 </p>
                 <h1>How I Built My Local AI Infrastructure</h1>
-                <p class="details">Getting into local AI was a bit intimidating, but one rabbit hole later, I think I’ve finally built myself
+                <p class="details">Getting into local AI was a bit intimidating, but one rabbit hole later, I think I've finally built myself
                     an alternative to ChatGPT that I can be proud of. 😁</p>
                 <p class="jump"><a href="#architecture">View the infrastructure diagram ↓</a></p>
             </div>
@@ -41,9 +42,9 @@
 
         <article class="prose ai-guide">
             <h2 id="privacy">Why Run Local AI?</h2>
-            <p>I use frontier models all the time. They’re incredibly smart, ridiculously easy to use, and have made my life a whole lot easier.
-                Since I started working at Cerio, though, I’ve become a lot more conscious of how much information I share with them.
-                As much as I love using ChatGPT, I don’t think we should be feeding it everything.</p>
+            <p>I use frontier models all the time. They're incredibly smart, ridiculously easy to use, and have made my life a whole lot easier.
+                Since I started working at Cerio, though, I've become a lot more conscious of how much information I share with them.
+                As much as I love using ChatGPT, I don't think we should be feeding it everything.</p>
 
             <p>For example, I might write a single sentence asking a coding agent to track down a bug, but in doing so, I could be sending OpenAI hundreds of lines of proprietary
                 code. Even outside of work, if I upload a pay stub or tax document to ChatGPT just to ask about a particular deduction, I could also be sharing my income,
@@ -51,17 +52,17 @@
                 the first place.</p>
 
             <p>Around the same time, my social media feeds were flooded with people showing off their local AI setups.
-                I already had a homelab running 24/7, and I dropped a month and a half’s worth of income on an Asus ROG Astral GeForce RTX™ 5090 back in November 2025.
+                I already had a homelab running 24/7, and I dropped a month and a half's worth of income on an Asus ROG Astral GeForce RTX™ 5090 back in November 2025.
                 So I figured, <em>screw it</em>, I may as well give it a shot. 😅</p>
 
             <p>A big thank you to my friend <a href="https://gilcx.ca/">Christopher Gil</a> by the way, for teaching me much of what I know about running AI models locally.
-                He built his own inference server using four RTX 3060s, and I’d highly recommend checking out
+                He built his own inference server using four RTX 3060s, and I'd highly recommend checking out
                 <a href="https://gilcx.ca/projects/kari-ai/">his write-up on Kari AI</a>, particularly the section on how he got all four GPUs to talk to each other.</p>
 
             <h2 id="models">Choosing the Models and Inference Backends</h2>
 
             <p>The RTX 5090 was the obvious choice for inference, but there was one problem:
-                It’s in my desktop, which, unlike my homelab, <a href="/guides/documentation/sd-nas/">SD_NAS</a>, it doesn’t run 24/7.
+                It's in my desktop, which, unlike my homelab, <a href="/guides/documentation/sd-nas/">SD_NAS</a>, it doesn't run 24/7.
                 I also don't want to take the whole thing offline every time I shut down my computer because my brother and my friends also need to use my local AI.</p>
 
             <p>Fortunately, SD_NAS has a dedicated GPU of its own, an Intel Arc B580.
@@ -76,13 +77,13 @@
                     </a>
                     <a class="photo" href="photos/arc-b580-back.jpg">
                         <img src="photos/previews/preview-arc-b580-back.webp" width="4080" height="3072"
-                             alt="The B580’s black backplate with the silver Intel Arc logo and a cutout exposing the heatsink." loading="lazy" decoding="async">
+                             alt="The B580's black backplate with the silver Intel Arc logo and a cutout exposing the heatsink." loading="lazy" decoding="async">
                     </a>
                 </div>
                 <figcaption>I think the Intel Arc B580 Limited Edition is a really pretty card. I originally picked it out for Jellyfin, as
                     <a href="https://jellyfin.org/docs/general/administration/hardware-selection/#hardware-encoder-quality">Intel Quick Sync</a>
-                    is reported to produce better results than AMD’s encoder/decoders.
-                    Furthermore, Intel also <a href="https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/intel/#acceleration-methods">doesn’t cap the
+                    is reported to produce better results than AMD's encoder/decoders.
+                    Furthermore, Intel also <a href="https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/intel/#acceleration-methods">doesn't cap the
                         number of simultaneous encodes</a>
                     the way NVIDIA does on GeForce cards.
                 </figcaption>
@@ -142,20 +143,20 @@
                 <a href="https://github.com/syv-ai/HyperQwen">HyperQwen</a>,
                 which uses a patched version of vLLM to speed up inference.
                 When  <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B">Qwen4-35B-A3B</a>  came out, everybody was talking about how amazing it was for local AI, so I switched over almost immediately.
-                That’s also when I started using
+                That's also when I started using
                 <a href="https://basaltllm.com/">Basalt</a>, an inference engine
-                optimized for NVIDIA’s Blackwell GPUs.
+                optimized for NVIDIA's Blackwell GPUs.
             </p>
 
             <p>
-                I came across Meta’s Muse Glimmer 1.5 while browsing
-                <a href="https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard">OpenEvals’ Local LLM Leaderboard</a>.
+                I came across Meta's Muse Glimmer 1.5 while browsing
+                <a href="https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard">OpenEvals' Local LLM Leaderboard</a>.
                 What caught my eye was how well it did on DeepSWE, which tests
                 coding agents on real open-source projects. When OpenEvals ran
                 the 4-bit <code>UD-Q4_K_XL</code> builds of both models in
                 llama.cpp, Muse completed 73 of the 113 tasks, compared to 62
                 for Qwen4. Considering how often I use a coding agent, I figured
-                I’d give Muse a shot.
+                I'd give Muse a shot.
             </p>
 
             <p>
@@ -226,8 +227,8 @@
             </details>
 
             <p>
-                At 16 bits per parameter, Muse’s weights alone would take up roughly 60 GB, nearly twice the 32 GB of VRAM on my RTX 5090.
-                Thus, I went with the 4-bit NVFP4 build, which comes in at 19.31 GB and allows Basalt to leverage the 5090’s fifth-generation
+                At 16 bits per parameter, Muse's weights alone would take up roughly 60 GB, nearly twice the 32 GB of VRAM on my RTX 5090.
+                Thus, I went with the 4-bit NVFP4 build, which comes in at 19.31 GB and allows Basalt to leverage the 5090's fifth-generation
                 Tensor Cores for native 4-bit matrix multiplications during prompt processing (prefill). During token generation (decode),
                 Basalt instead uses 4-bit weights with 16-bit activations. NVFP4 therefore provides a practical balance between model fidelity,
                 inference performance, and available VRAM.
@@ -238,12 +239,12 @@
                 a conversation, it stores previously computed keys and values in a
                 <a href="https://github.com/jesdga95/basalt/blob/v0.10.0/docs/models/museglimmer.md#memory">key-value (KV) cache</a>
                 rather than recalculating them every time it generates a new token.
-                What’s particularly neat about Muse is that 39 of its 52 layers only
+                What's particularly neat about Muse is that 39 of its 52 layers only
                 attend to the most recent 2,048 tokens, keeping their memory
                 requirements small. That leaves 13 layers that need to keep track of the entire
                 conversation. By configuring Basalt to use NVFP4 for the KV cache
                 as well, those layers need roughly 3.7 GiB at 1,048,576 tokens
-                instead of 13 GiB in FP16. Between Muse’s sliding-window attention
+                instead of 13 GiB in FP16. Between Muse's sliding-window attention
                 and the reduced memory footprint of the KV cache, a million-token
                 context window becomes practical on a single RTX 5090.
             </p>
@@ -251,7 +252,7 @@
             <p>
                 Finally, I bumped <code>max-running</code> from one to four so my
                 frontend can run multiple subagents in parallel. Rather than
-                reserving a million tokens’ worth of cache for each request,
+                reserving a million tokens' worth of cache for each request,
                 Basalt dynamically allocates space from a shared KV cache as
                 conversations grow. This allows shorter requests to run alongside
                 longer ones without unnecessarily reserving VRAM for unused context.
@@ -281,7 +282,7 @@
 
             <p>
                 I eventually came across a Reddit comment about
-                <a href="https://github.com/Torchit1/llama.cpp/tree/arc-b580">Torchit1’s fork of llama.cpp</a>
+                <a href="https://github.com/Torchit1/llama.cpp/tree/arc-b580">Torchit1's fork of llama.cpp</a>
                 and a family of extremely compact AI models called Ternary Bonsai,
                 WHICH WAS A COMPLETE GAME CHANGER!
             </p>
@@ -319,15 +320,15 @@
 
             <p>
             <p>
-                To run Bonsai, I built my own Docker image of llama.cpp from Torchit1’s
+                To run Bonsai, I built my own Docker image of llama.cpp from Torchit1's
                 fork using the <a href="https://www.khronos.org/sycl/">SYCL</a> backend
                 for Intel GPU acceleration. What I found particularly neat about his
-                implementation is how it takes advantage of the B580’s XMX matrix
-                engines, Intel’s equivalent of NVIDIA’s Tensor Cores.
+                implementation is how it takes advantage of the B580's XMX matrix
+                engines, Intel's equivalent of NVIDIA's Tensor Cores.
             </p>
 
             <p>
-                When llama.cpp first uses Bonsai’s ternary weights, it
+                When llama.cpp first uses Bonsai's ternary weights, it
                 <a href="https://github.com/Torchit1/llama.cpp/blob/arc-b580/docs/bonsai-arc-b580.md">repacks them</a>
                 into a 2-bit layout that these engines can process directly.
                 Although this increases their VRAM footprint, it avoids repeatedly
@@ -336,13 +337,13 @@
             </p>
 
             <p>
-                I used Torchit1’s
+                I used Torchit1's
                 <a href="https://github.com/Torchit1/llama.cpp/blob/arc-b580/docs/bonsai-arc-b580.md#run">recommended configuration</a>
                 as a starting point, enabling XMX acceleration and opting for a
                 4-bit KV cache to reduce VRAM consumption. Although he managed to
                 squeeze a 128K context window onto the B580 with Bonsai 2, I settled
-                on 96K (98,304 tokens) to leave some breathing room for Bonsai 2.5’s
-                vision capabilities and Jellyfin’s hardware-accelerated video transcoding.
+                on 96K (98,304 tokens) to leave some breathing room for Bonsai 2.5's
+                vision capabilities and Jellyfin's hardware-accelerated video transcoding.
             </p>
 
 
@@ -456,7 +457,7 @@ networks:
 
 
             <p>
-                I’ve also enabled a technique called speculative decoding, which
+                I've also enabled a technique called speculative decoding, which
                 allows Bonsai to predict several upcoming tokens and verify them
                 all at once. It can even take advantage of recurring patterns in
                 previously processed text. For example, if I ask Bonsai to make a
@@ -469,8 +470,8 @@ networks:
 
             <p>
                 Both Basalt and llama.cpp have OpenAI-compatible APIs, so I
-                could’ve connected my chat interface and IDE directly to each
-                of them. However, I wasn’t particularly fond of the idea of
+                could've connected my chat interface and IDE directly to each
+                of them. However, I wasn't particularly fond of the idea of
                 having to configure both servers and their respective API keys
                 in every application I wanted to use with my local AI.
             </p>
@@ -482,16 +483,16 @@ networks:
                 and <strong>Homelab</strong> (Bonsai) just by changing
                 the model name. If I ever need to change either server's
                 address, model settings, or API key, I only have to do it in LiteLLM.
-                I can also specify each model’s context length and whether
+                I can also specify each model's context length and whether
                 it supports things like vision, function calling and reasoning.
             </p>
 
             <h3 id="failover">Why I Added an "Auto" Endpoint</h3>
 
             <p>
-                Realistically, I could’ve stopped there. Homelab already gave
+                Realistically, I could've stopped there. Homelab already gave
                 me access to my AI 24/7. However, as impressed as I am with
-                the B580, it’s nowhere near as fast as the RTX 5090, and it
+                the B580, it's nowhere near as fast as the RTX 5090, and it
                 seemed a little silly to leave it doing all the work while
                 my desktop was on.
             </p>
@@ -499,8 +500,8 @@ networks:
             <p>
                 So I added a third option, <strong>Auto</strong>, which I plan to set as the default in the frontend.
                 Essentially, LiteLLM sends my requests to Desktop
-                whenever it’s available and falls back to Bonsai when it isn’t.
-                I figure this’ll also come in particularly handy if I ever need
+                whenever it's available and falls back to Bonsai when it isn't.
+                I figure this'll also come in particularly handy if I ever need
                 round-the-clock access to my AI for a side project.
             </p>
 
@@ -510,7 +511,7 @@ networks:
             </p>
 
             <p>
-                Here’s the part of <code>LiteLLM/config.yaml</code> that controls routing and health checks for <code>SD_NAS-AI-auto</code>.
+                Here's the part of <code>LiteLLM/config.yaml</code> that controls routing and health checks for <code>SD_NAS-AI-auto</code>.
             </p>
 
             <pre><code>model_list:
@@ -546,8 +547,8 @@ router_settings:
 
             <p>
                 Every 10 seconds, LiteLLM sends a small test request to each model.
-                Since I only need to know whether the models respond, I’ve limited
-                each health check to a single output token and set Muse’s reasoning
+                Since I only need to know whether the models respond, I've limited
+                each health check to a single output token and set Muse's reasoning
                 effort to <code>low</code> for these checks. That keeps the overhead
                 down without changing how Muse handles my actual prompts.
             </p>
@@ -561,7 +562,7 @@ router_settings:
             <h3 id="status">My AI Status Page</h3>
 
             <p>
-                With how often my desktop AI goes offline, I thought it’d
+                With how often my desktop AI goes offline, I thought it'd
                 be neat to have a <a href="https://github.com/SirDanielIII/sd_nas-ai_status">status page</a>
                 where people could see which of my local AIs are up and
                 running. That way, my brother and my friends know exactly
@@ -569,7 +570,7 @@ router_settings:
             </p>
 
             <p>
-                It’s handy for me as well since I can see at a glance
+                It's handy for me as well since I can see at a glance
                 whether the LiteLLM Gateway is up and which models are
                 available. From there, the page works out whether Auto
                 would try Desktop first, fall back to Homelab or have
@@ -591,7 +592,7 @@ router_settings:
             <h2 id="frontend">Choosing a Frontend</h2>
 
             <p>
-                I spent a lot more time than I would’ve liked trying out different chat
+                I spent a lot more time than I would've liked trying out different chat
                 interfaces. I started with Open WebUI, which I found horrifically slow.
                 It took forever to start, the interface felt very sluggish, and its storage
                 footprint was unnecessarily large. To make matters worse, there was
@@ -600,12 +601,12 @@ router_settings:
             </p>
 
             <p>
-                If I were the only person using the AI, I probably would’ve been quite
+                If I were the only person using the AI, I probably would've been quite
                 happy with DeepSeek Harness, which Christopher had recommended to me.
                 However, I wanted my brother and friends to have their own accounts
                 so that everyone could keep their conversations and files separate.
-                Running a dedicated instance for each person would’ve eaten up
-                unnecessary memory on SD_NAS, and I really didn’t want to maintain
+                Running a dedicated instance for each person would've eaten up
+                unnecessary memory on SD_NAS, and I really didn't want to maintain
                 multiple copies of the same application.
             </p>
 
@@ -640,18 +641,18 @@ router_settings:
             <p>
                 To deploy LibreChat, you clone its repository and run Docker
                 Compose with the included <code>deploy-compose.yml</code>.
-                The issue for me is that I like to call all my compose files from <code>SD_NAS-Resources/</code>, and I couldn’t just move that file up
+                The issue for me is that I like to call all my compose files from <code>SD_NAS-Resources/</code>, and I couldn't just move that file up
                 a directory and rename it <code>compose-librechat.yml</code>.
                 Its paths are relative to the LIbreChat repository, so moving it would
                 make Compose look for <code>librechat.yaml</code> in the
                 wrong directory and load my shared <code>.env</code> in
-                place of LibreChat’s own.
+                place of LibreChat's own.
             </p>
 
             <p>
-                I could’ve pointed my scripts directly at <code>LibreChat/deploy-compose.yml</code>,
+                I could've pointed my scripts directly at <code>LibreChat/deploy-compose.yml</code>,
                 but connecting LibreChat to LiteLLM required a few configuration changes.
-                Editing that file would’ve left me with uncommitted changes that could
+                Editing that file would've left me with uncommitted changes that could
                 conflict with future updates. Instead, I left the original file untouched
                 and added the two files highlighted below.
             </p>
@@ -671,9 +672,9 @@ router_settings:
 
             <p>
                 <code>compose-librechat.yml</code> uses
-                <a href="https://docs.docker.com/compose/how-tos/multiple-compose-files/include/">Docker Compose’s include feature</a>
-                to load LibreChat’s <code>deploy-compose.yml</code> first, then
-                apply whatever settings I’ve put in <code>compose-librechat.override.yml</code>.
+                <a href="https://docs.docker.com/compose/how-tos/multiple-compose-files/include/">Docker Compose's include feature</a>
+                to load LibreChat's <code>deploy-compose.yml</code> first, then
+                apply whatever settings I've put in <code>compose-librechat.override.yml</code>.
                 That way, I can pass LibreChat my LiteLLM API key and tell it
                 which Docker networks to join without ever having to edit the original file.
             </p>
@@ -724,16 +725,16 @@ include:
             <h3 id="mcp">What are MCP servers and why are they useful?</h3>
 
             <p>
-                Say I’ve just loaded my desktop's AI model and I ask it to
+                Say I've just loaded my desktop's AI model and I ask it to
                 search the web for the latest driver for my Intel Arc B580.
                 Even though my computer is connected to the internet, the
                 model itself has no way to search the web. It can suggest
-                what to type into a search engine, but I’d still have to
+                what to type into a search engine, but I'd still have to
                 run the search myself.
             </p>
 
             <p>
-                That’s where MCP servers come in. The
+                That's where MCP servers come in. The
                 <a href="https://modelcontextprotocol.io/docs/learn/server-concepts">Model Context Protocol (MCP)</a>
                 provides a standardized way for servers to make tools and resources available to AI applications.
                 These can include anything from code execution and document generation to shared workspaces
@@ -753,31 +754,30 @@ include:
                 any MCP server I want to it. Unfortunately, LibreChat is also fairly bare-bones
                 out of the box. Even some of its advertised features, like web search and code
                 execution, require you to set up the underlying services yourself or connect
-                to a third-party provider with an API key. And let me tell you, getting some
-                of these services up and running was <em>far</em> from straightforward.
+                to a third-party provider with an API key. Getting some of these services up and running was... not straightforward.
             </p>
 
             <p>
-                I suppose that’s the trade-off for having such a configurable frontend.
+                I suppose that's the trade-off for having such a configurable frontend.
                 I wanted the freedom to configure practically everything, and as it turns
-                out, I <em>had</em> to configure practically everything. 😅
+                out, I <em>had</em> to configure practically everything. 🥀
             </p>
 
             <p>
-                Below is a summary of the services I set up for LibreChat’s built-in
+                Below is a summary of the services I set up for LibreChat's built-in
                 features, alongside the MCP servers that make my local AI genuinely
                 useful for day-to-day work.
             </p>
 
             <a id="features" href="librechat-services.html">Open the LibreChat services and MCP servers diagram</a>
 
-            <h2 id="apache">Serving Everything on One Domain with Apache2</h2>
-            
+            <h2 id="apache">Serving Local AI on One Domain</h2>
+
             <p>
-                My Apache2 configuration for my local AI domain routes each
-                request based on its path. The order here matters because Apache
-                uses the first matching <code>ProxyPass</code> rule. For example, if I put
-                <code>/</code> first, then every request would go to LibreChat.
+                I could’ve given LibreChat, the AI status page and the LiteLLM Gateway
+                their own subdomains, but I was lazy, so I put
+                all three on one domain and let Apache2 tell them apart by the path
+                that follows the domain name.
             </p>
 
             <table class="ai-http" aria-label="Apache2 routing rules in configuration order">
@@ -785,28 +785,40 @@ include:
                 <tr><th scope="col">Path</th><th scope="col">Destination on SD_NAS</th><th scope="col">What Apache2 does</th></tr>
                 </thead>
                 <tbody>
-                <tr><th scope="row"><code>/status/</code></th><td>AI status page</td><td>Serves the site directly using <code>Alias</code>.</td></tr>
-                <tr><th scope="row"><code>/v1</code></th><td>LiteLLM at <code>127.0.0.1:4000</code></td><td>Forwards API requests with the <code>/v1</code> prefix intact.</td></tr>
-                <tr><th scope="row"><code>/</code></th><td>Nginx at <code>127.0.0.1:8082</code></td><td>Routes everything else through Nginx to LibreChat at <code>api:3080</code>.</td></tr>
+                <tr><th scope="row"><code>/status/</code></th><td>AI Status Page</td><td>Uses <code>Alias</code> to serve the status page directly from SD_NAS.</td></tr>
+                <tr><th scope="row"><code>/v1</code></th><td>LiteLLM Gateway</td><td>Forwards the full path to LiteLLM, which requires an API key.</td></tr>
+                <tr><th scope="row"><code>/</code></th><td>LibreChat</td><td>Sends everything else to LibreChat.</td></tr>
                 </tbody>
             </table>
 
             <p>
-                Honestly, I was too lazy to set up three separate subdomains.
-                As it turns out, having LibreChat, my API and my AI status
-                page all on the same domain is ridiculously convenient!
+                I put <code>/</code> last because it matches every path. Apache2
+                uses the first matching <code>ProxyPass</code> rule, so putting
+                <code>/</code> first would send even my <code>/v1</code> requests
+                to LibreChat.
             </p>
 
             <p id="junie">
-                When I set up
-                <a href="https://junie.jetbrains.com/">JetBrains Junie</a>,
-                the coding agent I use in my IDE, I just tacked <code>/v1</code>
-                onto my LibreChat URL and entered that as the API base URL.
-                Now I can ask Junie to figure out why a test is failing, fix
-                the bug and rerun the test, all using my local AI. That same
-                URL works with other coding agents too, as long as they
-                support a custom OpenAI-compatible endpoint.
+                I use that <code>/v1</code> route (and my API key) to connect
+                <a href="https://junie.jetbrains.com/">JetBrains Junie</a> to LiteLLM
+                right from my IDE. This is where running my AI locally really pays
+                off, since now I can use Junie in E.G. sensitive repos where I’d otherwise
+                have to go without a coding agent.
             </p>
+
+            <p>
+                The same URL and key work from my terminal, too. To ask a question
+                with <code>curl</code>, I can add <code>/chat/completions</code> to
+                the base URL and pass my API key in the <code>Authorization</code> header.
+            </p>
+
+            <pre><code>curl https://chat.example.com/v1/chat/completions \
+  -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "SD_NAS-AI-auto",
+    "messages": [{"role": "user", "content": "How do I date Sabrina Carpenter?"}]
+  }'</code></pre>
 
             <h2 id="setup">Infrastructure Overview</h2>
 
@@ -977,17 +989,15 @@ include:
                             </svg>
                         </summary>
                         <p>
-                            I split my local AI setup into five Docker Compose projects.
-                            That way, I can try out a new build of llama.cpp without
-                            interrupting anyone using the Desktop preset.
+                            I split my AI setup into five parts so I can update them
+                            separately. For example, I can restart llama.cpp on SD_NAS
+                            while people keep chatting with the model on my desktop.
                         </p>
                         <p>
-                            When I reboot SD_NAS, my
-                            <a href="/guides/documentation/sd-nas/#startup"><code>boot_script.sh</code></a>
-                            creates the <code>localai</code> and <code>sdnas_code</code>
-                            networks if they don’t already exist. It then runs
-                            <code>docker compose config --quiet</code> on each project
-                            before starting them in the following order.
+                            When SD_NAS restarts, my startup script
+                            makes sure the two shared Docker networks are in place
+                            and checks each program's settings for errors. If all
+                            the checks pass, it starts the five parts in this order.
                         </p>
                         <ol role="list" aria-label="Docker Compose startup order">
                             <li class="ai-nas">
@@ -998,14 +1008,14 @@ include:
                                     <path d="M5 18v2h12v-2M20 18v2"/>
                                 </svg>
                                 <strong>llama.cpp</strong>
-                                <span>Runs the homelab model on the Arc B580.</span>
+                                <span>The inference engine that runs the local AI on my homelab.</span>
                             </li>
                             <li class="ai-local-tools">
                                 <svg viewBox="0 0 24 24" aria-hidden="true">
                                     <path d="M14.4 4.1a5.5 5.5 0 0 1 5-.9l-3.6 3.6 1.4 2.4 3.7-3.6a5.5 5.5 0 0 1-6.8 7L6 20.7a2.1 2.1 0 0 1-3-3l8.2-8.2a5.5 5.5 0 0 1 3.2-5.4Z"/>
                                 </svg>
                                 <strong>Tools</strong>
-                                <span>Starts the local services and MCP servers.</span>
+                                <span>Web Search, Browser, Speech, Text Recognition, 3D Modeling, and PDF Creation</span>
                             </li>
                             <li class="ai-api">
                                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1013,7 +1023,7 @@ include:
                                     <circle cx="3.5" cy="12" r="1.5"/>
                                 </svg>
                                 <strong>LiteLLM</strong>
-                                <span>Routes requests to my desktop or SD_NAS.</span>
+                                <span>Acts as a router that combines all my local AI models together under one link.</span>
                             </li>
                             <li class="ai-sandbox">
                                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1021,7 +1031,7 @@ include:
                                     <path d="m6 9 3 3-3 3m6 0h5"/>
                                 </svg>
                                 <strong>Code Interpreter</strong>
-                                <span>Starts the API and the KVM sandbox.</span>
+                                <span>Sets up a separate space on the server to let AI run code safely.</span>
                             </li>
                             <li class="ai-chat">
                                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1029,14 +1039,14 @@ include:
                                     <path d="M8 11h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.4"/>
                                 </svg>
                                 <strong>LibreChat</strong>
-                                <span>Connects the chat interface to the other services.</span>
+                                <span>Starts the frontend website where you can interact with my Local AI.</span>
                             </li>
                         </ol>
                         <p>
-                            I use <code>--wait --wait-timeout 240</code> to give Tools
-                            and Code Interpreter up to four minutes each to come online.
-                            I start LibreChat last because five of the Docker networks
-                            it needs don’t exist until the Tools project creates them.
+                            The script gives Tools and Code Interpreter up to four
+                            minutes each to get ready before moving on. LibreChat
+                            starts last because Tools creates five of the networks
+                            LibreChat needs.
                         </p>
                     </details>
 
@@ -1054,46 +1064,38 @@ include:
                             </svg>
                         </summary>
                         <p>
-                            By the time I’d finished hooking everything up,
-                            LibreChat’s API container was on nine different
-                            Docker networks. 😅 I marked the five that Tools
-                            creates (<code>sdnas_ai_*</code>) as <code>external</code>
-                            in <code>compose-librechat.override.yml</code> so
-                            Compose knows to join the existing networks.
-                        </p>
-                        <p>
-                            The nice thing about sharing a network with Playwright,
-                            for example, is that I can point LibreChat at
-                            <code>http://playwright:8931/mcp</code> without having
-                            to publish port 8931 on SD_NAS.
+                            I use Docker networks to choose which programs can talk
+                            directly to each other. LibreChat joins nine of them.
+                            The last five let LibreChat reach my tools without giving
+                            every device on my home network direct access to them.
                         </p>
                         <dl>
                             <dt><code>default</code></dt>
-                            <dd>Nginx forwards API requests to <code>api:3080</code>.</dd>
+                            <dd>Nginx passes messages from my browser to LibreChat and brings the replies back.</dd>
 
                             <dt><code>localai</code></dt>
-                            <dd>LibreChat sends prompts to <code>litellm:4000</code>. LiteLLM reaches llama.cpp on this network and Basalt over my LAN.</dd>
+                            <dd>LiteLLM sends my message from LibreChat to the model I chose. With Auto, it tries my desktop first and switches to SD_NAS if my desktop is unavailable.</dd>
 
                             <dt><code>sdnas_code</code></dt>
-                            <dd>Code Interpreter’s API, <code>sdnas-code-api</code>, passes scripts along to the sandbox.</dd>
+                            <dd>When I select Run Code, LibreChat sends my script to Code Interpreter. It runs the script separately from the rest of my system and returns the results to the chat.</dd>
 
                             <dt><code>project_api</code></dt>
-                            <dd>To search my files, <code>rag_api</code> connects to BGE and PostgreSQL over <code>project_vectors</code>.</dd>
+                            <dd>LibreChat sends my question to a service that searches my Project files by meaning. It can find relevant passages even if I use different words.</dd>
 
                             <dt><code>sdnas_ai_search</code></dt>
-                            <dd>Web searches go to <code>searxng:8080</code>.</dd>
+                            <dd>SearXNG takes my search terms from LibreChat and combines results from several search engines into one list.</dd>
 
                             <dt><code>sdnas_ai_browser</code></dt>
-                            <dd>LibreChat uses the Playwright MCP server to control Chromium on SD_NAS.</dd>
+                            <dd>LibreChat can ask Playwright to open a page, click a link or fill in a form. It uses a separate browser on SD_NAS, so my own tabs stay untouched.</dd>
 
                             <dt><code>sdnas_ai_speech</code></dt>
-                            <dd>For voice chats, <code>speaches:8000</code> transcribes what I say and reads the replies aloud.</dd>
+                            <dd>Speaches turns what I say into a text message for LibreChat. It can also read the reply aloud.</dd>
 
                             <dt><code>sdnas_ai_ocr</code></dt>
-                            <dd>When I attach a PDF, HAProxy at <code>ocr-queue</code> sends it to one of four NexusOCR workers on <code>sdnas_ai_ocr_workers</code>.</dd>
+                            <dd>When I attach a PDF to a chat, the next available copy of NexusOCR reads the text, even on scanned pages. I run four copies so I can process four PDFs at once.</dd>
 
                             <dt><code>sdnas_ai_tools</code></dt>
-                            <dd>My Nginx container, <code>tools-gateway</code>, forwards MCP requests to LaTeX on <code>sdnas_ai_tex</code> or Blender on <code>sdnas_ai_render</code>.</dd>
+                            <dd>Nginx passes requests from LibreChat to one of two tools. LaTeX turns documents into PDFs, and Blender creates images from 3D scenes.</dd>
                         </dl>
                     </details>
                     <a data-expand-diagram href="architecture.html">
@@ -1115,19 +1117,20 @@ include:
                     </form>
                 </dialog>
                 <figcaption>
-                    Two-way arrows show requests and replies. The dotted line
-                    marks <a href="#failover">Auto</a>’s preferred route to my desktop.
+                    My local AI infrastructure, showing the flow of requests between client applications,
+                    the services hosted on SD_NAS and the two machines responsible for AI inference.
+                    The dotted line indicates Auto’s preferred route to my desktop, with SD_NAS serving as the fallback.
                 </figcaption>
             </figure>
 
             <h3 id="code-interpreter">Working Around Active Bugs in Code Interpreter</h3>
 
             <p>
-                It turns out that leaving Code Interpreter’s KVM sandbox
+                It turns out that leaving Code Interpreter's KVM sandbox
                 running 24/7 can be a bit of a pain. The
-                <a href="https://github.com/LibreChat-AI/code-interpreter/issues/378">virtual machine’s clock can drift</a>
+                <a href="https://github.com/LibreChat-AI/code-interpreter/issues/378">virtual machine's clock can drift</a>
                 far enough behind to cause it to reject perfectly valid
-                requests. There’s also a
+                requests. There's also a
                 <a href="https://github.com/LibreChat-AI/code-interpreter/issues/470">memory leak</a>
                 that gets worse with every network connection, including
                 the ones Docker makes just to check whether the sandbox
@@ -1135,23 +1138,23 @@ include:
             </p>
 
             <p>
-                On SD_NAS, I’ve had the sandbox stop responding while its
-                container was still running. Funnily enough, I’d almost
+                On SD_NAS, I've had the sandbox stop responding while its
+                container was still running. Funnily enough, I'd almost
                 prefer it if the container just crashed. At least then
                 Docker would restart it for me. 😅
             </p>
 
             <p>
                 I got around this with a systemd timer that checks the
-                container’s health every 30 seconds. If Docker marks it
+                container's health every 30 seconds. If Docker marks it
                 <code>unhealthy</code>, the container gets restarted
                 automatically. I leave at least five minutes between attempts.
             </p>
 
-            <h2 id="final-thoughts">Final thoughts</h2>
+            <h2 id="final-thoughts">Final Thoughts</h2>
 
             <p>
-                Of the two GPUs, I’m still most impressed with the B580.
+                Of the two GPUs, I'm still most impressed with the B580.
                 I went from struggling to get even relatively small models
                 running on Intel Arc to serving a 27B model around the clock
                 with a 98,304-token context window, speculative decoding and
@@ -1169,7 +1172,7 @@ include:
                 run on my RTX 5090 turned into a much bigger homelab project
                 than I anticipated. My brother, my friends and I now have
                 access to it around the clock, regardless of whether my
-                desktop is on. I’m pretty happy with how that turned out. 😁
+                desktop is on. I'm pretty happy with how that turned out. 😁
             </p>
         </article>
     </main>
