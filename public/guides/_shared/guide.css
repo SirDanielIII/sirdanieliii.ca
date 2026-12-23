@@ -236,7 +236,8 @@
     .ingredients .photo { margin-top: 1rem; }
     .recipe article h2 { display: flow-root; }
     .recipe article h2 .section-number, .recipe article h2::before { color: var(--accent); }
-    article h2:not(:first-child) {
+    article h2:not(:first-child),
+    article > section.prep-step:not(:first-child) {
         margin-top: 2.25rem;
         border-top: 1px solid var(--line);
         padding-top: 1.5rem;
@@ -252,6 +253,16 @@
             align-items: center;
             gap: clamp(1rem, 2vw, 2rem);
             margin-top: 1rem;
+        }
+        .recipe section.prep-step {
+            grid-template-columns: minmax(0, 1fr) 12rem;
+            row-gap: 1rem;
+        }
+        section.prep-step > h2 { align-self: end; }
+        section.prep-step > div { align-self: start; }
+        section.prep-step > .photo {
+            grid-column: 2;
+            grid-row: 1 / 3;
         }
         .prep-step p:first-child { margin-top: 0; }
         .prep-step p:last-child { margin-bottom: 0; }
@@ -297,6 +308,7 @@
         main header { display: block; }
         main header .photo { max-width: 100%; margin: 1.5rem auto 0; }
         .ingredients { float: none; width: 100%; margin: 0 0 2rem; }
+        .prep-step > .portrait { width: min(100%, 14rem); margin-inline: auto; }
         main button { padding-inline: .65rem; }
         .photos { gap: .4rem; }
     }

@@ -1,0 +1,30 @@
+{
+  "filename": "honey-garlic.jpg",
+  "preview_filename": "previews/preview-honey-garlic.webp",
+  "title": "Honey Garlic Sauce",
+  "description": "A small dipping dish of honey garlic sauce held over the kitchen table.",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 11770975
+    },
+    "image": {
+      "width": 6240,
+      "height": 4160
+    },
+    "capture": {
+      "date_taken": "2022-04-30T18:48:27",
+      "camera": "FUJIFILM X-T4",
+      "f_stop": 4.5,
+      "exposure_time_seconds": 0.016666666666666666,
+      "iso_speed": 4000,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 33.0,
+      "max_aperture_apex": 1.0,
+      "metering_mode": "Pattern",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 50.0
+    }
+  }
+}

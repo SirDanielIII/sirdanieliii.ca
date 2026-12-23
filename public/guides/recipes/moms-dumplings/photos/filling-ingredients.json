@@ -1,0 +1,30 @@
+{
+  "filename": "filling-ingredients.jpg",
+  "preview_filename": "previews/preview-filling-ingredients.webp",
+  "title": "Ready to Mix",
+  "description": "Chopped mushrooms, napa, ginger and green onions laid out beside the ground pork.",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 15007027
+    },
+    "image": {
+      "width": 6240,
+      "height": 4160
+    },
+    "capture": {
+      "date_taken": "2022-04-30T15:45:45",
+      "camera": "FUJIFILM X-T4",
+      "f_stop": 8.0,
+      "exposure_time_seconds": 0.016666666666666666,
+      "iso_speed": 6400,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 33.0,
+      "max_aperture_apex": 1.0,
+      "metering_mode": "Pattern",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 50.0
+    }
+  }
+}

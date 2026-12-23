@@ -1,0 +1,30 @@
+{
+  "filename": "ropes.jpg",
+  "preview_filename": "previews/preview-ropes.webp",
+  "title": "Rolling the Dough",
+  "description": "Rolling a section of dough between both palms to make a thinner rope.",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 12190071
+    },
+    "image": {
+      "width": 4160,
+      "height": 6240
+    },
+    "capture": {
+      "date_taken": "2022-04-30T16:17:23",
+      "camera": "FUJIFILM X-T4",
+      "f_stop": 4.0,
+      "exposure_time_seconds": 0.016666666666666666,
+      "iso_speed": 2000,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 33.0,
+      "max_aperture_apex": 1.0,
+      "metering_mode": "Pattern",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 50.0
+    }
+  }
+}

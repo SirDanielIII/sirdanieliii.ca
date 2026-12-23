@@ -1,0 +1,30 @@
+{
+  "filename": "mixing-napa.jpg",
+  "preview_filename": "previews/preview-mixing-napa.webp",
+  "title": "Mixing in the Salt",
+  "description": "Tossing the chopped cabbage by hand to distribute the salt.",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 12674676
+    },
+    "image": {
+      "width": 6240,
+      "height": 4160
+    },
+    "capture": {
+      "date_taken": "2022-04-30T15:28:46",
+      "camera": "FUJIFILM X-T4",
+      "f_stop": 2.8,
+      "exposure_time_seconds": 0.016666666666666666,
+      "iso_speed": 640,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 33.0,
+      "max_aperture_apex": 1.0,
+      "metering_mode": "Pattern",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 50.0
+    }
+  }
+}
