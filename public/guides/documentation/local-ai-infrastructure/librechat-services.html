@@ -63,9 +63,10 @@
                                 <use href="#web-search-icon"/>
                             </svg>
                             Web search</strong>
-                        <p>Finds relevant web pages and retrieves their text so the model can answer questions using current information.</p>
+                        <p>Searches the web and reads relevant pages so the model can answer questions using information beyond its training data.</p>
                         <b>How I Set It Up</b>
-                        <p>I set up SearXNG and selected it as LibreChat’s search engine. I chose Keenable, an external service, to fetch the text from the pages SearXNG finds.</p>
+                        <p>I run SearXNG locally to find web pages and configured LibreChat to use Keenable to retrieve their text. Searches go through my SearXNG instance;
+                            fetching page content uses Keenable’s external service.</p>
                     </div>
 
                     <label class="ai-voice" id="voice">
@@ -82,10 +83,10 @@
                                 <use href="#voice-icon"/>
                             </svg>
                             Voice</strong>
-                        <p>Converts spoken messages and supported audio uploads into text for the model and can read the model’s replies aloud.</p>
+                        <p>Lets me dictate messages, transcribe supported audio uploads and listen to the model’s replies.</p>
                         <b>How I Set It Up</b>
-                        <p>I connected LibreChat to Speaches and chose Faster Whisper for dictation and Kokoro for reading replies. I run both on the CPU to avoid more load on the
-                            GPU.</p>
+                        <p>I connected LibreChat to a local Speaches service running Faster Whisper for speech recognition and Kokoro for speech generation. Both run on the CPU,
+                            leaving GPU capacity for the chat models. Replies play aloud only when I choose to listen.</p>
                     </div>
 
                     <label class="ai-pdfs" id="pdfs">
@@ -101,10 +102,10 @@
                                 <use href="#pdfs-icon"/>
                             </svg>
                             PDF attachments</strong>
-                        <p>Extracts text from PDFs attached to a chat, including scanned pages, so the model can answer questions about the document.</p>
+                        <p>Extracts text from PDFs I attach to a chat, including scanned pages, and gives it to the model so I can ask questions about the document.</p>
                         <b>How I Set It Up</b>
-                        <p>I set up four copies of NexusOCR and configured HAProxy to send each PDF to the next available copy. That lets me batch process up to four PDFs at
-                            once.</p>
+                        <p>I route chat PDFs through HAProxy to four local NexusOCR workers. Each worker processes one PDF at a time, so up to four can run together while
+                            additional files wait for a worker to become available.</p>
                     </div>
 
                     <label class="ai-downloads" id="downloads">
@@ -121,10 +122,10 @@
                                 <use href="#downloads-icon"/>
                             </svg>
                             Run Code</strong>
-                        <p>Runs scripts and attaches the files they create to the chat. It can also work with files returned by my MCP servers.</p>
+                        <p>Lets the model run calculations, analyse uploaded data and create downloadable files. It can also process files returned by my MCP servers.</p>
                         <b>How I Set It Up</b>
-                        <p>I connected LibreChat to Code Interpreter and enabled KVM so generated code runs inside a separate Linux virtual machine, keeping it isolated from my
-                            personal files.</p>
+                        <p>I connected LibreChat to a self-hosted Code Interpreter service and enabled KVM hardware virtualization. Generated code runs inside a separate Linux
+                            virtual machine, with uploaded files and completed downloads passed through LibreChat.</p>
                     </div>
 
                     <label class="ai-projects" id="projects">
@@ -140,7 +141,8 @@
                                 <use href="#projects-icon"/>
                             </svg>
                             Projects and file search</strong>
-                        <p>Finds relevant passages even if I use different wording. I can upload my notes once and search them from any chat in the same Project.</p>
+                        <p>Lets me upload reference files to a Project and search them from its chats. It finds passages by meaning, so my question does not need to use the
+                            same words as the document.</p>
                         <b>How I Set It Up</b>
                         <p>I enabled Projects and File Search in LibreChat and connected its retrieval service to a local BGE embedding model and PostgreSQL with pgvector.
                             The service splits uploaded Project files into passages and indexes them by meaning. When I ask a question, it retrieves relevant passages and
@@ -160,9 +162,10 @@
                                 <use href="#memories-icon"/>
                             </svg>
                             Memory</strong>
-                        <p>Remembers details such as preferred units of measurement across conversations. Each account has its own memories.</p>
+                        <p>Keeps useful details, such as my preferred units of measurement, for later conversations. Each account has its own memories.</p>
                         <b>How I Set It Up</b>
-                        <p>I turned on memory and personalization in LibreChat. I could use its existing MongoDB database, so I didn’t need to install a separate service.</p>
+                        <p>I enabled LibreChat’s memory and personalization features, which store each user’s memories in its existing MongoDB database. Users can review or
+                            remove saved details and turn off recall in Settings under Memories.</p>
                     </div>
                 </div>
                 <div class="ai-service-group">
@@ -181,10 +184,11 @@
                                 <use href="#playwright-icon"/>
                             </svg>
                             Playwright</strong>
-                        <p>Opens web pages, clicks through menus, checks for errors and saves pages as PDFs or screenshots.</p>
+                        <p>Gives the model a browser to navigate websites, interact with pages and inspect console and network activity. It can also capture screenshots and save
+                            pages as PDFs.</p>
                         <b>How I Set It Up</b>
-                        <p>I run Playwright in Docker with a fresh Chromium profile for each session. I added a small script so I can download a PDF or a ZIP containing the
-                            screenshot right from the chat.</p>
+                        <p>I run Playwright’s MCP server in Docker with a fresh Chromium profile for each session. I added a script that returns page PDFs and zipped screenshots
+                            as chat attachments, so I can download captures directly from LibreChat.</p>
                     </div>
 
                     <label class="ai-latex" id="latex">
@@ -200,10 +204,12 @@
                                 <use href="#latex-icon"/>
                             </svg>
                             PDF Renderer</strong>
-                        <p>Turns LaTeX into a downloadable PDF. If there’s a mistake in the LaTeX, the model can use the error message to fix it and try again.</p>
+                        <p>Turns LaTeX written by the model into a typeset PDF for reports, study guides and other documents with equations or tables. Compilation errors are
+                            returned to the model so it can attempt a correction.</p>
                         <b>How I Set It Up</b>
-                        <p>I run my LaTeX server in Docker behind Nginx. Its only tool, <code>render_pdf</code>, compiles the document and checks the PDF before sending it back. I
-                            set a limit of 200 pages and 8 MiB per PDF.</p>
+                        <p>I run a LaTeX MCP server in Docker behind Nginx. Its <code>render_pdf</code> tool compiles the source, checks that the PDF opens and looks for text
+                            outside
+                            the page boundaries before attaching it to the chat. I limit each PDF to 200 pages and 8 MiB.</p>
                     </div>
 
                     <label class="ai-blender" id="blender">
@@ -219,10 +225,11 @@
                                 <use href="#blender-icon"/>
                             </svg>
                             Blender</strong>
-                        <p>Creates 3D models and renders previews. I can download the model as a GLB and the editable Blender project together in one ZIP.</p>
+                        <p>Lets the model build and edit 3D objects in Blender and render previews. Exports arrive as ZIP attachments containing a GLB model, an editable Blender
+                            file or a rendered image.</p>
                         <b>How I Set It Up</b>
-                        <p>I run Blender on the CPU and added a tool to export the objects I select. Everyone shares the same scene, so I leave Blender off by default and enable it
-                            from the tools menu when I need it.</p>
+                        <p>I run Blender in Docker with CPU rendering and added an export tool that packages only the named objects for the current task. The Blender session is
+                            shared across users, so I leave it off by default and enable it from LibreChat’s tools menu when needed.</p>
                     </div>
 
                     <label class="ai-context7" data-external id="context7">
@@ -238,9 +245,10 @@
                                 <use href="#context7-icon"/>
                             </svg>
                             Context7</strong>
-                        <p>Retrieves documentation and code examples for a specific version of a software library.</p>
+                        <p>Looks up library documentation and code examples so the model can check how an API works for the version I’m using.</p>
                         <b>How I Set It Up</b>
-                        <p>I connected LibreChat to Context7’s hosted MCP server using a shared API key stored on SD_NAS.</p>
+                        <p>I connected LibreChat to Context7’s hosted MCP server using a shared API key stored on SD_NAS. It appears as Programming Documentation in the tools
+                            menu, and users can enable it without supplying their own key.</p>
                     </div>
 
                     <label class="ai-github" data-external id="github">
@@ -259,7 +267,7 @@
                                 <use href="#github-icon"/>
                             </svg>
                             GitHub</strong>
-                        <p>Provides read-only access to code, issues and pull requests so the model can investigate bugs and review proposed changes.</p>
+                        <p>Lets the model read code, issues and pull requests in public GitHub repositories to investigate bugs and review proposed changes.</p>
                         <b>How I Set It Up</b>
                         <p>I connected LibreChat to GitHub’s hosted MCP server using a shared fine-grained access token. Everyone using LibreChat can read public repositories,
                             issues and pull requests without setting up their own token. I limited the server to read-only access and gave the token no additional permissions.</p>
@@ -276,9 +284,9 @@
                 Skills
             </h4>
             <p>
-                I keep a separate <code>SKILL.md</code> file for each type of task.
-                That way, my AI can look up how to use Blender without having to read
-                through all those instructions every time I ask it a question about calculus.
+                I keep task instructions in separate <code>SKILL.md</code> files that the model can read when needed.
+                These explain how to use my tools, check the results and deliver files.
+                Keeping them separate lets the model load the instructions relevant to a task without adding every procedure to every conversation.
             </p>
             <details id="skill-research" name="lc-skills">
                 <summary>
@@ -288,8 +296,8 @@
                     </svg>
                     <span>Research</span>
                 </summary>
-                <p>I have my AI check the original sources and cite them alongside its findings. If I’m researching several independent topics, it can split the work between
-                    subagents.</p>
+                <p>Tells the model to check original sources, cite them beside its findings and explain gaps or conflicting evidence. For independent public
+                    research questions, it can assign separate questions to subagents and combine their findings after they finish.</p>
             </details>
             <details id="skill-latex" name="lc-skills">
                 <summary>
@@ -298,7 +306,8 @@
                     </svg>
                     <span>LaTeX</span>
                 </summary>
-                <p>I use this Skill to explain how I want equations, tables and citations laid out. It also tells my AI to check for errors after compiling the PDF.</p>
+                <p>Guides the model through preparing a LaTeX document, checking calculations and citations, and laying out equations and tables. It explains how
+                    to use the PDF Renderer and review its errors and attachment checks.</p>
             </details>
             <details id="skill-office" name="lc-skills">
                 <summary>
@@ -307,8 +316,8 @@
                     </svg>
                     <span>Office documents</span>
                 </summary>
-                <p>I have my AI use Python through Run Code to create and edit Office documents. When I give it an existing file, it saves a copy and reopens it to check the
-                    changes.</p>
+                <p>Tells the model how to use Python through Run Code to create and edit Word documents, Excel workbooks and PowerPoint slides. For edits, it
+                    instructs the model to preserve the original, save a new copy and reopen the result to check the requested changes.</p>
             </details>
             <details id="skill-blender" name="lc-skills">
                 <summary>
@@ -317,7 +326,8 @@
                     </svg>
                     <span>Blender</span>
                 </summary>
-                <p>Once I enable Blender, this Skill tells my AI how to check the model’s scale, materials and textures, then package the objects I asked for into a ZIP.</p>
+                <p>Tells the model to work with objects created for the current task, check scale, materials and rendering settings, and include the required
+                    objects and textures in an export. It also explains how to request a GLB, editable Blender file or rendered image from the export tool.</p>
             </details>
             <details id="skill-downloads" name="lc-skills">
                 <summary>
@@ -326,8 +336,8 @@
                     </svg>
                     <span>Downloads</span>
                 </summary>
-                <p>To avoid getting two files called <code>document.pdf</code> again, I have my AI give each file a distinct name and check that it’s attached to the chat before
-                    exporting the next one.</p>
+                <p>Tells the model to give files distinct names, export them one at a time and confirm each chat attachment before moving on. It also tells the
+                    model to reuse existing attachments and report failed exports rather than invent download links.</p>
             </details>
         </section>
     </div>

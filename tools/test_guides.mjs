@@ -105,7 +105,9 @@ test('the complete infrastructure diagram and LibreChat setup remain reachable w
     const figure = diagram.match(/<figure\b[^>]*\bid="architecture"[^>]*>[\s\S]*?<\/figure>/)?.[0];
     assert.ok(figure, 'The standalone page must contain the diagram');
     assert.match(figure, /<details\b[^>]*\bid="docker"/);
-    assert.match(figure, /<a\b[^>]*href="librechat-services\.html"[^>]*>\s*Explore tools/);
+    const toolsLink = figure.match(/<a\b[^>]*href="librechat-services\.html"[^>]*>[\s\S]*?<\/a>/)?.[0];
+    assert.ok(toolsLink, 'The tools must remain reachable through a normal link');
+    assert.match(toolsLink.replace(/<[^>]+>/g, ' '), /\bExplore tools\b/i);
     assert.match(read('librechat-services.html'), /<section\b[^>]*\blc-skills\b/);
 });
 

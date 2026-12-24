@@ -30,36 +30,59 @@
                     <time>2026-12-23</time>
                 </p>
                 <h1>How I Built My Local AI Infrastructure</h1>
-                <p class="details">Getting into local AI was a bit intimidating, but one rabbit hole later, I think I've finally built myself
+                <p class="details">Getting into local AI was a bit intimidating, but one long rabbit hole later, I think I've finally built myself
                     an alternative to ChatGPT that I can be proud of. 😁</p>
-                <p class="jump"><a href="#architecture">View the infrastructure diagram ↓</a></p>
+                <p class="jump"><a href="#architecture">Check out the full infrastructure diagram ↓</a></p>
             </div>
             <a class="photo" href="photos/rtx-5090.jpg">
-                <img alt="An ASUS ROG Astral GeForce RTX 5090 held above its box with three cooling fans facing the camera." height="320" src="photos/previews/preview-rtx-5090.webp"
-                     width="425">
+                <img alt="An ASUS ROG Astral GeForce RTX 5090 held above its box with three cooling fans facing the camera." height="320"
+                     src="photos/previews/preview-rtx-5090.webp" width="425">
             </a>
         </header>
 
         <article class="prose ai-guide">
             <h2 id="privacy">Why Run Local AI?</h2>
             <p>I use frontier models all the time. They're incredibly smart, ridiculously easy to use, and have made my life a whole lot easier.
-                Since I started working at Cerio, though, I've become a lot more conscious of how much information I share with them.
-                As much as I love using ChatGPT, I don't think we should be feeding it everything.</p>
+                After relying on them so much, I wanted to see how much of that experience I could recreate on my own hardware.</p>
 
-            <p>For example, I might write a single sentence asking a coding agent to track down a bug, but in doing so, I could be sending OpenAI hundreds of lines of proprietary
-                code. Even outside of work, if I upload a pay stub or tax document to ChatGPT just to ask about a particular deduction, I could also be sharing my income,
-                home address and Social Insurance Number (SIN). Having the option to do all of this on my own hardware was a big part of why I wanted to get into local AI in
-                the first place.</p>
+            <p>Privacy was one of the biggest reasons to try it. Since I started working at Cerio, I've become a lot more conscious of how much information I share with AI
+                providers. A single sentence asking a coding agent to track down a bug could send OpenAI hundreds of lines of proprietary code. Even outside of work,
+                uploading a pay stub or tax document to ask about a deduction could also mean sharing my income, home address and Social Insurance Number (SIN).
+                As much as I love using ChatGPT, I don't think we should be feeding it everything. Running locally gives me the option to keep that work on my own hardware.</p>
 
-            <p>Around the same time, my social media feeds were flooded with people showing off their local AI setups.
-                I already had a homelab running 24/7, and I dropped a month and a half's worth of income on an Asus ROG Astral GeForce RTX™ 5090 back in November 2025.
-                So I figured, <em>screw it</em>, I may as well give it a shot. 😅</p>
+            <p>Then there's the freedom to use my models <strong>without subscription usage caps!</strong> I constantly run into the limits on my ChatGPT Plus plan, which made me
+                angry enough to impulse purchase
+                ChatGPT Pro while working on updates to my website. However, I can't stomach paying CAD $136 a month for it long term, so I'll probably cancel it next month.
+                With local inference, there's no monthly token allowance or per-token API bill. I can keep sending requests for as long as I'm willing to run the hardware
+                and pay for the electricity.</p>
 
-            <p>A big thank you to my friend <a href="https://gilcx.ca/">Christopher Gil</a> by the way, for teaching me much of what I know about running AI models locally.
+            <p>
+                <a href="https://www.techradar.com/ai-platforms-assistants/theyve-ruined-the-very-thing-that-made-me-use-and-pay-for-chatgpt-for-years-chatgpts-new-usage-limits-have-left-some-paying-subscribers-feeling-shortchanged">OpenAI
+                    merging ChatGPT's regular Chat usage and Codex into a shared allowance</a> was also a complete dick move. One of the reasons why I never switched from ChatGPT
+                to Claude was because I had unlimited reasoning web chat.
+                Instant text chats are still unlimited, but then at that point, WHY NOT USE LOCAL AI MODELS? THEY'LL PROBABLY PERFORM BETTER TOO.</p>
+
+            <p>
+                Being able to run uncensored models is a huge part of the appeal too.
+                The reports of Claude Opus 5.6 blocking seemingly harmless requests are ridiculous.
+                Prompt Advisers' Mark Kashef described
+                <a href="https://www.promptadvisers.com/claude-opus-5-6-restrictions">blocks on everyday requests</a>,
+                including family-history research and even a high-school math worksheet.
+                Frankly, that pisses me off because I'm not interested in paying a monthly subscription
+                just to argue with a chatbot about whether it's allowed to help me with my task.
+                Being able to choose my own models, instructions and tools, and decide when to update them, feels incredibly liberating.
+            </p>
+
+            <p>Around the same time, my social media feeds are all flooded with people showing off their local AI setups.
+                This was when I realized that I already had a homelab running 24/7, and last November, I did drop a month and a half's worth of income dropped on an Asus ROG Astral
+                GeForce RTX™ 5090 so...
+                LET'S START COOKING UP SOME LOCAL AI. 🔥</p>
+
+            <p>A big thank you to my friend, <a href="https://gilcx.ca/">Christopher Gil</a>, by the way, for teaching me much of what I know about running AI models locally.
                 He built his own inference server using four RTX 3060s, and I'd highly recommend checking out
                 <a href="https://gilcx.ca/projects/kari-ai/">his write-up on Kari AI</a>, particularly the section on how he got all four GPUs to talk to each other.</p>
 
-            <h2 id="models">Choosing the Models and Inference Backends</h2>
+            <h2 id="models">Choosing AI Models & Inference Backends</h2>
 
             <p>The RTX 5090 was the obvious choice for inference, but there was one problem:
                 It's in my desktop, which, unlike my homelab, <a href="/guides/documentation/sd-nas/">SD_NAS</a>, doesn't run 24/7.
@@ -921,11 +944,11 @@ mcpServers:
             </p>
 
             <p id="junie">
-                I use that <code>/v1</code> route (and my API key) to connect
-                <a href="https://junie.jetbrains.com/">JetBrains Junie</a> to LiteLLM
+                Then, I can I use that <code>/v1</code> route (and my API key) to connect an agent (E.G.
+                <a href="https://junie.jetbrains.com/">JetBrains Junie</a>) to LiteLLM
                 right from my IDE. This is where running my AI locally really pays
-                off, since now I can use Junie in E.G. sensitive repos where I’d otherwise
-                have to go without a coding agent.
+                off, since now I can use coding agents in sensitive repos where I’d otherwise
+                have to go without a coding agent (or when I run out of ChatGPT Codex usage).
             </p>
 
             <p>
@@ -939,7 +962,7 @@ mcpServers:
                     <svg aria-hidden="true" viewBox="0 0 24 24">
                         <path d="M14 2H5v20h14V7l-5-5v5h5M10 12l-2 2 2 2m4-4 2 2-2 2"/>
                     </svg>
-                    <span>Sending a request with <code>curl</code></span>
+                    <span>Sending a Request with <code>curl</code></span>
                     <svg aria-hidden="true" class="ai-chevron" viewBox="0 0 24 24">
                         <path d="m5 9 7 7 7-7"/>
                     </svg>
@@ -956,18 +979,18 @@ mcpServers:
             <h2 id="setup">Infrastructure Overview</h2>
 
             <a data-expand-diagram href="architecture.html" id="architecture">
-                <svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round"
-                     stroke-width="2" viewBox="0 0 24 24" width="18">
-                    <path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/>
+                <span>Open the full diagram</span>
+                <svg aria-hidden="true" fill="none" height="1.1em" stroke="currentColor" stroke-linecap="round"
+                     stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="1.1em">
+                    <path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/>
                 </svg>
-                Open the full diagram
             </a>
 
             <h3 id="code-interpreter">Working Around Active Bugs in Code Interpreter</h3>
 
             <p>
                 It turns out that leaving Code Interpreter's KVM sandbox
-                running 24/7 can be a bit of a pain. The
+                running 24/7 ended up being a bit of a pain. The
                 <a href="https://github.com/LibreChat-AI/code-interpreter/issues/378">virtual machine's clock can drift</a>
                 far enough behind to cause it to reject perfectly valid
                 requests. There's also a
@@ -978,43 +1001,45 @@ mcpServers:
             </p>
 
             <p>
-                On SD_NAS, I've had the sandbox stop responding while its
-                container was still running. Funnily enough, I'd almost
-                prefer it if the container just crashed. At least then
-                Docker would restart it for me. 😅
+                As a result, the sandbox constantly stops responding while its
+                container was still running after a while. Funnily enough, I'd rather the container just blow up and crash, cause then at least
+                Docker would restart it for me and save me some work.
             </p>
 
             <p>
-                I set up a systemd timer to check the container's health
+                I ended up setting a systemd timer to check the container's health
                 every 30 seconds. If Docker marks it <code>unhealthy</code>,
-                the timer triggers a restart, with at least five minutes between
-                attempts. The catch is that the clock can drift even while the
-                container passes its health checks.
+                then the timer triggers a restart, with at least five minutes between
+                attempts. Even though this is kind of a scuffed workaround, at least the sandbox is consistently working now. 🥳
             </p>
 
             <h2 id="final-thoughts">Final Thoughts</h2>
 
             <p>
-                Of the two GPUs, I'm still most impressed with the B580.
+                Of the two GPUs, I'm still most impressed with the Intel Arc B580.
                 I went from struggling to get even relatively small models
                 running on Intel Arc to serving a 27B model around the clock
-                with a 98,304-token context window, speculative decoding and
-                tool calling. I still use the same card for Jellyfin.
+                with a large context window, speculative decoding and tool calling.
+                That's a pretty satisfying result for a card I originally bought for Jellyfin.
             </p>
+
             <p>
-                I still use ChatGPT all the time. What I particularly like
-                about having my own setup is that I get to decide where my
-                data goes. For example, I use Keenable to read web pages
-                and Context7 to look up documentation. When I'm working on
-                something private, I stick to my local models and turn off web
-                search, browsing and any tools that contact external services.
+                Getting the frontends and tools working together has been a pain in my ass.
+                I've lost hours of my life getting file uploads, downloads and code execution
+                to work reliably, and I'm sure I'll have more things to fix in the future.
+                Still, I now have something I can actually use for real work, which makes all that tinkering feel worthwhile.
             </p>
+
             <p>
-                What started as me wanting to see how well AI models could
-                run on my RTX 5090 turned into a much bigger homelab project
-                than I anticipated. My brother, my friends and I now have
-                access to it around the clock, regardless of whether my
-                desktop is on. I'm pretty happy with how that turned out. 😁
+                I still use ChatGPT all the time, but having my own setup gives me another option whenever
+                I hit a usage cap or want to keep something private. Uncensored models are also very fun to mess with, but I PROMISE I WON'T CODE MY OWN AI WAIFU.
+            </p>
+
+            <p>
+                What started with me wanting to see what my RTX 5090 could do turned into a much bigger
+                homelab project than I anticipated. Now my brother, my friends and I have a shared, private AI setup
+                that we can use around the clock, even when my desktop is off. It took a while to get here,
+                but I'm pretty happy with how it turned out.
             </p>
         </article>
     </main>

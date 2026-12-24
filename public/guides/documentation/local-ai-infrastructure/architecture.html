@@ -87,8 +87,8 @@
                         </div>
                         <span aria-label="The PHP script queries LiteLLM for model availability and context lengths" class="ai-call ai-status" role="img"></span>
                         <div class="ai-status">
-                            <strong>PHP</strong>
-                            <span>Status API</span>
+                            <strong>React Website</strong>
+                            <span>PHP Script</span>
                         </div>
                     </div>
                 </div>
@@ -107,7 +107,6 @@
                             </svg>
                             <span>
                                 <strong><span>6</span> Services</strong>
-                                <small>Built into chat</small>
                             </span>
                         </div>
                         <div class="ai-category ai-mcp">
@@ -115,8 +114,7 @@
                                 <path d="M14 7a6 6 0 0 0-7-5l3 4-4 4-4-3a6 6 0 0 0 7 7l8 8 5-5-8-8z"/>
                             </svg>
                             <span>
-                                <strong><span>5</span> MCP servers</strong>
-                                <small>Connected tools</small>
+                                <strong><span>5</span> MCP Servers</strong>
                             </span>
                         </div>
                         <div class="ai-category ai-skills">
@@ -124,12 +122,11 @@
                                 <path d="M12 5Q7 2 2 5V19Q7 16 12 20Q17 16 22 19V5Q17 2 12 5V20"/>
                             </svg>
                             <span>
-                                <strong><span>5</span> Skills</strong>
-                                <small>Task instructions</small>
+                                <strong><span>5</span> Custom Skills</strong>
                             </span>
                         </div>
                         <a class="ai-explore" href="librechat-services.html">
-                            Explore tools
+                            <span>Explore Tools</span>
                             <svg aria-hidden="true" viewBox="0 0 24 24">
                                 <path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/>
                             </svg>
@@ -189,7 +186,7 @@
                                 <use href="#arc-fan" x="21" y="19"/>
                                 <use href="#arc-fan" x="47" y="19"/>
                             </svg>
-                            <strong>Arc B580</strong>
+                            <strong>Intel Arc B580</strong>
                         </div>
                     </div>
                 </div>
@@ -265,13 +262,6 @@
                     starts last because Tools creates five of the networks
                     LibreChat needs.
                 </p>
-                <p>
-                    On each reboot, <code>boot_script.sh</code> tries to pull
-                    the latest images for LibreChat's API and admin panel.
-                    If the pull fails, it tries to start them with the images
-                    already on SD_NAS. I build my PDF renderer image separately
-                    since the script skips builds at startup.
-                </p>
             </details>
 
             <details>
@@ -340,7 +330,6 @@
         <figcaption>
             My local AI infrastructure, showing the flow of requests between client applications,
             the services hosted on SD_NAS and the two machines responsible for AI inference.
-            The context windows shown here are the ones I set in LibreChat.
             The dotted line indicates Auto’s preferred route to my desktop, with SD_NAS serving as the fallback.
         </figcaption>
     </figure>
