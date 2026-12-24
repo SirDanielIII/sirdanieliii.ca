@@ -673,32 +673,24 @@ router_settings:
             <h3 id="librechat-docker-compose">Running LibreChat with Docker Compose</h3>
 
             <p>
-                On SD_NAS, I manage all my Docker Compose projects from
-                <code>~/Videos/SD_NAS-Resources/</code>. I keep a shared
-                <code>.env</code> file there and name each Compose file after
-                what it runs, like <code>compose-bonsai.yml</code> or
-                <code>compose-litellm.yml</code>. That way, my startup and
-                shutdown scripts can pick which project to start or stop
-                just by changing the filename they pass to <code>sudo docker compose -f</code>.
+                I manage all my Docker Compose projects from <code>~/Videos/SD_NAS-Resources/</code>
+                on SD_NAS. Each project has a clearly named Compose file, such as <code>compose-bonsai.yml</code>
+                or <code>compose-litellm.yml</code>, and I keep a shared <code>.env</code> file alongside them.
+                My startup and shutdown scripts can then select a project simply by passing its filename
+                to <code>sudo docker compose -f</code>.
             </p>
 
             <p>
-                To deploy LibreChat, you clone its repository and run Docker
-                Compose with the included <code>deploy-compose.yml</code>.
-                The issue for me is that I like to call all my compose files from <code>SD_NAS-Resources/</code>, and I couldn't just move that file up
-                a directory and rename it <code>compose-librechat.yml</code>.
-                Its paths are relative to the LibreChat repository, so moving it would
-                make Compose look for <code>librechat.yaml</code> in the
-                wrong directory and load my shared <code>.env</code> in
-                place of LibreChat's own.
+                LibreChat comes with a <code>deploy-compose.yml</code> file in its repository,
+                but fitting it into that layout took a little extra work. I couldn't just move it up a directory
+                and rename it <code>compose-librechat.yml</code>: its relative paths would point to the wrong
+                locations, and Compose would pick up my shared <code>.env</code> instead of LibreChat's own.
             </p>
 
             <p>
-                I could've pointed my scripts directly at <code>LibreChat/deploy-compose.yml</code>,
-                but connecting LibreChat to LiteLLM required a few configuration changes.
-                Editing that file would've left me with uncommitted changes that could
-                conflict with future updates. Instead, I left the original file untouched
-                and added the two files highlighted below.
+                I also needed to customize LibreChat's deployment to connect it to the rest of my AI setup.
+                Editing its Compose file directly would've left me with local changes to work around whenever
+                I updated the repository. So I kept the original file intact and added the two files highlighted below.
             </p>
 
             <details class="ai-config">
@@ -729,12 +721,12 @@ router_settings:
             </details>
 
             <p>
-                <code>compose-librechat.yml</code> uses
+                My <code>compose-librechat.yml</code> uses
                 <a href="https://docs.docker.com/compose/how-tos/multiple-compose-files/include/">Docker Compose's include feature</a>
-                to load LibreChat's <code>deploy-compose.yml</code> first, then
-                apply whatever settings I've put in <code>compose-librechat.override.yml</code>.
-                That way, I can pass LibreChat my LiteLLM API key and tell it
-                which Docker networks to join without ever having to edit the original file.
+                to load the original deployment and apply my changes from <code>compose-librechat.override.yml</code>.
+                The override passes in my LiteLLM API key and connects LibreChat to the Docker networks it needs.
+                I explicitly set the project directory and environment file to the ones inside <code>LibreChat/</code>,
+                so its paths and settings still resolve correctly when I launch it from <code>SD_NAS-Resources/</code>.
             </p>
 
             <details class="ai-config">
@@ -758,11 +750,14 @@ include:
             </details>
 
             <p>
-                Now I can just start LibreChat with: <code>sudo compose -f compose-librechat.yml up -d</code>
+                With those files in place, I can start LibreChat from <code>SD_NAS-Resources/</code>
+                with <code>sudo docker compose -f compose-librechat.yml up -d</code>.
             </p>
 
             <p>
-                Finally, in order to get my AI models to show up in LibreChat, I just have to add LiteLLM as a custom endpoint.
+                To make my models appear in LibreChat, I then add LiteLLM as a custom endpoint in <code>librechat.yaml</code>.
+                The configuration below uses the API key and gateway URL passed in through the override,
+                with Auto, Desktop and Homelab as the default model choices.
             </p>
 
             <details class="ai-config">
