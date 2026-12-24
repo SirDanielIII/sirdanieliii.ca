@@ -56,25 +56,11 @@ async function loadGuideTable(link) {
     }
 }
 
-// An ISO date inside <time> is readable even without JavaScript.
-function formatGuideDate(time) {
-    if (!time) return;
-    const iso = time.dateTime || time.textContent.trim();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
-    const date = new Date(iso);
-    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== iso) return;
-    const options = {month: 'long', year: 'numeric', timeZone: 'UTC'};
-    time.dateTime = iso;
-    time.textContent = date.toLocaleDateString('en-CA', options);
-    time.title = 'Last updated ' + date.toLocaleDateString('en-CA', {...options, day: 'numeric'});
-}
-
 // A cached article can be opened more than once. Its controls live with its own DOM.
 const enhanced = new WeakSet();
 function enhanceGuide(main) {
     if (!main || enhanced.has(main)) return;
     enhanced.add(main);
-    formatGuideDate(main.querySelector(':scope > header .byline time'));
     prepareGuideLinks(main);
 
     const diagram = main.querySelector('a[data-expand-diagram], figure.ai-map');

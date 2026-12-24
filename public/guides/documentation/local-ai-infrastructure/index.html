@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-CA">
+<html lang="en-CA" xmlns="http://www.w3.org/1999/html">
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1" name="viewport">
@@ -26,9 +26,7 @@
     <main>
         <header>
             <div>
-                <p class="byline">Updated
-                    <time>2026-12-23</time>
-                </p>
+                <p class="byline">Updated 23 DECEMBER 2026</p>
                 <h1>How I Built My Local AI Infrastructure</h1>
                 <p class="details">Getting into local AI was a bit intimidating, but one long rabbit hole later, I think I've finally built myself
                     an alternative to ChatGPT that I can be proud of. 😁</p>
@@ -41,7 +39,7 @@
         </header>
 
         <article class="prose ai-guide">
-            <h2 id="privacy">Why Run Local AI?</h2>
+            <h2 id="why-local-ai">Why Run Local AI?</h2>
             <p>I use frontier models all the time. They're incredibly smart, ridiculously easy to use, and have made my life a whole lot easier.
                 After relying on them so much, I wanted to see how much of that experience I could recreate on my own hardware.</p>
 
@@ -82,7 +80,7 @@
                 He built his own inference server using four RTX 3060s, and I'd highly recommend checking out
                 <a href="https://gilcx.ca/projects/kari-ai/">his write-up on Kari AI</a>, particularly the section on how he got all four GPUs to talk to each other.</p>
 
-            <h2 id="models">Choosing AI Models & Inference Backends</h2>
+            <h2 id="models-and-inference-engines">My AI Models & Inference Engines</h2>
 
             <p>The RTX 5090 was the obvious choice for inference, but there was one problem:
                 It's in my desktop, which, unlike my homelab, <a href="/guides/documentation/sd-nas/">SD_NAS</a>, doesn't run 24/7.
@@ -112,10 +110,14 @@
                 </figcaption>
             </figure>
 
+            <h3 id="hardware-models-and-context-windows">Hardware, Models and Context Windows</h3>
+
             <p>
-                The <strong>context window</strong> is how much the model can keep
-                track of at once, including my messages and its replies. It's measured
-                in <strong>tokens</strong>, which can be as small as part of a word.
+                The table below compares the hardware, models and inference settings I use on each machine.
+                One setting worth explaining is the <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows"><strong>context window</strong></a>: how much information a model can work with
+                in a single request. Instructions, messages, text from files and the model's reply all share that space.
+                It's measured in <strong>tokens</strong>, which can be as small as part of a word.
+                A larger window lets you work with longer conversations and reference more material at once.
             </p>
 
             <table aria-label="Hardware and inference settings for each computer">
@@ -170,7 +172,7 @@
                 </tbody>
             </table>
 
-            <h3 id="desktop">Running Basalt on the RTX 5090</h3>
+            <h3 id="basalt-rtx-5090">Running Basalt on the RTX 5090</h3>
 
             <p>
                 I used to run Qwen3.8-27B on my RTX 5090 with
@@ -189,18 +191,20 @@
                 What caught my eye was how well it did on DeepSWE, which tests
                 coding agents on real open-source projects. When OpenEvals ran
                 the 4-bit <code>UD-Q4_K_XL</code> builds of both models in
-                llama.cpp, Muse completed 73 of the 113 tasks, compared to 62
-                for Qwen4. Considering how often I use a coding agent, I figured
-                I'd give Muse a shot.
+                llama.cpp, Glimmer completed 75 of the 113 tasks, compared to 62
+                for Qwen4. Glimmer also supports a native 1M-token context window,
+                matching Qwen4-35B-A3B, so I wouldn't be giving up context capacity
+                by switching. Considering how often I use a coding agent, I figured
+                I'd give it a shot.
             </p>
 
             <p>
                 Fortunately, nokeep had already packaged
                 <a href="https://huggingface.co/nokeepai/Muse-Glimmer-1.5-30B-Unbound-Basalt">Muse Glimmer 1.5 30B Unbound</a>,
-                their uncensored version of Muse, for Basalt. The weights,
+                their uncensored version of Glimmer, for Basalt. The weights,
                 vision encoder and DFlash 2 draft model all come in a single
                 <code>.basalt</code> file. Basalt uses DFlash 2 to propose up
-                to 16 tokens at a time for Muse to verify in a single pass.
+                to 16 tokens at a time for Glimmer to verify in a single pass.
             </p>
 
             <details class="ai-config">
@@ -262,7 +266,7 @@
             </details>
 
             <p>
-                At 16 bits per parameter, Muse's weights alone would take up roughly 60 GB, nearly twice the 32 GB of VRAM on my RTX 5090.
+                At 16 bits per parameter, Glimmer's weights alone would take up roughly 60 GB, nearly twice the 32 GB of VRAM on my RTX 5090.
                 Thus, I went with the 4-bit NVFP4 build, which comes in at 19.31 GB and allows Basalt to leverage the 5090's fifth-generation
                 Tensor Cores for native 4-bit matrix multiplications during prompt processing (prefill). During token generation (decode),
                 Basalt instead uses 4-bit weights with 16-bit activations. NVFP4 therefore provides a practical balance between model fidelity,
@@ -270,30 +274,31 @@
             </p>
 
             <p>
-                So how do I still have room for a million tokens? As Basalt processes
-                a conversation, it stores previously computed keys and values in a
+                I also need enough VRAM left over to handle a million-token conversation.
+                While processing the conversation, Basalt stores previously computed keys and values in a
                 <a href="https://github.com/jesdga95/basalt/blob/v0.10.0/docs/models/museglimmer.md#memory">key-value (KV) cache</a>
                 rather than recalculating them every time it generates a new token.
-                What's particularly neat about Muse is that 39 of its 52 layers only
+                What's particularly neat about Glimmer is that 39 of its 52 layers only
                 attend to the most recent 2,048 tokens, keeping their memory
                 requirements small. That leaves 13 layers that need to keep track of the entire
                 conversation. By configuring Basalt to use NVFP4 for the KV cache
                 as well, those layers need roughly 3.7 GiB at 1,048,576 tokens
-                instead of 13 GiB in FP16. Between Muse's sliding-window attention
+                instead of 13 GiB in FP16. Between Glimmer's sliding-window attention
                 and the reduced memory footprint of the KV cache, a million-token
                 context window becomes practical on a single RTX 5090.
             </p>
 
             <p>
-                Finally, I bumped <code>max-running</code> from one to four so
-                LibreChat can split a task between several assistants (subagents)
-                and have them work in parallel. For example, when I asked my AI
-                to compare the atmospheres of Mars, Venus and Jupiter, it spun up
-                three subagents, one per planet. Basalt shares the KV cache between
-                requests, so I don't need enough VRAM for four million tokens.
+                Finally, I raised <code>max-running</code> from one to four so Basalt can handle up to four requests at once.
+                This gives room to split independent work between assistants called <strong>subagents</strong>.
+                When researching a programming library, for example, one subagent could check the official documentation
+                while another looks through public GitHub examples. Basalt allocates their caches from a
+                <a href="https://github.com/jesdga95/basalt/blob/v0.10.0/docs/models/museglimmer.md#slots">shared KV memory pool</a>,
+                so enabling four requests doesn't reserve a separate million-token cache for each one.
+                As long as their combined cache fits in the available VRAM, those requests can run in parallel.
             </p>
 
-            <h3 id="homelab">Ternary Bonsai on the Intel Arc B580</h3>
+            <h3 id="bonsai-arc-b580">Ternary Bonsai on the Intel Arc B580</h3>
 
             <p>
                 I had a much harder time getting a decent AI model running on the B580.
@@ -362,16 +367,7 @@
             </p>
 
             <p>
-                When llama.cpp first uses Bonsai's ternary weights, it
-                <a href="https://github.com/Torchit1/llama.cpp/blob/arc-b580/docs/bonsai-arc-b580.md">repacks them</a>
-                into a 2-bit layout that these engines can process directly.
-                Although this increases their VRAM footprint, it avoids repeatedly
-                decoding their densely packed base-3 representation and allows the
-                GPU to perform matrix multiplications much more efficiently.
-            </p>
-
-            <p>
-                I used Torchit1's
+                For the runtime settings, I used Torchit1's
                 <a href="https://github.com/Torchit1/llama.cpp/blob/arc-b580/docs/bonsai-arc-b580.md#run">recommended configuration</a>
                 as a starting point, enabling XMX acceleration and opting for a
                 4-bit KV cache to reduce VRAM consumption. Although he managed to
@@ -379,7 +375,6 @@
                 on 96K (98,304 tokens) to leave some breathing room for Bonsai 2.5's
                 vision capabilities and Jellyfin's hardware-accelerated video transcoding.
             </p>
-
 
             <details class="ai-config">
                 <summary>
@@ -500,7 +495,7 @@ networks:
                 without sacrificing output quality.
             </p>
 
-            <h2 id="routing">Routing Requests with LiteLLM</h2>
+            <h2 id="litellm-routing">Routing Requests with LiteLLM</h2>
 
             <p>
                 Both Basalt and llama.cpp have OpenAI-compatible APIs, so I
@@ -521,7 +516,7 @@ networks:
                 and whether it can handle things like images and tool calls.
             </p>
 
-            <h3 id="failover">Why I Added an "Auto" Endpoint</h3>
+            <h3 id="auto-failover">Why I Added an "Auto" Endpoint</h3>
 
             <p>
                 Realistically, I could've stopped there. However, as impressed as I am with
@@ -602,7 +597,7 @@ router_settings:
                 a reply, then I will have to regenerate that reply.
             </p>
 
-            <h3 id="status">My AI Status Page</h3>
+            <h3 id="ai-status-page">My AI Status Page</h3>
 
             <p>
                 With how often my desktop AI goes offline, I thought it'd
@@ -633,7 +628,7 @@ router_settings:
                 before the page catches up.
             </p>
 
-            <h2 id="frontend">Choosing a Frontend</h2>
+            <h2 id="chat-frontends">Choosing a Frontend</h2>
 
             <p>
                 I spent a lot more time than I would've liked trying out different chat
@@ -675,7 +670,7 @@ router_settings:
                 (On a serious note, having everything be mostly configurable in YAML configs makes debugging issues MUCH easier).
             </p>
 
-            <h3 id="tools">Running LibreChat with Docker Compose</h3>
+            <h3 id="librechat-docker-compose">Running LibreChat with Docker Compose</h3>
 
             <p>
                 On SD_NAS, I manage all my Docker Compose projects from
@@ -800,7 +795,7 @@ include:
       titleTiming: final</code></pre>
             </details>
 
-            <h3 id="mcp">What are MCP servers and why are they useful?</h3>
+            <h3 id="mcp-servers">What are MCP servers and why are they useful?</h3>
 
             <p>
                 Say I've just loaded my desktop's AI model and I ask it to
@@ -841,7 +836,7 @@ include:
                 out, I <em>had</em> to configure practically everything. 🥀
             </p>
 
-            <h3 id="file-downloads">Downloading files generated by an MCP Server</h3>
+            <h3 id="mcp-file-downloads">Downloading files generated by an MCP Server</h3>
 
             <p>
                 When I first started using LibreChat, there was no proper support for files generated by MCP servers.
@@ -900,7 +895,7 @@ mcpServers:
             <h3 id="librechat-setup">My LibreChat Setup</h3>
             <a href="librechat-services.html" id="features">Explore LibreChat services, MCP servers and Skills</a>
 
-            <h2 id="apache">Serving Local AI on One Domain</h2>
+            <h2 id="single-domain-routing">Serving Local AI on One Domain</h2>
 
             <p>
                 I could’ve given LibreChat, the AI status page and the LiteLLM Gateway
@@ -943,7 +938,7 @@ mcpServers:
                 to LibreChat.
             </p>
 
-            <p id="junie">
+            <p id="coding-agents">
                 Then, I can I use that <code>/v1</code> route (and my API key) to connect an agent (E.G.
                 <a href="https://junie.jetbrains.com/">JetBrains Junie</a>) to LiteLLM
                 right from my IDE. This is where running my AI locally really pays
@@ -976,7 +971,7 @@ mcpServers:
   }'</code></pre>
             </details>
 
-            <h2 id="setup">Infrastructure Overview</h2>
+            <h2 id="infrastructure-overview">Infrastructure Overview</h2>
 
             <a data-expand-diagram href="architecture.html" id="architecture">
                 <span>Open the full diagram</span>
@@ -986,7 +981,7 @@ mcpServers:
                 </svg>
             </a>
 
-            <h3 id="code-interpreter">Working Around Active Bugs in Code Interpreter</h3>
+            <h3 id="code-interpreter-workarounds">Working Around Active Bugs in Code Interpreter</h3>
 
             <p>
                 It turns out that leaving Code Interpreter's KVM sandbox

@@ -24,19 +24,20 @@ test('only reloading a standalone guide enables native restoration before the re
     assert.equal(mode('back_forward'), 'manual');
 });
 
-test('one ISO date supplies the guide byline and full tooltip without a local timezone shift', () => {
+test('guide enhancements preserve the updated date exactly as authored', () => {
     const script = readFileSync(new URL('../public/guides/_shared/guide.js', import.meta.url), 'utf8');
     const document = {currentScript: {defer: true}, addEventListener() {}};
-    const format = runInNewContext(script + '\nformatGuideDate', {document});
-    const time = {textContent: '2026-12-01'};
-    format(time);
-    format(time);
-    assert.deepEqual(time, {
-        dateTime: '2026-12-01', textContent: 'December 2026', title: 'Last updated December 1, 2026',
-    });
-    const invalid = {textContent: '2026-02-29'};
-    format(invalid);
-    assert.equal(invalid.textContent, '2026-02-29');
+    const enhance = runInNewContext(script + '\nenhanceGuide', {document});
+    for (const textContent of ['2026-12-23', 'December 23, 2026', 'December 2026']) {
+        const time = {textContent};
+        const main = {
+            querySelector: selector => selector.includes('.byline time') ? time : null,
+            querySelectorAll: () => [],
+        };
+        enhance(main);
+        enhance(main);
+        assert.deepEqual(time, {textContent});
+    }
 });
 
 test('only external guide links open a new tab, including on a local preview', () => {
