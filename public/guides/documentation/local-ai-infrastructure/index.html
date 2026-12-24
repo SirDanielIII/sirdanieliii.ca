@@ -488,7 +488,7 @@ networks:
             </p>
 
             <p>
-                I ended up running <a href="https://docs.litellm.ai/docs/simple_proxy">LiteLLM</a>
+                Thus, I ended up running <a href="https://docs.litellm.ai/docs/simple_proxy">LiteLLM</a>
                 on SD_NAS to make both models available through a single API
                 endpoint. I can now switch between Desktop AI
                 and Homelab AI just by changing
@@ -501,27 +501,23 @@ networks:
             <h3 id="failover">Why I Added an "Auto" Endpoint</h3>
 
             <p>
-                Realistically, I could've stopped there. Homelab already gave
-                me access to my AI 24/7. However, as impressed as I am with
-                the B580, it's nowhere near as fast as the RTX 5090, and it
-                seemed a little silly to leave it doing all the work while
+                Realistically, I could've stopped there. However, as impressed as I am with
+                the 24/7 Homelab AI, it's nowhere near as fast as the RTX 5090, and it
+                seemed a little silly to leave it doing all the 24/7 work while
                 my desktop was on.
             </p>
 
             <p>
-                So I added a third option, <strong>Auto</strong>. It's the default
-                the first time someone opens LibreChat.
-                Essentially, LiteLLM sends my requests to Desktop
-                whenever it's available and falls back to Bonsai when it isn't.
+                So I added a third option, Auto. When you pick this endpoint, LiteLLM will send the requests to my desktop
+                whenever it's available and fall back to my Homelab when it isn't.
                 I figure this'll also come in particularly handy if I ever need
                 round-the-clock access to my AI for a side project.
             </p>
 
             <p>
-                The only catch is that a conversation that fits on my 5090 might
-                be too long for the B580. I set Auto's context window in LibreChat
-                to 96K (98,304 tokens) so I can shut down my desktop and pick up
-                where I left off. If I want the full million tokens, I select Desktop.
+                The only catch is that a conversation that fits on my RTX 5090 might be too long for the Intel Arc B580.
+                Thus, it's important that I set Auto's context window for all models to 96K (98,304 tokens) so it matches my Homelab AI's maximum context window.
+                This way, any chats that were started from my desktop can be picked back up by my homelab without any issues.
             </p>
 
             <details class="ai-config">
@@ -529,7 +525,7 @@ networks:
                     <svg aria-hidden="true" viewBox="0 0 24 24">
                         <path d="M14 2H5v20h14V7l-5-5v5h5M10 12l-2 2 2 2m4-4 2 2-2 2"/>
                     </svg>
-                    <span><code>LiteLLM/config.yaml</code> (Auto excerpt)</span>
+                    <span><code>LiteLLM/config.yaml</code> (excerpt)</span>
                     <svg aria-hidden="true" class="ai-chevron" viewBox="0 0 24 24">
                         <path d="m5 9 7 7 7-7"/>
                     </svg>
@@ -539,8 +535,10 @@ networks:
     litellm_params:
       model: openai/muse-glimmer-1.5-30b
       api_base: os.environ/DESKTOP_AI_BASE_URL
+      api_key: os.environ/DESKTOP_AI_API_KEY
       order: 1
     model_info:
+      max_input_tokens: 98304
       allowed_fails: 0
       health_check_reasoning_effort: "low"
       health_check_max_tokens: 1
@@ -548,9 +546,11 @@ networks:
   - model_name: SD_NAS-AI-auto
     litellm_params:
       model: openai/bonsai-2.5-27b
-      api_base: http://homelab-bonsai:9931/v1
+      api_base: os.environ/HOMELAB_AI_BASE_URL
+      api_key: os.environ/HOMELAB_AI_API_KEY
       order: 2
     model_info:
+      max_input_tokens: 98304
       health_check_max_tokens: 1
 
 general_settings:
@@ -567,31 +567,30 @@ router_settings:
             </details>
 
             <p>
-                Every 10 seconds, LiteLLM sends a small test request to each model.
+                Every 10 seconds, LiteLLM will also send a small health check test request to each model.
                 Since I only need to know whether the models respond, I've limited
-                each health check to a single output token and set Muse's reasoning
-                effort to <code>low</code> for these checks. That keeps the overhead
-                down without changing how Muse handles my actual prompts.
+                each request to a single output token and set the Desktop AI reasoning
+                effort to <code>low</code> to maximize efficiency.
             </p>
 
             <p>
                 Once LiteLLM detects that my desktop is down, it sends new Auto
                 requests to Bonsai. If my desktop goes offline halfway through
-                a reply, though, I still have to regenerate that reply.
+                a reply, then I will have to regenerate that reply.
             </p>
 
             <h3 id="status">My AI Status Page</h3>
 
             <p>
                 With how often my desktop AI goes offline, I thought it'd
-                be neat to have a <a href="https://github.com/SirDanielIII/sd_nas-ai_status">status page</a>
-                where people could see which of my local AIs are up and
+                be neat to have a <a href="https://github.com/SirDanielIII/sd_nas-ai_status">local AI status page</a>
+                where you can check if my local AIs are up and
                 running. That way, my brother and my friends know exactly
                 when to bug me to turn my desktop AI back on.
             </p>
 
             <p>
-                It's handy for me as well since I can see at a glance
+                It's handy for me as well, since I can see at a glance
                 whether the LiteLLM Gateway is up and which models are
                 available. From there, the page works out whether Auto
                 would try Desktop first, fall back to Homelab or have
@@ -601,7 +600,7 @@ router_settings:
             <p>
                 Since LiteLLM was already running health checks on both
                 models for Auto, I figured I might as well use the results
-                for the status page too. So I <s>wrote</s> vibecoded a little PHP script
+                for the status page too. So I wrote a little PHP script
                 on SD_NAS that grabs those results from
                 <code>/health</code> and checks whether the gateway itself
                 is responding at <code>/health/liveliness</code>. It also gets
@@ -624,11 +623,12 @@ router_settings:
 
             <p>
                 If I were the only person using the AI, I probably would've been quite
-                happy with DeepSeek Harness, which Christopher had recommended to me.
-                However, I wanted my brother and friends to have their own accounts
+                happy with <a href="https://www.deepseek.com/en/harness/">DeepSeek Harness</a>,
+                which Christopher had recommended to me.
+                However, I wanted my brother, friends, and I to each have their own accounts
                 so that everyone could keep their conversations and files separate.
                 Running a dedicated instance for each person would've eaten up
-                unnecessary memory on SD_NAS, and I really didn't want to maintain
+                a lot of resources on my homelab, and I could not be bothered to maintain
                 multiple copies of the same application.
             </p>
 
@@ -643,9 +643,13 @@ router_settings:
             </p>
 
             <p>
-                I LOVE how much of LibreChat I can configure just by editing
-                <code>librechat.yaml</code>. I could set up most of the frontend
-                before I even started it, which also meant ChatGPT was able to help a lot.
+                The beauty of LibreChat is that I can configure just about anything by editing
+                <code>librechat.yaml</code> (and the .env file).
+                Meaning, I could get ChatGPT to help me set up most of the frontend before I even booted it up for the first time. 😏
+            </p>
+
+            <p>
+                (On a serious note, having everything be mostly configurable in YAML configs makes debugging issues MUCH easier).
             </p>
 
             <h3 id="tools">Running LibreChat with Docker Compose</h3>
@@ -684,18 +688,14 @@ router_settings:
                     <svg aria-hidden="true" viewBox="0 0 24 24">
                         <path d="M14 2H5v20h14V7l-5-5v5h5M10 12l-2 2 2 2m4-4 2 2-2 2"/>
                     </svg>
-                    <span>How I organize my files on SD_NAS</span>
+                    <span>How I Organize My Docker Compose Files</span>
                     <svg aria-hidden="true" class="ai-chevron" viewBox="0 0 24 24">
                         <path d="m5 9 7 7 7-7"/>
                     </svg>
                 </summary>
                 <pre class="ai-tree" tabindex="0"><code>SD_NAS-Resources/
-├── ai-config/
-│   ├── blender/
-│   ├── pdf-mcp/
-│   ├── playwright/
-│   ├── skills/
-│   └── tools.conf
+├── LiteLLM/
+│   └── config.yaml
 ├── LibreChat/
 │   ├── .env
 │   ├── deploy-compose.yml
@@ -740,36 +740,11 @@ include:
             </details>
 
             <p>
-                I can now start LibreChat from <code>SD_NAS-Resources/</code>.
-                I start my tools first since LibreChat uses several of the Docker
-                networks they create.
+                Now I can just start LibreChat with: <code>sudo compose -f compose-librechat.yml up -d</code>
             </p>
 
-            <details class="ai-config">
-                <summary>
-                    <svg aria-hidden="true" viewBox="0 0 24 24">
-                        <path d="M14 2H5v20h14V7l-5-5v5h5M10 12l-2 2 2 2m4-4 2 2-2 2"/>
-                    </svg>
-                    <span>Starting my tools and LibreChat</span>
-                    <svg aria-hidden="true" class="ai-chevron" viewBox="0 0 24 24">
-                        <path d="m5 9 7 7 7-7"/>
-                    </svg>
-                </summary>
-                <pre tabindex="0"><code class="language-bash"># I already have LiteLLM, Code Interpreter, the local OCR image
-# and the speech-models volume set up on SD_NAS.
-
-# Build once and whenever I update the PDF renderer.
-sudo docker compose -f compose-mcp-servers.yml build pdf-renderer
-
-sudo docker compose -f compose-mcp-servers.yml up -d --wait
-sudo docker compose -f compose-librechat.yml up -d</code></pre>
-            </details>
-
             <p>
-                Finally, I added LiteLLM as a custom endpoint in
-                <code>LibreChat/librechat.yaml</code>. I also have LibreChat
-                name each conversation after the first reply so the two
-                requests aren't competing for my GPU.
+                Finally, in order to get my AI models to show up in LibreChat, I just have to add LiteLLM as a custom endpoint.
             </p>
 
             <details class="ai-config">
@@ -786,7 +761,7 @@ sudo docker compose -f compose-librechat.yml up -d</code></pre>
   custom:
     - name: LiteLLM
       apiKey: "${LITELLM_MASTER_KEY}"
-      baseURL: "http://litellm:4000/v1"
+      baseURL: "${LITELLM_ENDPOINT_URL}"
       models:
         default:
           - SD_NAS-AI-auto
@@ -805,9 +780,12 @@ sudo docker compose -f compose-librechat.yml up -d</code></pre>
             <h3 id="mcp">What are MCP servers and why are they useful?</h3>
 
             <p>
-                Say I ask my AI to take a screenshot of this guide. It can
-                tell me which keys to press, but how do I get it to actually
-                open the page and take the screenshot for me?
+                Say I've just loaded my desktop's AI model and I ask it to
+                search the web for the latest driver for my Intel Arc B580.
+                Even though my computer is connected to the internet, the
+                model itself has no way to search the web. It can suggest
+                what to type into a search engine, but I'd still have to
+                run the search myself.
             </p>
 
             <p>
@@ -819,16 +797,17 @@ sudo docker compose -f compose-librechat.yml up -d</code></pre>
             </p>
 
             <p>
-                In my case, I connected LibreChat to Playwright's MCP server.
-                The model can now make a <strong>tool call</strong> asking
-                Playwright to open this page in a browser on SD_NAS, then
-                another to take the screenshot.
+                In the case of web searches, I can connect my chat application to an MCP server
+                that offers a web search tool. The AI model can then make a <strong>tool call</strong>,
+                asking the server to search the web for <em>“Intel Arc B580 latest driver”</em>.
+                Once the server retrieves the results, they're passed back to my chat application,
+                and then to the AI model, which analyzes them and decides what to do next.
             </p>
 
             <p>
                 Now, what I absolutely love about LibreChat is that I can connect practically
                 any MCP server I want to it. Unfortunately, LibreChat is also fairly bare-bones
-                out of the box. Even some of its advertised features, like web search and code
+                out of the box because it's mostly a "MCP Client." Even some of its advertised features, like web search and code
                 execution, require you to set up the underlying services yourself or connect
                 to a third-party provider with an API key. Getting some of these services up and running was... not straightforward.
             </p>
@@ -839,28 +818,27 @@ sudo docker compose -f compose-librechat.yml up -d</code></pre>
                 out, I <em>had</em> to configure practically everything. 🥀
             </p>
 
-            <h3 id="file-downloads">Getting My AI to Give Me the Files</h3>
+            <h3 id="file-downloads">Downloading files generated by an MCP Server</h3>
 
             <p>
-                At one point, I asked my AI for a report on renewable energy
-                and a one-page summary. It gave me two files called
-                <code>document.pdf</code> and a table titled <em>Download Links</em>
-                without a single link in it. 🥲
+                When I first started using LibreChat, there was no proper support for files generated by MCP servers.
+                For example, I could ask my model to use a LaTeX MCP to generate and compile a PDF.
+                However, when it said the file was ready, all I got was an internal path, with no way to view or download it.
             </p>
 
             <p>
-                I used to have a separate subagent called Native Downloads
-                just to handle file exports. Once LibreChat added support for
-                <a href="https://www.librechat.ai/docs/features/mcp#files-returned-by-mcp-tools">file transfers over MCP</a>,
-                I updated my PDF renderer, Playwright and Blender to send the
-                files straight back to LibreChat. I can now download them right
-                from the chat, even after refreshing the page.
+                To work around this, I had a separate subagent called Native Downloads, created
+                with a set of custom instructions specifically for handling file exports. Once
+                LibreChat added support for
+                <a href="https://www.librechat.ai/docs/features/mcp#files-returned-by-mcp-tools">file transfers over MCP</a>
+                in a late December 2026 update, I updated all my MCP servers to send the files straight back to LibreChat. Now
+                I can download them natively from the chat, just like in any other frontier AI interface.
             </p>
 
             <p>
-                I have to keep <strong>Run Code</strong> enabled for this to work.
-                LibreChat makes the file available to Code Interpreter too, so I
-                can ask it to edit the file later.
+                The only caveat is that Run Code has to stay enabled for this to work. When it is,
+                LibreChat also makes the transferred file available to the Code Interpreter,
+                so I can ask it to inspect or edit the file in a later prompt.
             </p>
 
             <details class="ai-config">

@@ -142,8 +142,9 @@
                             Projects and file search</strong>
                         <p>Finds relevant passages even if I use different wording. I can upload my notes once and search them from any chat in the same Project.</p>
                         <b>How I Set It Up</b>
-                        <p>I enabled File Search on all seven presets. For Projects, I use BAAI General Embedding (BGE) to match questions to passages by meaning and pgvector to
-                            store and search the index in PostgreSQL.</p>
+                        <p>I enabled Projects and File Search in LibreChat and connected its retrieval service to a local BGE embedding model and PostgreSQL with pgvector.
+                            The service splits uploaded Project files into passages and indexes them by meaning. When I ask a question, it retrieves relevant passages and
+                            supplies them to the chat model as context.</p>
                     </div>
 
                     <label class="ai-memories" id="memories">
@@ -260,8 +261,8 @@
                             GitHub</strong>
                         <p>Provides read-only access to code, issues and pull requests so the model can investigate bugs and review proposed changes.</p>
                         <b>How I Set It Up</b>
-                        <p>I connected LibreChat to GitHub’s hosted MCP server and limited it to read-only access to repositories, issues and pull requests. I set LibreChat to ask
-                            each person for their own GitHub access token so the AI can only see what that token allows.</p>
+                        <p>I connected LibreChat to GitHub’s hosted MCP server using a shared fine-grained access token. Everyone using LibreChat can read public repositories,
+                            issues and pull requests without setting up their own token. I limited the server to read-only access and gave the token no additional permissions.</p>
                     </div>
                 </div>
             </div>
