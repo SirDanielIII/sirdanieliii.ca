@@ -1,38 +1,30 @@
-// Keep the full view in sync with the figure embedded in the guide.
-const container = document.getElementById('branches');
-const toggle = document.querySelector('.service-sheet nav button');
+import {setupPanels} from './service-map.js';
 
-function splitTree(figure, branches) {
-    // Splitting by index keeps the same reading order when the columns stack.
-    const split = Math.ceil(branches.length / 2);
-    const columns = [branches.slice(0, split), branches.slice(split)].map(group => {
-        const column = document.createElement('div');
-        column.className = 'service-map';
-        column.append(...group);
-        return column;
-    });
-    document.querySelector('.service-sheet h1').prepend(figure.querySelector('figcaption svg'));
-    container.className = 'service-tree';
-    container.replaceChildren(...columns);
+// Each link remains a usable fallback if its standalone page is unavailable.
+async function load(link, base, selector) {
+    try {
+        const url = new URL(link.getAttribute('href'), base);
+        const response = await fetch(url, {mode: 'same-origin', redirect: 'error'});
+        if (!response.ok) return;
+        const source = new DOMParser().parseFromString(await response.text(), 'text/html');
+        return source.querySelector(selector);
+    } catch {
+        return;
+    }
 }
 
-try {
-    container.textContent = 'Loading the diagram…';
-    const response = await fetch('./index.html', {mode: 'same-origin'});
-    if (!response.ok) throw new Error('Guide unavailable');
-    const guide = new DOMParser().parseFromString(await response.text(), 'text/html');
-    const diagram = guide.getElementById(container.dataset.diagram);
-    const branches = [...diagram.querySelectorAll('details')];
-    if (!branches.length) throw new Error('Empty diagram');
+async function embedDiagram(link, base) {
+    const figure = await load(link, base, 'figure.ai-map');
+    if (!figure) return;
+    link.replaceWith(figure);
+    link.removeAttribute('id');
+    figure.querySelector('.ai-flow').append(link);
+    if (location.hash === '#docker') figure.querySelector('#docker').scrollIntoView();
+    return figure;
+}
 
-    // Fragment links in the figure refer to sections in the parent article.
-    diagram.querySelector('[data-expand-diagram]')?.remove();
-    for (const link of diagram.querySelectorAll('a[href^="#"]')) {
-        link.setAttribute('href', './' + link.getAttribute('href'));
-    }
-    if (diagram.classList.contains('service-map')) splitTree(diagram, branches);
-    else container.replaceChildren(diagram);
-
+function enableToggle(figure, toggle) {
+    const branches = [...figure.querySelectorAll('.ai-flow > details')];
     function updateButton() {
         toggle.textContent = branches.every(branch => branch.open) ? 'Collapse all' : 'Expand all';
     }
@@ -42,10 +34,62 @@ try {
     }
 
     setOpen(true);
-    container.dispatchEvent(new Event('guide:mount', {bubbles: true}));
-    container.addEventListener('toggle', updateButton, true);
+    figure.addEventListener('toggle', updateButton, true);
     toggle.addEventListener('click', () => setOpen(!branches.every(branch => branch.open)));
     toggle.hidden = false;
-} catch {
-    container.textContent = 'The diagram couldn’t load. Use the link above to view it in the guide.';
+}
+
+function enableTools(figure, setup) {
+    const dialog = figure.querySelector('.ai-tools-dialog');
+    if (!dialog.showModal) return;
+
+    // The guide can show the inline setup and the dialog at the same time.
+    // Keep fragment targets and exclusive Skills disclosures independent.
+    for (const node of setup.querySelectorAll('[id]')) node.id = 'popup-' + node.id;
+    for (const detail of setup.querySelectorAll('details[name]')) detail.name = 'popup-' + detail.name;
+
+    function open(index) {
+        const panels = setupPanels(setup.cloneNode(true), '');
+        // Replace the previous view synchronously, even if its close event is still queued.
+        dialog.replaceChildren(dialog.querySelector('form'), panels);
+        dialog.showModal();
+        dialog.scrollTop = 0;
+        if (index !== undefined) {
+            const group = panels.querySelectorAll('.lc-group')[index];
+            group.tabIndex = -1;
+            group.focus({preventScroll: true});
+            group.scrollIntoView({block: 'nearest'});
+        }
+    }
+
+    function makeButton(source, index) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = source.className;
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.append(...source.childNodes);
+        button.addEventListener('click', () => open(index));
+        source.replaceWith(button);
+    }
+
+    const groups = setup.querySelectorAll('.ai-service-group, .lc-skills');
+    figure.querySelectorAll('.ai-category').forEach((category, index) => {
+        category.querySelector('strong span').textContent = groups[index].querySelectorAll('label, details').length;
+        makeButton(category, index);
+    });
+    makeButton(figure.querySelector('a.ai-explore'));
+}
+
+export async function mountDiagram(main, target, base) {
+    const inline = main.querySelector('a#features');
+    const setup = load(inline ?? main.querySelector('a.ai-explore'), base, '.lc-setup');
+    const standalone = target.matches('figure');
+    if (standalone) enableToggle(target, main.querySelector('nav button'));
+    const diagram = standalone ? target : embedDiagram(target, base);
+
+    const source = await setup;
+    if (!source) return;
+    if (inline) inline.replaceWith(setupPanels(source.cloneNode(true)));
+    const figure = await diagram;
+    if (figure) enableTools(figure, source);
 }

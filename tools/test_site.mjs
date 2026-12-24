@@ -321,8 +321,38 @@ async function checkPage() {
         arrow.click();
         await waitFor(() => arrow.ariaExpanded === 'false', 'manual collapse of the linked guide');
         if (mobile) menu.click();
-    } else if (location.pathname === '/guides/documentation/local-ai-infrastructure/') {
-        await checkGuideCover('photos/rtx-5090.jpg');
+    } else if (location.pathname.startsWith('/guides/documentation/local-ai-infrastructure/')) {
+        if (location.pathname.endsWith('/')) await checkGuideCover('photos/rtx-5090.jpg');
+        await waitFor(() => find('#architecture button.ai-explore'), 'interactive infrastructure diagram');
+        const categories = [...document.querySelectorAll('#architecture button.ai-category')];
+        if (categories.length !== 3) throw new Error('Expected services, MCP servers and Skills');
+        find('#architecture button.ai-explore').click();
+        await waitFor(() => dialog()?.querySelector('.lc-setup .lc-skills'), 'full LibreChat setup');
+        const groups = [...dialog().querySelectorAll('.lc-group')];
+        if (groups.length !== 3 || dialog().scrollWidth > dialog().clientWidth) {
+            throw new Error('Missing or overflowing LibreChat panels');
+        }
+        if (innerWidth >= 1200 && innerHeight >= 900 && dialog().scrollHeight > dialog().clientHeight) {
+            throw new Error('The LibreChat overview should fit the desktop dialog');
+        }
+        for (const [i, group] of groups.entries()) {
+            const rows = group.querySelectorAll('.lc-list button, summary');
+            if (!rows.length || !rows[0].offsetHeight || !categories[i].textContent.includes(String(rows.length))) {
+                throw new Error('LibreChat category does not match its panel: ' + categories[i].textContent);
+            }
+            rows[0].click();
+        }
+        if (dialog().querySelectorAll('.lc-page:not([hidden])').length !== 2 || !dialog().querySelector('.lc-skills details[open]')) {
+            throw new Error('Services, MCP servers and Skills must open independently');
+        }
+        dialog().querySelector('form button').click();
+        await waitFor(() => !dialog(), 'close LibreChat setup');
+        categories[2].click();
+        await waitFor(() => dialog()?.querySelector('.lc-skills') === document.activeElement, 'focus Skills');
+        if (dialog().querySelector('.lc-page:not([hidden]), details[open]')) {
+            throw new Error('Reopening LibreChat should show the complete overview');
+        }
+        dialog().querySelector('form button').click();
     } else if (location.pathname === '/merch/') {
         await waitFor(() => find('article button[aria-haspopup=dialog]'), 'merch');
         find('article button[aria-haspopup=dialog]').click();
@@ -344,7 +374,8 @@ for (const viewport of ['1366x900x1', '390x844x1,mobile,touch']) {
         '/', '/projects/', '/projects/?ref=test&embed=Modern_Pong#games',
         '/projects/?ref=test&embed=Modern_Snek#games', '/projects/?ref=test&embed=Snooze_Lose_Repeat#games',
         '/guides/', '/guides/recipes/dads-ribs-and-carrots/#step-1', '/guides/documentation/sd-nas/#remote-access',
-        '/guides/documentation/local-ai-infrastructure/', '/merch/', '/missing-test-page/',
+        '/guides/documentation/local-ai-infrastructure/', '/guides/documentation/local-ai-infrastructure/architecture.html',
+        '/merch/', '/missing-test-page/',
     ]) {
         browser('navigate_page', page, '--url', origin + path);
         const result = browser('evaluate_script', checkPage.toString(), '--pageId', page);

@@ -1,26 +1,349 @@
 <!doctype html>
-<html lang="en-CA" data-guide>
+<html data-guide lang="en-CA">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="guide-colour" content="#f50057">
-    <link rel="icon" type="image/png" href="/favicon.png">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <meta content="#f50057" name="guide-colour">
+    <link href="/favicon.png" rel="icon" type="image/png">
     <title>SD_NAS AI Infrastructure | Sir Daniel III</title>
-    <link rel="stylesheet" href="/guides/_shared/guide.css">
-    <link rel="stylesheet" href="/guides/_shared/diagram.css">
-    <link rel="stylesheet" href="index.css">
+    <link href="/guides/_shared/guide.css" rel="stylesheet">
+    <link href="/guides/_shared/diagram.css" rel="stylesheet">
+    <link href="index.css" rel="stylesheet">
     <script src="/guides/_shared/guide.js"></script>
-    <script type="module" src="/guides/_shared/diagram.js"></script>
 </head>
 <body>
 <main class="ai-guide service-sheet">
     <nav>
         <a href="./#architecture">← Back to guide</a>
-        <button type="button" aria-controls="branches" hidden>Collapse all</button>
+        <button aria-controls="architecture" hidden type="button">Collapse all</button>
     </nav>
     <h1>SD_NAS AI Infrastructure</h1>
-    <noscript><p>The full view needs JavaScript. You can open each branch in <a href="./#architecture">the guide</a>.</p></noscript>
-    <div id="branches" data-diagram="architecture"></div>
+    <figure aria-label="Local AI infrastructure and LiteLLM model routes" class="ai-map" id="architecture">
+        <div class="ai-flow">
+            <div class="ai-network">
+                <div class="ai-clients ai-lanes">
+                    <div class="ai-chat">
+                        <svg aria-hidden="true" viewBox="0 0 36 32">
+                            <rect height="26" rx="3" width="32" x="2" y="2.5"/>
+                            <path d="M2 9h32M7 6h.5m4 0h.5M11 14h14v7h-8l-4 3v-3h-2z"/>
+                        </svg>
+                        Web Chat
+                        <span aria-hidden="true" class="ai-wire"></span>
+                    </div>
+                    <div class="ai-api">
+                        <svg aria-hidden="true" viewBox="0 0 36 32">
+                            <path d="M5 24V5q0-2 2-2h22q2 0 2 2v19M1 24h34l-2 4H3z"/>
+                            <path d="m13 10-4 4 4 4m10-8 4 4-4 4M19 8l-2 12"/>
+                        </svg>
+                        IDE Agent
+                        <span aria-hidden="true" class="ai-wire"></span>
+                    </div>
+                    <div class="ai-status">
+                        <svg aria-hidden="true" viewBox="0 0 36 32">
+                            <path d="M2 16h8l4-10 6 20 4-10h10"/>
+                            <path d="M4 10V5q0-2 2-2h24q2 0 2 2v5M4 22v5q0 2 2 2h24q2 0 2-2v-5"/>
+                        </svg>
+                        Status<span class="ai-extra"> Page</span>
+                        <span aria-hidden="true" class="ai-wire"></span>
+                    </div>
+                </div>
+
+                <div class="ai-host">
+                    <div class="ai-edge">
+                        <div>
+                            <svg aria-hidden="true" viewBox="0 0 32 32">
+                                <rect height="11" rx="2" width="28" x="2" y="3"/>
+                                <rect height="11" rx="2" width="28" x="2" y="18"/>
+                                <path d="M7 8.5h.5m4.5 0h.5M20 8.5h5M7 23.5h.5m4.5 0h.5M20 23.5h5"/>
+                            </svg>
+                            <strong>SD_NAS</strong>
+                            <span>Ubuntu · 24/7</span>
+                        </div>
+                        <div>
+                            <svg aria-hidden="true" viewBox="0 0 32 32">
+                                <rect height="16" rx="3" width="22" x="5" y="13"/>
+                                <path d="M9 13v-3a7 7 0 0 1 14 0v3M16 20v3"/>
+                            </svg>
+                            <strong>Apache2</strong>
+                            <span>HTTPS · 443</span>
+                        </div>
+                    </div>
+
+                    <div class="ai-routes ai-lanes">
+                        <div class="ai-wire ai-chat"><code>/</code></div>
+                        <div class="ai-wire ai-api"><code>/v1</code></div>
+                        <div class="ai-wire ai-status"><code>/status/</code></div>
+                    </div>
+
+                    <div class="ai-apps ai-lanes">
+                        <div class="ai-chat">
+                            <strong>LibreChat</strong>
+                            <span>Frontend</span>
+                        </div>
+                        <span aria-label="LibreChat sends prompts to LiteLLM and receives model replies" class="ai-call ai-chat" role="img"></span>
+                        <div class="ai-api">
+                            <strong>LiteLLM</strong>
+                            <span>Routing</span>
+                        </div>
+                        <span aria-label="The PHP script queries LiteLLM for model availability and context lengths" class="ai-call ai-status" role="img"></span>
+                        <div class="ai-status">
+                            <strong>PHP</strong>
+                            <span>Status API</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ai-lower">
+                    <span aria-hidden="true" class="ai-wire ai-chat"></span>
+                    <div aria-hidden="true" class="ai-split">
+                        <span class="ai-wire"></span>
+                        <span class="ai-arm ai-left"></span>
+                        <span class="ai-arm"></span>
+                    </div>
+                    <div aria-label="LibreChat tools" class="ai-tools" role="group">
+                        <div class="ai-category ai-services">
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <path d="M3 3h18v7H3zM3 14h18v7H3zM6 6.5h2M6 17.5h2"/>
+                            </svg>
+                            <span>
+                                <strong><span>6</span> Services</strong>
+                                <small>Built into chat</small>
+                            </span>
+                        </div>
+                        <div class="ai-category ai-mcp">
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <path d="M14 7a6 6 0 0 0-7-5l3 4-4 4-4-3a6 6 0 0 0 7 7l8 8 5-5-8-8z"/>
+                            </svg>
+                            <span>
+                                <strong><span>5</span> MCP servers</strong>
+                                <small>Connected tools</small>
+                            </span>
+                        </div>
+                        <div class="ai-category ai-skills">
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <path d="M12 5Q7 2 2 5V19Q7 16 12 20Q17 16 22 19V5Q17 2 12 5V20"/>
+                            </svg>
+                            <span>
+                                <strong><span>5</span> Skills</strong>
+                                <small>Task instructions</small>
+                            </span>
+                        </div>
+                        <a class="ai-explore" href="librechat-services.html">
+                            Explore tools
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/>
+                            </svg>
+                        </a>
+                    </div>
+                    <div aria-label="LiteLLM model names and context windows in LibreChat" class="ai-models ai-lanes" role="group">
+                        <div class="ai-pc">
+                            <strong>Desktop</strong>
+                            <code>SD_NAS-AI-desktop</code>
+                            <span>1M Context</span>
+                        </div>
+                        <div class="ai-auto">
+                            <strong>Auto</strong>
+                            <code>SD_NAS-AI-auto</code>
+                            <span>96K Preset</span>
+                        </div>
+                        <div class="ai-nas">
+                            <strong>Homelab</strong>
+                            <code>SD_NAS-AI-homelab</code>
+                            <span>96K Context</span>
+                        </div>
+                    </div>
+                    <div aria-hidden="true" class="ai-connections">
+                        <span class="ai-wire ai-pc"></span>
+                        <span class="ai-wire ai-nas"></span>
+                        <div class="ai-split">
+                            <span class="ai-arm ai-left ai-pc"></span>
+                            <span class="ai-arm ai-nas"></span>
+                        </div>
+                    </div>
+                    <div class="ai-machines">
+                        <div class="ai-pc">
+                            <svg aria-hidden="true" viewBox="0 0 80 40">
+                                <defs>
+                                    <g id="astral-fan">
+                                        <circle r="10"/>
+                                        <path d="M0 0Q-3-3 0-5M0 0Q2-4 5-1.6M0 0Q4 1 3 4M0 0Q.7 4-3 4M0 0Q-4 2-5-1.6" id="gpu-blades"/>
+                                    </g>
+                                </defs>
+                                <path d="M1 3h5v35M6 8l4-4h64l4 4v22l-4 4H10l-4-4ZM16 34v4h5v-4m4 0v4h17v-4"/>
+                                <use href="#astral-fan" x="19" y="19"/>
+                                <use href="#astral-fan" transform="translate(42 19) scale(-1 1)"/>
+                                <use href="#astral-fan" x="65" y="19"/>
+                            </svg>
+                            <strong>RTX 5090</strong>
+                        </div>
+                        <div class="ai-nas">
+                            <svg aria-hidden="true" viewBox="0 0 64 40">
+                                <defs>
+                                    <g id="arc-fan">
+                                        <circle r="9"/>
+                                        <use href="#gpu-blades"/>
+                                    </g>
+                                </defs>
+                                <path d="M1 6h5v31M16 31v4h5v-4m4 0v4h17v-4"/>
+                                <rect height="24" rx="4" width="56" x="6" y="7"/>
+                                <use href="#arc-fan" x="21" y="19"/>
+                                <use href="#arc-fan" x="47" y="19"/>
+                            </svg>
+                            <strong>Arc B580</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <details class="ai-boot" id="docker">
+                <summary>
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M12 2v10M6.5 5a9 9 0 1 0 11 0"/>
+                    </svg>
+                    <span>Startup Order on SD_NAS</span>
+                    <svg aria-hidden="true" class="ai-chevron" viewBox="0 0 24 24">
+                        <path d="m5 9 7 7 7-7"/>
+                    </svg>
+                </summary>
+                <p>
+                    I split my AI setup into five parts so I can update them
+                    separately. For example, I can restart llama.cpp on SD_NAS
+                    while people keep chatting with the model on my desktop.
+                </p>
+                <p>
+                    When SD_NAS restarts, my startup script
+                    makes sure the two shared Docker networks are in place
+                    and checks my Compose files for errors. If all the
+                    checks pass, it starts the five parts in this order.
+                </p>
+                <ol aria-label="Docker Compose startup order" role="list">
+                    <li class="ai-nas">
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                            <rect height="13" rx="2" width="20" x="2" y="5"/>
+                            <circle cx="7.5" cy="11.5" r="3"/>
+                            <circle cx="16.5" cy="11.5" r="3"/>
+                            <path d="M5 18v2h12v-2M20 18v2"/>
+                        </svg>
+                        <strong>llama.cpp</strong>
+                        <span>The inference engine that runs the local AI on my homelab.</span>
+                    </li>
+                    <li class="ai-local-tools">
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                            <path d="M14.4 4.1a5.5 5.5 0 0 1 5-.9l-3.6 3.6 1.4 2.4 3.7-3.6a5.5 5.5 0 0 1-6.8 7L6 20.7a2.1 2.1 0 0 1-3-3l8.2-8.2a5.5 5.5 0 0 1 3.2-5.4Z"/>
+                        </svg>
+                        <strong>Tools</strong>
+                        <span>Starts search, browsing, speech, text recognition, Blender and PDF Renderer.</span>
+                    </li>
+                    <li class="ai-api">
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                            <path d="M3 12h4c6 0 4-7 10-7h4m-4-3 4 3-4 3M7 12c6 0 4 7 10 7h4m-4-3 4 3-4 3"/>
+                            <circle cx="3.5" cy="12" r="1.5"/>
+                        </svg>
+                        <strong>LiteLLM</strong>
+                        <span>Acts as a router that combines all my local AI models together under one link.</span>
+                    </li>
+                    <li class="ai-sandbox">
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                            <rect height="16" rx="2.5" width="20" x="2" y="4"/>
+                            <path d="m6 9 3 3-3 3m6 0h5"/>
+                        </svg>
+                        <strong>Code Interpreter</strong>
+                        <span>Runs code in a virtual machine and works with files from the chat.</span>
+                    </li>
+                    <li class="ai-chat">
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                            <path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9l-5 3v-3.8A3 3 0 0 1 3 15V7a3 3 0 0 1 3-3Z"/>
+                            <path d="M8 11h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.4"/>
+                        </svg>
+                        <strong>LibreChat</strong>
+                        <span>Starts the frontend website where you can interact with my Local AI.</span>
+                    </li>
+                </ol>
+                <p>
+                    The script gives Tools and Code Interpreter up to four
+                    minutes each to get ready before moving on. LibreChat
+                    starts last because Tools creates five of the networks
+                    LibreChat needs.
+                </p>
+                <p>
+                    On each reboot, <code>boot_script.sh</code> tries to pull
+                    the latest images for LibreChat's API and admin panel.
+                    If the pull fails, it tries to start them with the images
+                    already on SD_NAS. I build my PDF renderer image separately
+                    since the script skips builds at startup.
+                </p>
+            </details>
+
+            <details>
+                <summary>
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <rect height="6" rx="1.5" width="8" x="8" y="2"/>
+                        <path d="M12 8v4M5 16v-4h14v4"/>
+                        <rect height="6" rx="1.5" width="7" x="1.5" y="16"/>
+                        <rect height="6" rx="1.5" width="7" x="15.5" y="16"/>
+                    </svg>
+                    <span>How the Docker Networks Connect</span>
+                    <svg aria-hidden="true" class="ai-chevron" viewBox="0 0 24 24">
+                        <path d="m5 9 7 7 7-7"/>
+                    </svg>
+                </summary>
+                <p>
+                    I use Docker networks to choose which programs can talk
+                    directly to each other. LibreChat's API joins nine of them.
+                    The last five let LibreChat reach my tools without giving
+                    every device on my home network direct access to them.
+                </p>
+                <dl>
+                    <dt><code>default</code></dt>
+                    <dd>Nginx passes messages from my browser to LibreChat and brings the replies back.</dd>
+
+                    <dt><code>localai</code></dt>
+                    <dd>LiteLLM sends my message from LibreChat to the model I chose. With Auto, it tries my desktop first and switches to SD_NAS if my desktop is unavailable.</dd>
+
+                    <dt><code>sdnas_code</code></dt>
+                    <dd>Code Interpreter runs scripts in a virtual machine. With Run Code enabled, it can also work with files my tools return to LibreChat.</dd>
+
+                    <dt><code>project_api</code></dt>
+                    <dd>LibreChat sends my question to a service that searches my Project files by meaning. It can find relevant passages even if I use different words.</dd>
+
+                    <dt><code>sdnas_ai_search</code></dt>
+                    <dd>SearXNG takes my search terms from LibreChat and combines results from several search engines into one list.</dd>
+
+                    <dt><code>sdnas_ai_browser</code></dt>
+                    <dd>Playwright opens pages in a separate browser on SD_NAS. I can download a page as a PDF or save a screenshot without touching my own tabs.</dd>
+
+                    <dt><code>sdnas_ai_speech</code></dt>
+                    <dd>Speaches turns what I say into a text message for LibreChat. It can also read the reply aloud.</dd>
+
+                    <dt><code>sdnas_ai_ocr</code></dt>
+                    <dd>When I attach a PDF to a chat, the next available copy of NexusOCR reads the text, even on scanned pages. I run four copies so I can process four PDFs at
+                        once.
+                    </dd>
+
+                    <dt><code>sdnas_ai_tools</code></dt>
+                    <dd>Nginx forwards requests for <code>/pdf</code> to PDF Renderer and <code>/blender</code> to Blender. Each runs on its own private network and sends files
+                        back through Nginx.
+                    </dd>
+                </dl>
+            </details>
+        </div>
+        <dialog aria-labelledby="tools-title" class="ai-tools-dialog" closedby="any">
+            <form method="dialog">
+                <strong id="tools-title">My LibreChat Setup</strong>
+                <button aria-label="Close LibreChat setup" autofocus type="submit">
+                    <svg aria-hidden="true" height="22" viewBox="0 0 24 24" width="22">
+                        <path d="M6 6l12 12M6 18 18 6" stroke="currentColor" stroke-linecap="round" stroke-width="2"/>
+                    </svg>
+                </button>
+            </form>
+        </dialog>
+        <figcaption>
+            My local AI infrastructure, showing the flow of requests between client applications,
+            the services hosted on SD_NAS and the two machines responsible for AI inference.
+            The context windows shown here are the ones I set in LibreChat.
+            The dotted line indicates Auto’s preferred route to my desktop, with SD_NAS serving as the fallback.
+        </figcaption>
+    </figure>
 </main>
 </body>
 </html>

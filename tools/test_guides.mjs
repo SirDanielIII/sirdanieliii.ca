@@ -95,6 +95,20 @@ test('independent guide scripts still require a separate frame', () => {
     assert.equal(isCustomGuideScript('https://static.cloudflareinsights.com/beacon.min.js.extra', ''), true);
 });
 
+test('the complete infrastructure diagram and LibreChat setup remain reachable without JavaScript', () => {
+    const folder = new URL('../public/guides/documentation/local-ai-infrastructure/', import.meta.url);
+    const read = file => readFileSync(new URL(file, folder), 'utf8');
+    const article = read('index.html');
+    const diagram = read('architecture.html');
+    assert.match(article, /<a\b(?=[^>]*\bid="architecture")[^>]*href="architecture\.html"/);
+    assert.doesNotMatch(article, /<figure\b[^>]*\bid="architecture"/);
+    const figure = diagram.match(/<figure\b[^>]*\bid="architecture"[^>]*>[\s\S]*?<\/figure>/)?.[0];
+    assert.ok(figure, 'The standalone page must contain the diagram');
+    assert.match(figure, /<details\b[^>]*\bid="docker"/);
+    assert.match(figure, /<a\b[^>]*href="librechat-services\.html"[^>]*>\s*Explore tools/);
+    assert.match(read('librechat-services.html'), /<section\b[^>]*\blc-skills\b/);
+});
+
 const guide = (category, slug, title) => ({
     url: `/guides/${category}/${slug}/`, category, title,
     description: '', author: '', chapters: [],

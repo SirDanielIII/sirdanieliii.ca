@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en-CA" data-guide>
+<html data-guide lang="en-CA">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="guide-colour" content="#f50057">
-    <link rel="icon" type="image/png" href="/favicon.png">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <meta content="#f50057" name="guide-colour">
+    <link href="/favicon.png" rel="icon" type="image/png">
     <title>My LibreChat Setup | Sir Daniel III</title>
-    <link rel="stylesheet" href="/guides/_shared/guide.css">
-    <link rel="stylesheet" href="/guides/_shared/diagram.css">
-    <link rel="stylesheet" href="index.css">
+    <link href="/guides/_shared/guide.css" rel="stylesheet">
+    <link href="/guides/_shared/diagram.css" rel="stylesheet">
+    <link href="index.css" rel="stylesheet">
     <script src="/guides/_shared/guide.js"></script>
-    <script type="module" src="/guides/_shared/service-map.js"></script>
+    <script src="/guides/_shared/service-map.js" type="module"></script>
 </head>
 <body>
 <main class="ai-guide service-sheet">
@@ -28,189 +28,250 @@
         <div class="lc-columns" hidden>
             <section class="lc-group">
                 <h4>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v7H3zM3 14h18v7H3zM6 6.5h2M6 17.5h2"/></svg>
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M3 3h18v7H3zM3 14h18v7H3zM6 6.5h2M6 17.5h2"/>
+                    </svg>
                     LibreChat services
                 </h4>
             </section>
             <section class="lc-group">
                 <h4>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7a6 6 0 0 0-7-5l3 4-4 4-4-3a6 6 0 0 0 7 7l8 8 5-5-8-8z"/></svg>
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M14 7a6 6 0 0 0-7-5l3 4-4 4-4-3a6 6 0 0 0 7 7l8 8 5-5-8-8z"/>
+                    </svg>
                     MCP servers
                 </h4>
             </section>
         </div>
 
-        <!-- The overview uses this original radio map. It also works without JavaScript. -->
-    <figure class="ai-features" id="features">
-        <div class="ai-feature-columns" role="radiogroup" aria-label="My LibreChat setup">
-            <div class="ai-service-group">
-                <h4>LibreChat Services</h4>
-                <label id="web-search" class="ai-web-search">
-                    <input type="radio" name="ai-service" aria-describedby="web-search-info">
-                    <svg id="web-search-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
-                    </svg>
-                    <span>Web search</span>
-                </label>
-                <div class="ai-service-info ai-web-search" id="web-search-info">
-                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#web-search-icon"/></svg>Web search</strong>
-                    <p>Finds relevant web pages and retrieves their text so the model can answer questions using current information.</p>
-                    <b>How I Set It Up</b>
-                    <p>I set up SearXNG and selected it as LibreChat’s search engine. I chose Keenable, an external service, to fetch the text from the pages SearXNG finds.</p>
-                </div>
+        <!-- These controls also work without JavaScript. The panels use the same descriptions. -->
+        <figure class="ai-features" id="features">
+            <div aria-label="My LibreChat setup" class="ai-feature-columns" role="radiogroup">
+                <div class="ai-service-group">
+                    <h4>LibreChat Services</h4>
+                    <label class="ai-web-search" id="web-search">
+                        <input aria-describedby="web-search-info" name="ai-service" type="radio">
+                        <svg aria-hidden="true" id="web-search-icon" viewBox="0 0 24 24">
+                            <circle cx="10" cy="10" r="7"/>
+                            <path d="m15 15 6 6"/>
+                        </svg>
+                        <span>Web search</span>
+                    </label>
+                    <div class="ai-service-info ai-web-search" id="web-search-info">
+                        <strong>
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <use href="#web-search-icon"/>
+                            </svg>
+                            Web search</strong>
+                        <p>Finds relevant web pages and retrieves their text so the model can answer questions using current information.</p>
+                        <b>How I Set It Up</b>
+                        <p>I set up SearXNG and selected it as LibreChat’s search engine. I chose Keenable, an external service, to fetch the text from the pages SearXNG finds.</p>
+                    </div>
 
-                <label id="voice" class="ai-voice">
-                    <input type="radio" name="ai-service" aria-describedby="voice-info">
-                    <svg id="voice-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <rect x="9" y="2" width="6" height="13" rx="3"/>
-                        <path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/>
-                    </svg>
-                    <span>Voice</span>
-                </label>
-                <div class="ai-service-info ai-voice" id="voice-info">
-                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#voice-icon"/></svg>Voice</strong>
-                    <p>Converts spoken messages and supported audio uploads into text for the model and can read the model’s replies aloud.</p>
-                    <b>How I Set It Up</b>
-                    <p>I connected LibreChat to Speaches and chose Faster Whisper for dictation and Kokoro for reading replies. I run both on the CPU to avoid more load on the GPU.</p>
-                </div>
+                    <label class="ai-voice" id="voice">
+                        <input aria-describedby="voice-info" name="ai-service" type="radio">
+                        <svg aria-hidden="true" id="voice-icon" viewBox="0 0 24 24">
+                            <rect height="13" rx="3" width="6" x="9" y="2"/>
+                            <path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/>
+                        </svg>
+                        <span>Voice</span>
+                    </label>
+                    <div class="ai-service-info ai-voice" id="voice-info">
+                        <strong>
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <use href="#voice-icon"/>
+                            </svg>
+                            Voice</strong>
+                        <p>Converts spoken messages and supported audio uploads into text for the model and can read the model’s replies aloud.</p>
+                        <b>How I Set It Up</b>
+                        <p>I connected LibreChat to Speaches and chose Faster Whisper for dictation and Kokoro for reading replies. I run both on the CPU to avoid more load on the
+                            GPU.</p>
+                    </div>
 
-                <label id="pdfs" class="ai-pdfs">
-                    <input type="radio" name="ai-service" aria-describedby="pdfs-info" checked>
-                    <svg id="pdfs-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M14 2H5v20h14V7zM14 2v6h5M9 12h6m-6 4h4"/>
-                    </svg>
-                    <span>PDF attachments</span>
-                </label>
-                <div class="ai-service-info ai-pdfs" id="pdfs-info">
-                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pdfs-icon"/></svg>PDF attachments</strong>
-                    <p>Extracts text from PDFs attached to a chat, including scanned pages, so the model can answer questions about the document.</p>
-                    <b>How I Set It Up</b>
-                    <p>I set up four copies of NexusOCR and configured HAProxy to send each PDF to the next available copy. That lets me batch process up to four PDFs at once.</p>
-                </div>
+                    <label class="ai-pdfs" id="pdfs">
+                        <input aria-describedby="pdfs-info" checked name="ai-service" type="radio">
+                        <svg aria-hidden="true" id="pdfs-icon" viewBox="0 0 24 24">
+                            <path d="M14 2H5v20h14V7zM14 2v6h5M9 12h6m-6 4h4"/>
+                        </svg>
+                        <span>PDF attachments</span>
+                    </label>
+                    <div class="ai-service-info ai-pdfs" id="pdfs-info">
+                        <strong>
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <use href="#pdfs-icon"/>
+                            </svg>
+                            PDF attachments</strong>
+                        <p>Extracts text from PDFs attached to a chat, including scanned pages, so the model can answer questions about the document.</p>
+                        <b>How I Set It Up</b>
+                        <p>I set up four copies of NexusOCR and configured HAProxy to send each PDF to the next available copy. That lets me batch process up to four PDFs at
+                            once.</p>
+                    </div>
 
-                <label id="downloads" class="ai-downloads">
-                    <input type="radio" name="ai-service" aria-describedby="downloads-info">
-                    <svg id="downloads-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <rect x="2" y="4" width="20" height="16" rx="2"/>
-                        <path d="m6 9 3 3-3 3m7 0h5"/>
-                    </svg>
-                    <span>Run Code</span>
-                </label>
-                <div class="ai-service-info ai-downloads" id="downloads-info">
-                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#downloads-icon"/></svg>Run Code</strong>
-                    <p>Runs scripts and attaches the files they create to the chat. It can also work with files returned by my MCP servers.</p>
-                    <b>How I Set It Up</b>
-                    <p>I connected LibreChat to Code Interpreter and enabled KVM so generated code runs inside a separate Linux virtual machine, keeping it isolated from my personal files.</p>
-                </div>
+                    <label class="ai-downloads" id="downloads">
+                        <input aria-describedby="downloads-info" name="ai-service" type="radio">
+                        <svg aria-hidden="true" id="downloads-icon" viewBox="0 0 24 24">
+                            <rect height="16" rx="2" width="20" x="2" y="4"/>
+                            <path d="m6 9 3 3-3 3m7 0h5"/>
+                        </svg>
+                        <span>Run Code</span>
+                    </label>
+                    <div class="ai-service-info ai-downloads" id="downloads-info">
+                        <strong>
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <use href="#downloads-icon"/>
+                            </svg>
+                            Run Code</strong>
+                        <p>Runs scripts and attaches the files they create to the chat. It can also work with files returned by my MCP servers.</p>
+                        <b>How I Set It Up</b>
+                        <p>I connected LibreChat to Code Interpreter and enabled KVM so generated code runs inside a separate Linux virtual machine, keeping it isolated from my
+                            personal files.</p>
+                    </div>
 
-                <label id="projects" class="ai-projects">
-                    <input type="radio" name="ai-service" aria-describedby="projects-info">
-                    <svg id="projects-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 11h18"/>
-                    </svg>
-                    <span>Projects and file search</span>
-                </label>
-                <div class="ai-service-info ai-projects" id="projects-info">
-                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#projects-icon"/></svg>Projects and file search</strong>
-                    <p>Finds relevant passages even if I use different wording. I can upload my notes once and search them from any chat in the same Project.</p>
-                    <b>How I Set It Up</b>
-                    <p>I enabled File Search on all seven presets. For Projects, I use BAAI General Embedding (BGE) to match questions to passages by meaning and pgvector to store and search the index in PostgreSQL.</p>
-                </div>
+                    <label class="ai-projects" id="projects">
+                        <input aria-describedby="projects-info" name="ai-service" type="radio">
+                        <svg aria-hidden="true" id="projects-icon" viewBox="0 0 24 24">
+                            <path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 11h18"/>
+                        </svg>
+                        <span>Projects and file search</span>
+                    </label>
+                    <div class="ai-service-info ai-projects" id="projects-info">
+                        <strong>
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <use href="#projects-icon"/>
+                            </svg>
+                            Projects and file search</strong>
+                        <p>Finds relevant passages even if I use different wording. I can upload my notes once and search them from any chat in the same Project.</p>
+                        <b>How I Set It Up</b>
+                        <p>I enabled File Search on all seven presets. For Projects, I use BAAI General Embedding (BGE) to match questions to passages by meaning and pgvector to
+                            store and search the index in PostgreSQL.</p>
+                    </div>
 
-                <label id="memories" class="ai-memories">
-                    <input type="radio" name="ai-service" aria-describedby="memories-info">
-                    <svg id="memories-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5z"/>
-                    </svg>
-                    <span>Memory</span>
-                </label>
-                <div class="ai-service-info ai-memories" id="memories-info">
-                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#memories-icon"/></svg>Memory</strong>
-                    <p>Remembers details such as preferred units of measurement across conversations. Each account has its own memories.</p>
-                    <b>How I Set It Up</b>
-                    <p>I turned on memory and personalization in LibreChat. I could use its existing MongoDB database, so I didn’t need to install a separate service.</p>
+                    <label class="ai-memories" id="memories">
+                        <input aria-describedby="memories-info" name="ai-service" type="radio">
+                        <svg aria-hidden="true" id="memories-icon" viewBox="0 0 24 24">
+                            <path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5z"/>
+                        </svg>
+                        <span>Memory</span>
+                    </label>
+                    <div class="ai-service-info ai-memories" id="memories-info">
+                        <strong>
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <use href="#memories-icon"/>
+                            </svg>
+                            Memory</strong>
+                        <p>Remembers details such as preferred units of measurement across conversations. Each account has its own memories.</p>
+                        <b>How I Set It Up</b>
+                        <p>I turned on memory and personalization in LibreChat. I could use its existing MongoDB database, so I didn’t need to install a separate service.</p>
+                    </div>
+                </div>
+                <div class="ai-service-group">
+                    <h4>MCP Servers</h4>
+                    <label class="ai-playwright" id="playwright">
+                        <input aria-describedby="playwright-info" name="ai-service" type="radio">
+                        <svg aria-hidden="true" id="playwright-icon" viewBox="0 0 24 24">
+                            <rect height="16" rx="2" width="20" x="2" y="4"/>
+                            <path d="M2 9h20M6 6.5h.1m2.9 0h.1m1.9 6 5 2-2 1-1 2z"/>
+                        </svg>
+                        <span>Playwright</span> <small>Self-Hosted</small>
+                    </label>
+                    <div class="ai-service-info ai-playwright" id="playwright-info">
+                        <strong>
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <use href="#playwright-icon"/>
+                            </svg>
+                            Playwright</strong>
+                        <p>Opens web pages, clicks through menus, checks for errors and saves pages as PDFs or screenshots.</p>
+                        <b>How I Set It Up</b>
+                        <p>I run Playwright in Docker with a fresh Chromium profile for each session. I added a small script so I can download a PDF or a ZIP containing the
+                            screenshot right from the chat.</p>
+                    </div>
+
+                    <label class="ai-latex" id="latex">
+                        <input aria-describedby="latex-info" name="ai-service" type="radio">
+                        <svg aria-hidden="true" id="latex-icon" viewBox="0 0 24 24">
+                            <path d="M19 7V4H5l8 8-8 8h14v-3"/>
+                        </svg>
+                        <span>PDF Renderer</span> <small>Self-Hosted</small>
+                    </label>
+                    <div class="ai-service-info ai-latex" id="latex-info">
+                        <strong>
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <use href="#latex-icon"/>
+                            </svg>
+                            PDF Renderer</strong>
+                        <p>Turns LaTeX into a downloadable PDF. If there’s a mistake in the LaTeX, the model can use the error message to fix it and try again.</p>
+                        <b>How I Set It Up</b>
+                        <p>I run my LaTeX server in Docker behind Nginx. Its only tool, <code>render_pdf</code>, compiles the document and checks the PDF before sending it back. I
+                            set a limit of 200 pages and 8 MiB per PDF.</p>
+                    </div>
+
+                    <label class="ai-blender" id="blender">
+                        <input aria-describedby="blender-info" name="ai-service" type="radio">
+                        <svg aria-hidden="true" id="blender-icon" viewBox="0 0 24 24">
+                            <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/>
+                        </svg>
+                        <span>Blender</span> <small>Self-Hosted</small>
+                    </label>
+                    <div class="ai-service-info ai-blender" id="blender-info">
+                        <strong>
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <use href="#blender-icon"/>
+                            </svg>
+                            Blender</strong>
+                        <p>Creates 3D models and renders previews. I can download the model as a GLB and the editable Blender project together in one ZIP.</p>
+                        <b>How I Set It Up</b>
+                        <p>I run Blender on the CPU and added a tool to export the objects I select. Everyone shares the same scene, so I leave Blender off by default and enable it
+                            from the tools menu when I need it.</p>
+                    </div>
+
+                    <label class="ai-context7" data-external id="context7">
+                        <input aria-describedby="context7-info" name="ai-service" type="radio">
+                        <svg aria-hidden="true" id="context7-icon" viewBox="0 0 24 24">
+                            <path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M6 9h2m-2 4h2m8-4h2m-2 4h2"/>
+                        </svg>
+                        <span>Context7</span> <small>External</small>
+                    </label>
+                    <div class="ai-service-info ai-context7" id="context7-info">
+                        <strong>
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <use href="#context7-icon"/>
+                            </svg>
+                            Context7</strong>
+                        <p>Retrieves documentation and code examples for a specific version of a software library.</p>
+                        <b>How I Set It Up</b>
+                        <p>I connected LibreChat to Context7’s hosted MCP server using a shared API key stored on SD_NAS.</p>
+                    </div>
+
+                    <label class="ai-github" data-external id="github">
+                        <input aria-describedby="github-info" name="ai-service" type="radio">
+                        <svg aria-hidden="true" id="github-icon" viewBox="0 0 24 24">
+                            <circle cx="6" cy="5" r="2.5"/>
+                            <circle cx="18" cy="5" r="2.5"/>
+                            <circle cx="6" cy="19" r="2.5"/>
+                            <path d="M6 7.5v9M18 7.5C18 16 6 10 6 16"/>
+                        </svg>
+                        <span>GitHub</span> <small>External</small>
+                    </label>
+                    <div class="ai-service-info ai-github" id="github-info">
+                        <strong>
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <use href="#github-icon"/>
+                            </svg>
+                            GitHub</strong>
+                        <p>Provides read-only access to code, issues and pull requests so the model can investigate bugs and review proposed changes.</p>
+                        <b>How I Set It Up</b>
+                        <p>I connected LibreChat to GitHub’s hosted MCP server and limited it to read-only access to repositories, issues and pull requests. I set LibreChat to ask
+                            each person for their own GitHub access token so the AI can only see what that token allows.</p>
+                    </div>
                 </div>
             </div>
-            <div class="ai-service-group">
-                <h4>MCP Servers</h4>
-                <label id="playwright" class="ai-playwright">
-                    <input type="radio" name="ai-service" aria-describedby="playwright-info">
-                    <svg id="playwright-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <rect x="2" y="4" width="20" height="16" rx="2"/>
-                        <path d="M2 9h20M6 6.5h.1m2.9 0h.1m1.9 6 5 2-2 1-1 2z"/>
-                    </svg>
-                    <span>Playwright</span> <small>Self-Hosted</small>
-                </label>
-                <div class="ai-service-info ai-playwright" id="playwright-info">
-                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#playwright-icon"/></svg>Playwright</strong>
-                    <p>Opens web pages, clicks through menus, checks for errors and saves pages as PDFs or screenshots.</p>
-                    <b>How I Set It Up</b>
-                    <p>I run Playwright in Docker with a fresh Chromium profile for each session. I added a small script so I can download a PDF or a ZIP containing the screenshot right from the chat.</p>
-                </div>
-
-                <label id="latex" class="ai-latex">
-                    <input type="radio" name="ai-service" aria-describedby="latex-info">
-                    <svg id="latex-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M19 7V4H5l8 8-8 8h14v-3"/>
-                    </svg>
-                    <span>PDF Renderer</span> <small>Self-Hosted</small>
-                </label>
-                <div class="ai-service-info ai-latex" id="latex-info">
-                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#latex-icon"/></svg>PDF Renderer</strong>
-                    <p>Turns LaTeX into a downloadable PDF. If there’s a mistake in the LaTeX, the model can use the error message to fix it and try again.</p>
-                    <b>How I Set It Up</b>
-                    <p>I run my LaTeX server in Docker behind Nginx. Its only tool, <code>render_pdf</code>, compiles the document and checks the PDF before sending it back. I set a limit of 200 pages and 8 MiB per PDF.</p>
-                </div>
-
-                <label id="blender" class="ai-blender">
-                    <input type="radio" name="ai-service" aria-describedby="blender-info">
-                    <svg id="blender-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/>
-                    </svg>
-                    <span>Blender</span> <small>Self-Hosted</small>
-                </label>
-                <div class="ai-service-info ai-blender" id="blender-info">
-                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#blender-icon"/></svg>Blender</strong>
-                    <p>Creates 3D models and renders previews. I can download the model as a GLB and the editable Blender project together in one ZIP.</p>
-                    <b>How I Set It Up</b>
-                    <p>I run Blender on the CPU and added a tool to export the objects I select. Everyone shares the same scene, so I leave Blender off by default and enable it from the tools menu when I need it.</p>
-                </div>
-
-                <label id="context7" class="ai-context7" data-external>
-                    <input type="radio" name="ai-service" aria-describedby="context7-info">
-                    <svg id="context7-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M6 9h2m-2 4h2m8-4h2m-2 4h2"/>
-                    </svg>
-                    <span>Context7</span> <small>External</small>
-                </label>
-                <div class="ai-service-info ai-context7" id="context7-info">
-                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#context7-icon"/></svg>Context7</strong>
-                    <p>Retrieves documentation and code examples for a specific version of a software library.</p>
-                    <b>How I Set It Up</b>
-                    <p>I connected LibreChat to Context7’s hosted MCP server using a shared API key stored on SD_NAS.</p>
-                </div>
-
-                <label id="github" class="ai-github" data-external>
-                    <input type="radio" name="ai-service" aria-describedby="github-info">
-                    <svg id="github-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="5" r="2.5"/>
-                        <circle cx="6" cy="19" r="2.5"/><path d="M6 7.5v9M18 7.5C18 16 6 10 6 16"/>
-                    </svg>
-                    <span>GitHub</span> <small>External</small>
-                </label>
-                <div class="ai-service-info ai-github" id="github-info">
-                    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#github-icon"/></svg>GitHub</strong>
-                    <p>Provides read-only access to code, issues and pull requests so the model can investigate bugs and review proposed changes.</p>
-                    <b>How I Set It Up</b>
-                    <p>I connected LibreChat to GitHub’s hosted MCP server and limited it to read-only access to repositories, issues and pull requests. I set LibreChat to ask each person for their own GitHub access token so the AI can only see what that token allows.</p>
-                </div>
-            </div>
-        </div>
-    </figure>
+        </figure>
 
         <section class="lc-group lc-skills">
             <h4>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5Q7 2 2 5V19Q7 16 12 20Q17 16 22 19V5Q17 2 12 5V20"/></svg>
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path d="M12 5Q7 2 2 5V19Q7 16 12 20Q17 16 22 19V5Q17 2 12 5V20"/>
+                </svg>
                 Skills
             </h4>
             <p>
@@ -218,40 +279,54 @@
                 That way, my AI can look up how to use Blender without having to read
                 through all those instructions every time I ask it a question about calculus.
             </p>
-            <details name="lc-skills" id="skill-research">
+            <details id="skill-research" name="lc-skills">
                 <summary>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <circle cx="10" cy="10" r="7"/>
+                        <path d="m15 15 6 6"/>
+                    </svg>
                     <span>Research</span>
                 </summary>
-                <p>I have my AI check the original sources and cite them alongside its findings. If I’m researching several independent topics, it can split the work between subagents.</p>
+                <p>I have my AI check the original sources and cite them alongside its findings. If I’m researching several independent topics, it can split the work between
+                    subagents.</p>
             </details>
-            <details name="lc-skills" id="skill-latex">
+            <details id="skill-latex" name="lc-skills">
                 <summary>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4H5l8 8-8 8h14v-3"/></svg>
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M19 7V4H5l8 8-8 8h14v-3"/>
+                    </svg>
                     <span>LaTeX</span>
                 </summary>
                 <p>I use this Skill to explain how I want equations, tables and citations laid out. It also tells my AI to check for errors after compiling the PDF.</p>
             </details>
-            <details name="lc-skills" id="skill-office">
+            <details id="skill-office" name="lc-skills">
                 <summary>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 11h18"/></svg>
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 11h18"/>
+                    </svg>
                     <span>Office documents</span>
                 </summary>
-                <p>I have my AI use Python through Run Code to create and edit Office documents. When I give it an existing file, it saves a copy and reopens it to check the changes.</p>
+                <p>I have my AI use Python through Run Code to create and edit Office documents. When I give it an existing file, it saves a copy and reopens it to check the
+                    changes.</p>
             </details>
-            <details name="lc-skills" id="skill-blender">
+            <details id="skill-blender" name="lc-skills">
                 <summary>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/>
+                    </svg>
                     <span>Blender</span>
                 </summary>
                 <p>Once I enable Blender, this Skill tells my AI how to check the model’s scale, materials and textures, then package the objects I asked for into a ZIP.</p>
             </details>
-            <details name="lc-skills" id="skill-downloads">
+            <details id="skill-downloads" name="lc-skills">
                 <summary>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-6-6 6 6 6-6M4 15v6h16v-6"/></svg>
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M12 3v12m-6-6 6 6 6-6M4 15v6h16v-6"/>
+                    </svg>
                     <span>Downloads</span>
                 </summary>
-                <p>To avoid getting two files called <code>document.pdf</code> again, I have my AI give each file a distinct name and check that it’s attached to the chat before exporting the next one.</p>
+                <p>To avoid getting two files called <code>document.pdf</code> again, I have my AI give each file a distinct name and check that it’s attached to the chat before
+                    exporting the next one.</p>
             </details>
         </section>
     </div>
