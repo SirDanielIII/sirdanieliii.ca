@@ -22,13 +22,7 @@
     line-height: 1.4;
     color: var(--muted);
 }
-.message-route svg {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
+.message-route svg { stroke-width: 2.4; }
 .message-route .route-stop { display: grid; align-content: start; justify-items: center; gap: .25rem; }
 .message-route .route-stop svg { width: 3rem; height: 3rem; margin-bottom: .35rem; color: var(--accent); }
 .message-route .route-stop:first-child svg { color: var(--green); }

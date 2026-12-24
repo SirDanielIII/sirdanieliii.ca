@@ -11,8 +11,8 @@
 
     <link as="font" crossorigin href="/fonts/BRLNSR.TTF" rel="preload" type="font/ttf">
     <link as="fetch" crossorigin href="/scripts/list_guides.php" rel="preload">
-    <link href="/guides/_shared/layout.css" rel="stylesheet">
     <link href="/guides/_shared/guide.css" rel="stylesheet">
+    <link rel="stylesheet" href="/guides/_shared/article.css">
     <link href="/guides/documentation/local-ai-infrastructure/index.css" rel="stylesheet">
     <script src="/guides/_shared/guide.js"></script>
     <script src="/guides/_shared/site.js" type="module"></script>
@@ -23,7 +23,7 @@
     <div id="guide-nav">
         <noscript><a href="/guides/">Guides</a></noscript>
     </div>
-    <main>
+    <main class="technical technical-sidebar">
         <header>
             <div>
                 <p class="byline">Updated 23 DECEMBER 2026</p>
@@ -38,7 +38,7 @@
             </a>
         </header>
 
-        <article class="prose ai-guide">
+        <article class="prose disclosures">
             <h2 id="why-local-ai">Why Run Local AI?</h2>
             <p>I use frontier models all the time. They're incredibly smart, ridiculously easy to use, and have made my life a whole lot easier.
                 After relying on them so much, I wanted to see how much of that experience I could recreate on my own hardware.</p>
@@ -120,7 +120,7 @@
                 A larger window lets you work with longer conversations and reference more material at once.
             </p>
 
-            <table aria-label="Hardware and inference settings for each computer">
+            <table class="comparison" aria-label="Hardware and inference settings for each computer">
                 <thead>
                 <tr>
                     <th scope="col">Hardware &amp; software</th>
@@ -207,29 +207,13 @@
                 to 16 tokens at a time for Glimmer to verify in a single pass.
             </p>
 
-            <details class="ai-config">
-                <summary>
-                    <svg aria-hidden="true" viewBox="0 0 24 24">
-                        <path d="M14 2H5v20h14V7l-5-5v5h5M10 12l-2 2 2 2m4-4 2 2-2 2"/>
-                    </svg>
-                    <code>run.bat</code>
-                    <svg aria-hidden="true" class="ai-chevron" viewBox="0 0 24 24">
-                        <path d="m5 9 7 7 7-7"/>
-                    </svg>
-                </summary>
+            <details class="config">
+                <summary><code>run.bat</code></summary>
                 <pre tabindex="0"><code class="language-batch">basalt.exe serve --config basalt_config.json --api-key-file "C:\Tools\basalt\basalt_api_key.txt"</code></pre>
             </details>
 
-            <details class="ai-config">
-                <summary>
-                    <svg aria-hidden="true" viewBox="0 0 24 24">
-                        <path d="M14 2H5v20h14V7l-5-5v5h5M10 12l-2 2 2 2m4-4 2 2-2 2"/>
-                    </svg>
-                    <code>basalt_config.json</code>
-                    <svg aria-hidden="true" class="ai-chevron" viewBox="0 0 24 24">
-                        <path d="m5 9 7 7 7-7"/>
-                    </svg>
-                </summary>
+            <details class="config">
+                <summary><code>basalt_config.json</code></summary>
                 <pre tabindex="0"><code class="language-json">{
   "version": 2,
   "models": [
@@ -376,16 +360,8 @@
                 vision capabilities and Jellyfin's hardware-accelerated video transcoding.
             </p>
 
-            <details class="ai-config">
-                <summary>
-                    <svg aria-hidden="true" viewBox="0 0 24 24">
-                        <path d="M14 2H5v20h14V7l-5-5v5h5M10 12l-2 2 2 2m4-4 2 2-2 2"/>
-                    </svg>
-                    <code>compose-bonsai.yml</code>
-                    <svg aria-hidden="true" class="ai-chevron" viewBox="0 0 24 24">
-                        <path d="m5 9 7 7 7-7"/>
-                    </svg>
-                </summary>
+            <details class="config">
+                <summary><code>compose-bonsai.yml</code></summary>
                 <pre tabindex="0"><code class="language-yaml">name: bonsai
 
 services:
@@ -538,16 +514,8 @@ networks:
                 This way, any chats that were started from my desktop can be picked back up by my homelab without any issues.
             </p>
 
-            <details class="ai-config">
-                <summary>
-                    <svg aria-hidden="true" viewBox="0 0 24 24">
-                        <path d="M14 2H5v20h14V7l-5-5v5h5M10 12l-2 2 2 2m4-4 2 2-2 2"/>
-                    </svg>
-                    <span><code>LiteLLM/config.yaml</code> (excerpt)</span>
-                    <svg aria-hidden="true" class="ai-chevron" viewBox="0 0 24 24">
-                        <path d="m5 9 7 7 7-7"/>
-                    </svg>
-                </summary>
+            <details class="config">
+                <summary><span><code>LiteLLM/config.yaml</code> (excerpt)</span></summary>
                 <pre tabindex="0"><code class="language-yaml">model_list:
   - model_name: SD_NAS-AI-auto
     litellm_params:
@@ -693,16 +661,8 @@ router_settings:
                 I updated the repository. So I kept the original file intact and added the two files highlighted below.
             </p>
 
-            <details class="ai-config">
-                <summary>
-                    <svg aria-hidden="true" viewBox="0 0 24 24">
-                        <path d="M14 2H5v20h14V7l-5-5v5h5M10 12l-2 2 2 2m4-4 2 2-2 2"/>
-                    </svg>
-                    <span>How I Organize My Docker Compose Files</span>
-                    <svg aria-hidden="true" class="ai-chevron" viewBox="0 0 24 24">
-                        <path d="m5 9 7 7 7-7"/>
-                    </svg>
-                </summary>
+            <details class="config">
+                <summary><span>How I Organize My Docker Compose Files</span></summary>
                 <pre class="ai-tree" tabindex="0"><code>SD_NAS-Resources/
 ├── LiteLLM/
 │   └── config.yaml
@@ -729,16 +689,8 @@ router_settings:
                 so its paths and settings still resolve correctly when I launch it from <code>SD_NAS-Resources/</code>.
             </p>
 
-            <details class="ai-config">
-                <summary>
-                    <svg aria-hidden="true" viewBox="0 0 24 24">
-                        <path d="M14 2H5v20h14V7l-5-5v5h5M10 12l-2 2 2 2m4-4 2 2-2 2"/>
-                    </svg>
-                    <code>compose-librechat.yml</code>
-                    <svg aria-hidden="true" class="ai-chevron" viewBox="0 0 24 24">
-                        <path d="m5 9 7 7 7-7"/>
-                    </svg>
-                </summary>
+            <details class="config">
+                <summary><code>compose-librechat.yml</code></summary>
                 <pre tabindex="0"><code class="language-yaml">name: librechat
 
 include:
@@ -760,16 +712,8 @@ include:
                 with Auto, Desktop and Homelab as the default model choices.
             </p>
 
-            <details class="ai-config">
-                <summary>
-                    <svg aria-hidden="true" viewBox="0 0 24 24">
-                        <path d="M14 2H5v20h14V7l-5-5v5h5M10 12l-2 2 2 2m4-4 2 2-2 2"/>
-                    </svg>
-                    <span><code>librechat.yaml</code> (LiteLLM excerpt)</span>
-                    <svg aria-hidden="true" class="ai-chevron" viewBox="0 0 24 24">
-                        <path d="m5 9 7 7 7-7"/>
-                    </svg>
-                </summary>
+            <details class="config">
+                <summary><span><code>librechat.yaml</code> (LiteLLM excerpt)</span></summary>
                 <pre tabindex="0"><code class="language-yaml">endpoints:
   custom:
     - name: LiteLLM
@@ -854,16 +798,8 @@ include:
                 so I can ask it to inspect or edit the file in a later prompt.
             </p>
 
-            <details class="ai-config">
-                <summary>
-                    <svg aria-hidden="true" viewBox="0 0 24 24">
-                        <path d="M14 2H5v20h14V7l-5-5v5h5M10 12l-2 2 2 2m4-4 2 2-2 2"/>
-                    </svg>
-                    <span><code>librechat.yaml</code> (MCP file transfers)</span>
-                    <svg aria-hidden="true" class="ai-chevron" viewBox="0 0 24 24">
-                        <path d="m5 9 7 7 7-7"/>
-                    </svg>
-                </summary>
+            <details class="config">
+                <summary><span><code>librechat.yaml</code> (MCP file transfers)</span></summary>
                 <pre tabindex="0"><code class="language-yaml">mcpSettings:
   # One PDF or ZIP per call, up to 16 MiB.
   fileTransfer:
@@ -899,7 +835,7 @@ mcpServers:
                 that follows the domain name.
             </p>
 
-            <table aria-label="Apache2 routing rules in configuration order" class="ai-http">
+            <table aria-label="Apache2 routing rules in configuration order" class="comparison ai-http">
                 <thead>
                 <tr>
                     <th scope="col">Path</th>
@@ -947,16 +883,8 @@ mcpServers:
                 the base URL and pass my API key in the <code>Authorization</code> header.
             </p>
 
-            <details class="ai-config">
-                <summary>
-                    <svg aria-hidden="true" viewBox="0 0 24 24">
-                        <path d="M14 2H5v20h14V7l-5-5v5h5M10 12l-2 2 2 2m4-4 2 2-2 2"/>
-                    </svg>
-                    <span>Sending a Request with <code>curl</code></span>
-                    <svg aria-hidden="true" class="ai-chevron" viewBox="0 0 24 24">
-                        <path d="m5 9 7 7 7-7"/>
-                    </svg>
-                </summary>
+            <details class="config">
+                <summary><span>Sending a Request with <code>curl</code></span></summary>
                 <pre tabindex="0"><code class="language-bash">curl https://chat.example.com/v1/chat/completions \
   -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
   -H "Content-Type: application/json" \
@@ -968,7 +896,7 @@ mcpServers:
 
             <h2 id="infrastructure-overview">Infrastructure Overview</h2>
 
-            <a data-expand-diagram href="architecture.html" id="architecture">
+            <a data-diagram="architecture" data-expand-diagram href="architecture.html" id="architecture">
                 <span>Open the full diagram</span>
                 <svg aria-hidden="true" fill="none" height="1.1em" stroke="currentColor" stroke-linecap="round"
                      stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="1.1em">

@@ -1,34 +1,7 @@
-/* Match the local AI guide across the article, parts list and standalone diagram. */
-.sd-nas {
-    --pink: light-dark(#b51c54, #ff8ab0);
-    --cyan: light-dark(#11677d, #38c4e7);
-    --violet: light-dark(#705397, #aa9eea);
-    --gold: light-dark(#88601b, #e9c683);
-    --accent: var(--cyan);
-    --panel: color-mix(in srgb, var(--violet) 7%, var(--paper));
-    --line: light-dark(#dad5df, #343039);
-    --ink: light-dark(#232129, #fff);
-}
-.sd-nas .byline { color: var(--pink); }
-.sd-nas p code { color: var(--violet); font-size: .91em; }
-.sd-nas pre {
-    font-size: .91rem;
-    white-space: pre-wrap;
-    border-left: 3px solid var(--violet);
-}
-.mounts {
-    width: 100%;
-    margin-block: 1.5rem;
-    text-align: right;
-    border-collapse: collapse;
-    font-size: 1rem;
-    font-variant-numeric: tabular-nums;
-}
-.mounts caption { caption-side: bottom; text-align: left; color: var(--muted); font-size: .9rem; margin-top: .6rem; }
-.mounts :is(th, td) { padding: .5rem .25rem; border-bottom: 1px solid var(--line); }
-.mounts tr > :first-child { text-align: left; padding-left: 0; }
-.mounts tr > :last-child { padding-right: 0; }
-.sd-nas thead th { color: var(--gold); }
+.technical p code { font-size: .91em; }
+.mounts { margin-block: 1.5rem; font-size: 1rem; }
+.mounts caption { caption-side: bottom; font-size: .9rem; margin-top: .6rem; }
+.mounts :is(th, td) { padding: .5rem .25rem; }
 .mounts code { font-size: .92em; }
 @media (max-width: 540px) {
     .mounts { font-size: clamp(.72rem, 3.4vw, .91rem); line-height: 1.5; }
@@ -73,14 +46,11 @@
     padding-inline: 1rem;
 }
 .pcpp-part-list {
-    width: 100%;
-    border-collapse: collapse;
     font-size: 1rem;
-    font-variant-numeric: tabular-nums;
     line-height: 1.45;
     text-align: left;
 }
-.pcpp-part-list caption { padding-block: 1rem; text-align: left; color: var(--muted); }
+.pcpp-part-list caption { padding-block: 1rem; }
 .pcpp-part-list time { float: right; }
 .pcpp-part-list a { color: var(--accent); text-underline-offset: .2em; }
 .pcpp-part-list tbody a { text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
@@ -113,7 +83,7 @@
 }
 
 /* The branch spans the distance between the centres of the two mirror columns. */
-.sd-nas .pool {
+.prose .pool {
     --gutter: clamp(.75rem, 3vw, 2rem);
     --connector: color-mix(in srgb, var(--muted) 65%, transparent);
     margin: 1.65rem auto;
@@ -209,14 +179,8 @@
 .service-map .models { --branch: var(--violet); }
 .service-map .remote { --branch: light-dark(#99501c, #f7af77); }
 .service-map .host { --branch: light-dark(#126756, #64dbbf); }
-.service-map :is(figcaption, summary) svg, .service-sheet h1 svg {
-    width: 1.5rem;
-    fill: none;
-    stroke: var(--branch, var(--accent));
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
+.service-map :is(figcaption, summary) svg, .service-sheet h1 svg { stroke: var(--branch, var(--accent)); }
+.service-map summary svg { width: 1.5rem; }
 .service-map figcaption {
     display: flex;
     align-items: center;

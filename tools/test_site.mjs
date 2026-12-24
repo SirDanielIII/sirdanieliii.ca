@@ -293,6 +293,27 @@ async function checkPage() {
         history.forward();
         await waitFor(() => find('.ingredients input')?.checked, 'cached ingredients');
         await checkGuideCover();
+        const sheet = name => find('link[href="/guides/_shared/' + name + '.css"]')?.sheet;
+        await setMenu(true);
+        find('#guide-tree a[href="/guides/blog/windows-7-laptop/"]').click();
+        await waitFor(() => find('main .prose') && sheet('article') && !sheet('recipe'), 'blog styles');
+        history.back();
+        await waitFor(() => find('.ingredients input')?.checked && sheet('recipe') && !sheet('article'), 'restored recipe styles');
+        for (const item of document.querySelectorAll('.ingredients li')) {
+            if (item.querySelectorAll('input[type=checkbox]').length !== 1) throw new Error('Missing or repeated ingredient control');
+        }
+    } else if (location.pathname === '/guides/documentation/sd-nas/services.html') {
+        const toggle = find('button[aria-controls="branches"]');
+        await waitFor(() => !toggle.hidden && find('#branches details[open]'), 'expanded service diagram');
+        const source = new DOMParser().parseFromString(await (await fetch('./')).text(), 'text/html');
+        const labels = root => [...root.querySelectorAll('.service-map summary')].map(el => el.textContent.trim());
+        if (JSON.stringify(labels(document)) !== JSON.stringify(labels(source))) {
+            throw new Error('Expanded services must match the guide');
+        }
+        toggle.click();
+        if (find('#branches details[open]')) throw new Error('Collapse all left services open');
+        toggle.click();
+        if (find('#branches details:not([open])')) throw new Error('Expand all left services closed');
     } else if (['/guides/recipes/dads-ribs-and-carrots/', '/guides/documentation/sd-nas/'].includes(location.pathname)) {
         const chapter = location.pathname.includes('/recipes/') ? '#step-1' : '#remote-access';
         await waitFor(() => {
@@ -321,6 +342,9 @@ async function checkPage() {
         arrow.click();
         await waitFor(() => arrow.ariaExpanded === 'false', 'manual collapse of the linked guide');
         if (mobile) menu.click();
+        if (!location.pathname.includes('/recipes/')) {
+            await waitFor(() => find('.parts table tbody tr'), 'saved PC parts table');
+        }
     } else if (location.pathname.startsWith('/guides/documentation/local-ai-infrastructure/')) {
         if (location.pathname.endsWith('/')) await checkGuideCover('photos/rtx-5090.jpg');
         await waitFor(() => find('#architecture button.ai-explore'), 'interactive infrastructure diagram');
@@ -374,7 +398,8 @@ for (const viewport of ['1366x900x1', '390x844x1,mobile,touch']) {
         '/', '/projects/', '/projects/?ref=test&embed=Modern_Pong#games',
         '/projects/?ref=test&embed=Modern_Snek#games', '/projects/?ref=test&embed=Snooze_Lose_Repeat#games',
         '/guides/', '/guides/recipes/dads-ribs-and-carrots/#step-1', '/guides/documentation/sd-nas/#remote-access',
-        '/guides/documentation/local-ai-infrastructure/', '/guides/documentation/local-ai-infrastructure/architecture.html',
+        '/guides/documentation/sd-nas/services.html', '/guides/documentation/local-ai-infrastructure/',
+        '/guides/documentation/local-ai-infrastructure/architecture.html',
         '/merch/', '/missing-test-page/',
     ]) {
         browser('navigate_page', page, '--url', origin + path);

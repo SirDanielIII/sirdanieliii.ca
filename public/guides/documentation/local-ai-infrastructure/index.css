@@ -1,101 +1,38 @@
-/* Match the site palette without changing the shared guide styles. */
-:is(.guide-layout:has(.ai-guide), .service-sheet.ai-guide) {
-    --pink: light-dark(#b51c54, #ff8ab0);
-    --cyan: light-dark(#11677d, #38c4e7);
-    --violet: light-dark(#705397, #aa9eea);
-    --gold: light-dark(#88601b, #e9c683);
-}
-
 @media screen {
-    :is(.guide-layout:has(.ai-guide), .service-sheet.ai-guide) {
-        --ink: light-dark(#232129, #fff);
-        --accent: var(--cyan);
-        --line: light-dark(#dad5df, #343039);
-        --panel: color-mix(in srgb, var(--violet) 7%, var(--paper));
+    .disclosures p a code { color: inherit; }
+}
+@media print {
+    .guide-layout:has(.technical-sidebar), .technical {
+        --ink: inherit;
+        --accent: inherit;
+        --line: inherit;
+        --panel: inherit;
     }
-
-    .ai-guide thead th {
-        color: var(--gold);
-    }
-
-    .guide-layout:has(.ai-guide) .byline {
-        color: var(--pink);
-    }
-
-    .ai-guide pre {
-        border-left: 3px solid var(--violet);
-    }
-
-    .ai-guide p code {
-        color: var(--violet);
-    }
-
-    .ai-guide p a code {
-        color: inherit;
-    }
+    .technical-sidebar .byline { color: var(--accent); }
+    .disclosures p code, .disclosures thead th { color: inherit; }
+    .disclosures pre { border-left: 0; }
 }
-
-.ai-guide pre {
-    font-size: .91rem;
-    line-height: 1.55;
-    white-space: pre-wrap;
-}
-
-.ai-guide .ai-tree {
-    white-space: pre;
-    line-height: 1.4;
-}
-
-.ai-tree strong {
-    color: var(--cyan);
-}
-
-.ai-guide p code {
-    font-size: .92em;
-}
-
-.ai-guide table {
-    width: 100%;
-    border-collapse: collapse;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.45;
-}
-
-.ai-guide :is(th, td) {
-    border-bottom: 1px solid var(--line);
-    padding: .65rem .4rem;
-    text-align: right;
-}
-
-.ai-guide th {
-    color: var(--ink);
-    font-weight: 600;
-}
-
-.ai-guide th:first-child {
-    text-align: left;
-    padding-left: 0;
-}
-
-.ai-guide :is(th, td):last-child {
-    padding-right: 0;
-}
+.disclosures pre { line-height: 1.55; }
+.disclosures .ai-tree { white-space: pre; line-height: 1.4; }
+.ai-tree strong { color: var(--cyan); }
+.comparison { line-height: 1.45; }
+.comparison th { color: var(--ink); font-weight: 600; }
 
 @media (max-width: 540px) {
-    .ai-guide table {
+    .disclosures table {
         font-size: .86rem;
         table-layout: fixed;
     }
 
-    .ai-guide :is(th, td) {
+    .disclosures :is(th, td) {
         padding-inline: .2rem;
     }
 
-    .ai-guide pre {
+    .disclosures pre {
         font-size: .83rem;
     }
 
-    .ai-guide .ai-tree {
+    .disclosures .ai-tree {
         font-size: clamp(.69rem, 3.45vw, .83rem);
         padding: .7rem;
     }
@@ -209,9 +146,6 @@
     flex: none;
     stroke: var(--service);
     stroke-width: 1.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    fill: none;
 }
 
 .ai-features input {
@@ -473,42 +407,6 @@
     }
 }
 
-.ai-routes-list {
-    margin: 1.2rem 0;
-    font-size: 1rem;
-}
-
-.ai-routes-list div {
-    display: grid;
-    grid-template-columns: 6rem 1fr;
-    gap: .6rem;
-    padding: .6rem 0;
-    border-top: 1px solid var(--line);
-}
-
-.ai-routes-list div:last-child {
-    border-bottom: 1px solid var(--line);
-}
-
-.ai-routes-list dt {
-    color: var(--cyan);
-    font-weight: 600;
-}
-
-.ai-routes-list dd {
-    margin: 0;
-}
-
-@media (max-width: 540px) {
-    .ai-routes-list div {
-        grid-template-columns: 4.8rem 1fr;
-    }
-
-    .ai-routes-list {
-        font-size: .92rem;
-    }
-}
-
 .ai-http :is(th, td) {
     text-align: left;
 }
@@ -518,10 +416,6 @@
 }
 
 .ai-http th:first-child {
-    width: 40%;
-}
-
-.ai-http th:first-child:nth-last-child(3) {
     width: 16%;
 }
 
@@ -530,7 +424,7 @@
 }
 
 @media (max-width: 540px) {
-    .ai-http th:first-child:nth-last-child(3) {
+    .ai-http th:first-child {
         width: 24%;
     }
 
@@ -572,12 +466,7 @@
     font-size: clamp(.86rem, 1.8cqi, 1rem);
 }
 
-.ai-network svg, .ai-guide summary svg, .ai-boot li svg {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+.ai-network svg, .disclosures summary svg, .ai-boot li svg {
     flex: none;
 }
 
@@ -1182,97 +1071,6 @@ html:has(.ai-tools-dialog[open]) {
     font-size: clamp(.87rem, 3cqi, 1.35rem);
 }
 
-/* Configuration files and infrastructure notes share the same disclosure controls. */
-.ai-guide details {
-    --gutter: clamp(.75rem, 2.2cqi, 1.25rem);
-    --corner: .75rem;
-    border: 1px solid var(--edge);
-    border-radius: var(--corner);
-}
-
-.ai-guide details + details {
-    margin-top: .75rem;
-}
-
-.ai-guide summary {
-    display: flex;
-    align-items: center;
-    gap: clamp(.65rem, 2cqi, 1rem);
-    padding: 1rem var(--gutter);
-    border-radius: calc(var(--corner) - 1px);
-    background: var(--surface);
-    color: var(--ink);
-    font-weight: 600;
-    line-height: 1.4;
-    text-wrap: balance;
-    list-style: none;
-    cursor: pointer;
-}
-
-.ai-guide summary::-webkit-details-marker {
-    display: none;
-}
-
-.ai-guide summary svg {
-    width: 1.35rem;
-    color: var(--cyan);
-}
-
-.ai-guide summary .ai-chevron {
-    margin-left: auto;
-    stroke-width: 2.2;
-}
-
-.ai-guide summary:hover {
-    background: color-mix(in srgb, var(--cyan) 7%, var(--surface));
-}
-
-.ai-guide summary:focus-visible, .ai-config pre:focus-visible {
-    outline: 2px solid var(--cyan);
-    outline-offset: 2px;
-}
-
-.ai-guide details[open] summary {
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-    border-bottom: 1px solid var(--edge);
-}
-
-.ai-guide details[open] .ai-chevron {
-    transform: rotate(180deg);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .ai-guide .ai-chevron {
-        transition: transform .18s ease;
-    }
-}
-
-.ai-config {
-    --surface: var(--panel);
-    --edge: var(--line);
-}
-
-.ai-config summary code {
-    font-size: clamp(.85rem, 3.8vw, 1rem);
-}
-
-.ai-config pre {
-    margin: 0;
-    padding: 1rem var(--gutter);
-    background: transparent;
-    border: 0;
-    border-radius: 0 0 var(--corner) var(--corner);
-}
-
-@media screen {
-    .ai-config pre {
-        max-height: min(60vh, 32rem);
-        white-space: pre;
-        overflow: auto;
-    }
-}
-
 .ai-flow details p {
     margin: .9rem var(--gutter);
 }
@@ -1438,23 +1236,6 @@ html:has(.ai-tools-dialog[open]) {
         break-inside: avoid;
         print-color-adjust: exact;
     }
-
-    .ai-guide .ai-chevron {
-        display: none;
-    }
-
-    .ai-guide details::details-content {
-        content-visibility: visible;
-    }
-
-    .ai-guide pre, .ai-guide table {
-        break-inside: avoid;
-    }
-
-    .ai-config pre {
-        break-inside: auto;
-        overflow: visible;
-    }
 }
 
 /* Shared LibreChat panels in the article, standalone setup and overview dialog. */
@@ -1502,12 +1283,8 @@ html:has(.ai-tools-dialog[open]) {
 .lc-group svg {
     width: 1.2rem;
     flex: none;
-    fill: none;
     color: var(--tone);
-    stroke: currentColor;
     stroke-width: 1.7;
-    stroke-linejoin: round;
-    stroke-linecap: round;
 }
 
 .lc-group h4 svg {

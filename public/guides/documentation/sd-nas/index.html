@@ -10,8 +10,8 @@
 
     <link rel="preload" href="/fonts/BRLNSR.TTF" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="/scripts/list_guides.php" as="fetch" crossorigin>
-    <link rel="stylesheet" href="/guides/_shared/layout.css">
     <link rel="stylesheet" href="/guides/_shared/guide.css">
+    <link rel="stylesheet" href="/guides/_shared/article.css">
     <link rel="stylesheet" href="/guides/documentation/sd-nas/index.css">
     <script src="/guides/_shared/guide.js"></script>
     <script type="module" src="/guides/_shared/site.js"></script>
@@ -20,7 +20,7 @@
 <div id="site-header"></div>
 <div class="guide-layout">
     <div id="guide-nav"><noscript><a href="/guides/">Guides</a></noscript></div>
-    <main class="sd-nas">
+    <main class="technical">
         <header>
             <div>
                 <p class="byline">Updated <time>2026-12-21</time></p>
@@ -85,7 +85,7 @@
             <h3>Keeping Docker off the root partition</h3>
             <p>Ubuntu boots from a 1 TB WD Black SN750 NVMe SSD. I gave the root filesystem 73 GiB and most of the rest of the drive to <code>/home</code>. The ZFS pool shows up separately, with the bulk of my files in the dataset mounted at <code>/SD_NAS/data</code>.</p>
 
-            <table class="mounts">
+            <table class="comparison mounts">
                 <caption>Disk usage in December 2026. <code>df -h</code> reports binary units, so the 38 TB pool rounds to 35 TiB.</caption>
                 <thead><tr><th scope="col">Mount point</th><th scope="col">Storage</th><th scope="col">Used</th><th scope="col">Available</th></tr></thead>
                 <tbody>

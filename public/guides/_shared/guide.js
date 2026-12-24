@@ -37,25 +37,6 @@ function prepareGuideLinks(container) {
     }
 }
 
-// Inline a table from the guide's own folder. The ordinary link still works offline
-// with a local copy of the guide, or when JavaScript is disabled.
-async function loadGuideTable(link) {
-    const file = link.getAttribute('href');
-    if (!/^[a-z0-9-]+\.html$/.test(file)) return;
-    try {
-        const response = await fetch(link.href, {mode: 'same-origin', redirect: 'error'});
-        if (!response.ok) return;
-        const source = new DOMParser().parseFromString(await response.text(), 'text/html');
-        const table = source.querySelector('table');
-        if (table) {
-            prepareGuideLinks(table);
-            link.replaceWith(table);
-        }
-    } catch {
-        // Keep the link to the saved file if the table could not load.
-    }
-}
-
 // A cached article can be opened more than once. Its controls live with its own DOM.
 const enhanced = new WeakSet();
 function enhanceGuide(main) {
@@ -63,25 +44,16 @@ function enhanceGuide(main) {
     enhanced.add(main);
     prepareGuideLinks(main);
 
-    const diagram = main.querySelector('a[data-expand-diagram], figure.ai-map');
-    if (diagram) {
-        // Capture relative links before the reader can switch to another guide.
+    if (main.querySelector('.ingredients')) {
+        void import('./recipe.js').then(({enableChecklist}) => enableChecklist(main))
+            .catch(() => { /* Ingredients remain a readable list. */ });
+    }
+
+    if (main.querySelector('[data-guide-table], [data-diagram]')) {
+        // Resolve companion pages against this guide even if the reader navigates away.
         const base = document.baseURI;
-        void import('/guides/_shared/diagram.js')
-            .then(({mountDiagram}) => mountDiagram(main, diagram, base))
+        void import('./article.js').then(({enhanceArticle}) => enhanceArticle(main, base, prepareGuideLinks))
             .catch(() => { /* Standalone links remain usable without the enhancements. */ });
-    }
-
-    for (const link of main.querySelectorAll('a[data-guide-table]')) {
-        void loadGuideTable(link);
-    }
-
-    for (const item of main.querySelectorAll('.ingredients li')) {
-        const label = document.createElement('label');
-        const checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        label.append(checkbox, ...item.childNodes);
-        item.append(label);
     }
 }
 document.addEventListener('guide:mount', event => enhanceGuide(event.target));

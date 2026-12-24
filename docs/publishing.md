@@ -20,7 +20,9 @@ Remove `project.json` to unlist a project. Files left on the server are still pu
 
 Search and link previews use the article title and opening paragraph. Previews show the cover photo or the site avatar if there’s no cover. The browser tab still reads “Sir Daniel III”.
 
-For custom documentation styles, put `index.css` beside `index.html` and link it as `/guides/documentation/<slug>/index.css`.
+The templates load [guide.css](../public/guides/_shared/guide.css) for the layout, headings and photos, followed by [recipe.css](../public/guides/_shared/recipe.css) for recipes or [article.css](../public/guides/_shared/article.css) for documentation and blogs. Keep both links in that order. For styles unique to a guide, link its own `index.css` last using an absolute path like `/guides/documentation/<slug>/index.css`.
+
+[guide.js](../public/guides/_shared/guide.js) handles theme and links and loads the optional helpers automatically. Use plain list items in `.ingredients` for the recipe checklist. A link like `<a data-guide-table href="parts.html">View parts</a>` displays the first table from a companion page in the same folder. Keep the link text useful for readers without JavaScript.
 
 Guides sort alphabetically by title. The list crops covers to 3:2. Use `guide-cover-position` (e.g. `50% 25%`) to adjust the crop or `guide-thumbnail` to choose a separate image.
 

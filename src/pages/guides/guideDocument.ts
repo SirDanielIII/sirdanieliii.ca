@@ -57,8 +57,9 @@ export function readGuide(source: Document, path: string) {
         }
         description.content = intro;
     }
+    // Only guide.css stays mounted. Category and local styles travel with the article.
     const linksAndStyles = Array.from(source.head.querySelectorAll(
-        'link[rel="canonical"], style:not([data-styled], [data-vite-dev-id]), link[rel="stylesheet"]:not([href^="/guides/_shared/"])',
+        'link[rel="canonical"], style:not([data-styled], [data-vite-dev-id]), link[rel="stylesheet"]:not([href="/guides/_shared/guide.css"])',
     ));
     return {
         path, main, sections, headNodes: [...metadata, ...linksAndStyles], title, lang: source.documentElement.lang || 'en',

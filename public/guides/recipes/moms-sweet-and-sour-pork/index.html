@@ -10,21 +10,8 @@
 
     <link rel="preload" href="/fonts/BRLNSR.TTF" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="/scripts/list_guides.php" as="fetch" crossorigin>
-    <link rel="stylesheet" href="/guides/_shared/layout.css">
     <link rel="stylesheet" href="/guides/_shared/guide.css">
-    <style>
-        .aromatics-prep dl, .aromatics-prep dd { margin: 0; }
-        .aromatics-prep dt {
-            margin-bottom: .5rem;
-            font: 1.5rem/1.2 BRLNSR, sans-serif;
-            color: var(--ink);
-        }
-        .aromatics-prep dd + dt { margin-top: 1rem; }
-        @media screen and (max-width: 760px) {
-            .aromatics-prep { margin-top: 1rem; }
-            .aromatics-prep .photo { width: min(85%, 20rem); margin: 1rem auto 0; }
-        }
-    </style>
+    <link rel="stylesheet" href="/guides/_shared/recipe.css">
     <script src="/guides/_shared/guide.js"></script>
     <script type="module" src="/guides/_shared/site.js"></script>
 </head>
@@ -33,7 +20,7 @@
 <div class="guide-layout">
     <div id="guide-nav"><noscript><a href="/guides/">Guides</a></noscript></div>
     <main>
-        <header class="recipe-intro">
+        <header>
             <div>
                 <p class="byline">Updated <time>2026-12-20</time></p>
                 <h1>Sweet &amp; Sour Pork Spare Ribs</h1>
@@ -90,7 +77,7 @@
                 <p>After either method, spread the ribs out on paper towels and <strong>pat them dry</strong>.</p>
 
                 <h2 id="step-3">Prepare the aromatics</h2>
-                <div class="prep-step aromatics-prep">
+                <div class="prep-step">
                     <dl>
                         <dt>Ginger</dt>
                         <dd>Use a clean knife and cutting board. Stack a few slices at a time and cut them lengthwise into fine matchsticks.</dd>

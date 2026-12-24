@@ -1,0 +1,97 @@
+/* Google Fonts subset for 🇨🇦 on systems that otherwise display the letters CA. */
+@font-face {
+    font-family: 'Noto Canada Emoji';
+    src: local('Apple Color Emoji'), local('Noto Color Emoji'), url('/fonts/noto-color-emoji-ca.woff2') format('woff2');
+    unicode-range: U+1F1E6, U+1F1E8;
+    font-display: swap;
+}
+
+.subtitle { letter-spacing: .06em; color: var(--accent); font: clamp(1.3rem, 2.5vw, 1.75rem)/1.5 BRLNSR, sans-serif; }
+main:has(> .recipe) header .details { max-width: 60ch; margin-top: .7rem; }
+
+.recipe { display: flow-root; }
+.ingredients {
+    float: right;
+    width: max(15rem, 32%);
+    margin: 0 0 1.5rem clamp(1.6rem, 3vw, 3rem);
+    border: 1px solid var(--line);
+    background: var(--panel);
+    padding: clamp(1.1rem, 2vw, 1.6rem);
+    border-radius: 1rem;
+    font-size: 1rem;
+    line-height: 1.55;
+}
+.ingredients :is(h2, strong) { color: var(--accent); }
+.ingredients ul { list-style: none; padding: 0; margin: .6rem 0 0; }
+.ingredients li { padding: .65rem 0 .65rem 1.95rem; }
+.ingredients li + li { border-top: 1px solid var(--line); }
+.ingredients label { display: block; margin-left: -1.95rem; padding-left: 1.95rem; position: relative; cursor: pointer; }
+.ingredients input { position: absolute; top: .18rem; left: 0; margin: 0; width: 1.15rem; height: 1.15rem; cursor: pointer; }
+.ingredients label:has(:checked) { text-decoration: line-through; opacity: .65; }
+.ingredients .photo { margin-top: 1rem; }
+
+.recipe article h2 { display: flow-root; }
+.recipe article h2 .section-number, .recipe article h2::before { color: var(--accent); }
+.recipe article h3 { margin-top: 1.5rem; }
+.recipe article ul { padding-left: 1.8rem; }
+
+@media screen and (min-width: 761px) {
+    .recipe .prep-step {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) min(38%, 20rem);
+        align-items: center;
+        gap: clamp(1rem, 2vw, 2rem);
+        margin-top: 1rem;
+    }
+    .recipe section.prep-step {
+        grid-template-columns: minmax(0, 1fr) 12rem;
+        row-gap: 1rem;
+    }
+    section.prep-step > h2 { align-self: end; }
+    section.prep-step > div { align-self: start; }
+    section.prep-step > .photo {
+        grid-column: 2;
+        grid-row: 1 / 3;
+    }
+    .prep-step p:first-child { margin-top: 0; }
+    .prep-step p:last-child { margin-bottom: 0; }
+}
+
+.prep-step dl, .prep-step dd { margin: 0; }
+.prep-step dt { margin-bottom: .5rem; font: 1.5rem/1.2 BRLNSR, sans-serif; color: var(--ink); }
+.prep-step dd + dt { margin-top: 1rem; }
+
+@media screen and (max-width: 760px) {
+    .prep-step:has(> dl) { margin-top: 1rem; }
+    .prep-step dl + .photo { width: min(85%, 20rem); margin: 1rem auto 0; }
+}
+@media (max-width: 760px) {
+    .ingredients { float: none; width: 100%; margin: 0 0 2rem; }
+    .prep-step > .portrait { width: min(100%, 14rem); margin-inline: auto; }
+}
+
+.references {
+    --flag: #ff0000;
+    margin-top: 2.5rem;
+    padding: 1.35rem clamp(1rem, 2vw, 1.75rem);
+    background: color-mix(in srgb, var(--flag) 5%, var(--paper));
+    border-left: 4px solid var(--flag);
+    border-radius: .5rem;
+    font-size: .96rem;
+    line-height: 1.6;
+}
+.references h2 { font-family: 'Noto Canada Emoji', BRLNSR, sans-serif; font-size: 1.5rem; color: var(--ink); }
+.references ul { list-style: none; margin: 1rem 0 0; padding: 0; }
+.references li + li { padding-top: .85rem; margin-top: .85rem; border-top: 1px solid color-mix(in srgb, var(--flag) 18%, transparent); }
+.references a { display: block; width: fit-content; margin-top: .3rem; color: light-dark(#a61616, #ff9393); font-weight: 600; }
+.references a[target="_blank"]::after { content: ' ↗'; }
+
+@media print {
+    .recipe { display: block; }
+    .ingredients { float: none; width: 100%; background: none; padding: .7rem; margin: 0 0 1rem; font-size: inherit; }
+    .ingredients ul { columns: 2; }
+    .ingredients li { padding: .2rem 0; }
+    .ingredients label, .ingredients label:has(:checked) { margin: 0; padding: 0; opacity: 1; text-decoration: none; }
+    .references a { color: black; }
+    .references { break-inside: avoid; }
+}

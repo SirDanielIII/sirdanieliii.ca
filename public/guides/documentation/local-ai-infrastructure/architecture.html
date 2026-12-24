@@ -7,18 +7,19 @@
     <link href="/favicon.png" rel="icon" type="image/png">
     <title>SD_NAS AI Infrastructure | Sir Daniel III</title>
     <link href="/guides/_shared/guide.css" rel="stylesheet">
+    <link rel="stylesheet" href="/guides/_shared/article.css">
     <link href="/guides/_shared/diagram.css" rel="stylesheet">
     <link href="index.css" rel="stylesheet">
     <script src="/guides/_shared/guide.js"></script>
 </head>
 <body>
-<main class="ai-guide service-sheet">
+<main class="disclosures technical service-sheet">
     <nav>
         <a href="./#architecture">← Back to guide</a>
         <button aria-controls="architecture" hidden type="button">Collapse all</button>
     </nav>
     <h1>SD_NAS AI Infrastructure</h1>
-    <figure aria-label="Local AI infrastructure and LiteLLM model routes" class="ai-map" id="architecture">
+    <figure aria-label="Local AI infrastructure and LiteLLM model routes" class="ai-map" data-diagram="architecture" id="architecture">
         <div class="ai-flow">
             <div class="ai-network">
                 <div class="ai-clients ai-lanes">
@@ -192,15 +193,12 @@
                 </div>
             </div>
 
-            <details class="ai-boot" id="docker">
+            <details class="ai-boot diagram-notes" id="docker">
                 <summary>
                     <svg aria-hidden="true" viewBox="0 0 24 24">
                         <path d="M12 2v10M6.5 5a9 9 0 1 0 11 0"/>
                     </svg>
                     <span>Startup Order on SD_NAS</span>
-                    <svg aria-hidden="true" class="ai-chevron" viewBox="0 0 24 24">
-                        <path d="m5 9 7 7 7-7"/>
-                    </svg>
                 </summary>
                 <p>
                     I split my AI setup into five parts so I can update them
@@ -264,7 +262,7 @@
                 </p>
             </details>
 
-            <details>
+            <details class="diagram-notes">
                 <summary>
                     <svg aria-hidden="true" viewBox="0 0 24 24">
                         <rect height="6" rx="1.5" width="8" x="8" y="2"/>
@@ -273,9 +271,6 @@
                         <rect height="6" rx="1.5" width="7" x="15.5" y="16"/>
                     </svg>
                     <span>How the Docker Networks Connect</span>
-                    <svg aria-hidden="true" class="ai-chevron" viewBox="0 0 24 24">
-                        <path d="m5 9 7 7 7-7"/>
-                    </svg>
                 </summary>
                 <p>
                     I use Docker networks to choose which programs can talk
