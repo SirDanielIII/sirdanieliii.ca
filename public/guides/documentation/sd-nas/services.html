@@ -11,14 +11,25 @@
 </head>
 <body>
 <main class="technical service-sheet">
-    <nav>
-        <a href="./#services">← Back to guide</a>
-        <button type="button" aria-controls="branches" hidden>Collapse all</button>
-    </nav>
+    <nav><a href="./#services">? Back to guide</a></nav>
     <h1>SD_NAS services</h1>
-    <div id="branches" data-diagram="service-map">
-        <p>The full view needs JavaScript. You can open each branch in <a href="./#services">the guide</a>.</p>
-    </div>
+    <p>SD_NAS does more than store files. I use it for everyday apps, media, game servers and local AI, with most of the web apps managed through Docker Compose.</p>
+    <table class="comparison" id="service-map">
+        <thead>
+            <tr><th scope="col">Service</th><th scope="col" style="text-align: left">What I use it for</th></tr>
+        </thead>
+        <tbody>
+            <tr><th scope="row">Samba &amp; ZFS</th><td style="text-align: left">Network storage for my photos, videos, projects and desktop backups.</td></tr>
+            <tr><th scope="row">Nextcloud AIO</th><td style="text-align: left">File access through a browser over HTTPS, including when I am away from home.</td></tr>
+            <tr><th scope="row">Apache2</th><td style="text-align: left">This website and the virtual hosts and reverse proxies for my other web apps.</td></tr>
+            <tr><th scope="row">Kept &amp; Penpot</th><td style="text-align: left">Self-hosted notes and design tools.</td></tr>
+            <tr><th scope="row">Jellyfin</th><td style="text-align: left">Streaming videos from my media library.</td></tr>
+            <tr><th scope="row">Minecraft</th><td style="text-align: left">Survival worlds and minigames using Paper, NeoForge and the Velocity proxy, so friends can keep playing after I turn off my desktop.</td></tr>
+            <tr><th scope="row">Windows 11 VM</th><td style="text-align: left">VMware Workstation for testing sketchy software and occasionally sailing the seven seas.</td></tr>
+            <tr><th scope="row">Local AI</th><td style="text-align: left">LibreChat, LiteLLM, Bonsai on the Arc B580, Code Interpreter and MCP tools. I cover the setup in <a href="/guides/documentation/local-ai-infrastructure/">my local AI infrastructure article</a>.</td></tr>
+            <tr><th scope="row">Host services</th><td style="text-align: left">UFW, ddclient, Certbot and unattended-upgrades handle the firewall, dynamic DNS, HTTPS certificates and automatic Ubuntu security updates.</td></tr>
+        </tbody>
+    </table>
 </main>
 </body>
 </html>
