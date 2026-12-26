@@ -26,7 +26,7 @@
     <main class="technical technical-sidebar">
         <header>
             <div>
-                <p class="byline">Updated 24 DECEMBER 2026</p>
+                <p class="byline">Updated 26 DECEMBER 2026</p>
                 <h1>How I Built My Local AI Infrastructure</h1>
                 <p class="details">Getting into local AI was a bit intimidating, but one long rabbit hole later, I think I've finally built myself
                     an alternative to ChatGPT that I can be proud of. 😁</p>
@@ -893,6 +893,110 @@ mcpServers:
     "messages": [{"role": "user", "content": "How do I date Sabrina Carpenter?"}]
   }'</code></pre>
             </details>
+
+            <h3 id="librechat-agents">Using LibreChat Agents in Personal Projects</h3>
+
+            <p>
+                One thing I hadn't initially considered was how useful LibreChat could be
+                outside of its own chat interface.
+            </p>
+
+            <p>
+                When I connect a coding agent like JetBrains Junie to LiteLLM, the agent
+                already has its own set of tools for doing things like reading files,
+                executing commands and searching the web. However, if I wanted to write
+                a Python script that asked my AI a question requiring an internet search,
+                simply connecting it to LiteLLM wouldn't be enough, since my LiteLLM
+                endpoint only provides access to the underlying AI models without any
+                of those tools.
+            </p>
+
+            <p>
+                Fortunately, LibreChat has an
+                <a href="https://www.librechat.ai/docs/features/agents_api">Agents API</a>
+                that allows me to expose agents I've created in LibreChat through an
+                OpenAI-compatible API. These agents retain their configured model,
+                instructions and tools, allowing me to use them programmatically from
+                my personal projects.
+            </p>
+
+            <p>
+                For example, I created an agent with web search enabled and gave it
+                instructions to search the internet whenever it needed information
+                beyond its training data. I can now ask it for the latest Intel Arc B580
+                driver from a Python script, and it'll use the same web search
+                infrastructure I already configured for LibreChat to find the answer.
+            </p>
+
+            <p>
+                Since both APIs are OpenAI-compatible, switching between them is pretty
+                straightforward.
+            </p>
+
+            <table class="comparison" aria-label="LiteLLM and LibreChat Agents API comparison">
+                <thead>
+                <tr>
+                    <td></td>
+                    <th scope="col">LiteLLM</th>
+                    <th scope="col">LibreChat Agents</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <th scope="row">Base URL</th>
+                    <td><code>/v1</code></td>
+                    <td><code>/api/agents/v1</code></td>
+                </tr>
+                <tr>
+                    <th scope="row">Authentication</th>
+                    <td>LiteLLM API key</td>
+                    <td>LibreChat Agent API key</td>
+                </tr>
+                <tr>
+                    <th scope="row">Model</th>
+                    <td>Model name</td>
+                    <td>Agent ID</td>
+                </tr>
+                <tr>
+                    <th scope="row">Tool execution</th>
+                    <td>Handled by the application</td>
+                    <td>Handled by LibreChat</td>
+                </tr>
+                <tr>
+                    <th scope="row">What I use it for</th>
+                    <td>Coding agents and direct inference</td>
+                    <td>Personal projects requiring AI tools</td>
+                </tr>
+                </tbody>
+            </table>
+
+            <p>
+                To get an API key, I went to <strong>Settings &rarr; Data Controls &rarr; Agent API Keys</strong>
+                in LibreChat. The Agent ID can be found under <strong>Advanced Settings</strong>
+                in the Agent Builder.
+            </p>
+
+            <details class="config">
+                <summary><span>Sending a Request to a LibreChat Agent with <code>curl</code></span></summary>
+                <pre tabindex="0"><code class="language-bash">curl https://chat.example.com/api/agents/v1/chat/completions \
+  -H "Authorization: Bearer $LIBRECHAT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "agent_abc123",
+    "messages": [{
+      "role": "user",
+      "content": "What is the latest Intel Arc B580 graphics driver? Include a link to the official download page."
+    }],
+    "stream": false
+  }'</code></pre>
+            </details>
+
+            <p>
+                What's particularly nice about this is that if I ever want to change
+                the underlying AI model, modify its instructions or give it access to
+                additional MCP servers, I can do so directly in LibreChat without having
+                to modify any of the applications using it.
+            </p>
 
             <h2 id="infrastructure-overview">Infrastructure Overview</h2>
 
