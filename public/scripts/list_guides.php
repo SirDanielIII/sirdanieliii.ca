@@ -31,9 +31,10 @@ function guideChapters(DOMXPath $xpath): array
     $main = $xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " guide-layout ")]/main')->item(0);
     if (!$main) return [];
     $numbered = !$main->hasAttribute('data-unnumbered');
-    // Only the instructions belong in the recipe chapter list.
+    // Ingredients is a chapter, but only recipe instructions count as steps.
     $recipe = $xpath->query('.//*[contains(concat(" ", normalize-space(@class), " "), " recipe ")]', $main)->item(0);
-    $headings = $recipe ? $xpath->query('.//article//h2', $recipe) : $xpath->query('.//h2', $main);
+    $headings = $recipe ? $xpath->query('.//*[@id="ingredients"]/h2 | .//article//h2', $recipe) : $xpath->query('.//h2', $main);
+    $number = 0;
     foreach ($headings as $heading) {
         $id = $heading->getAttribute('id');
         if ($id === '') $id = $heading->parentNode->getAttribute('id');
@@ -41,7 +42,7 @@ function guideChapters(DOMXPath $xpath): array
         $chapters[] = [
             'id' => $id,
             'title' => trim($heading->textContent),
-            'number' => $numbered ? count($chapters) + 1 : null,
+            'number' => $numbered && !($recipe && $id === 'ingredients') ? ++$number : null,
         ];
     }
     return $chapters;

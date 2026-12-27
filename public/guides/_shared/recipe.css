@@ -9,27 +9,63 @@
 .subtitle { letter-spacing: .06em; color: var(--accent); font: clamp(1.3rem, 2.5vw, 1.75rem)/1.5 BRLNSR, sans-serif; }
 main:has(> .recipe) header .details { max-width: 60ch; margin-top: .7rem; }
 
-.recipe { display: flow-root; }
+.recipe { container-type: inline-size; }
 .ingredients {
-    float: right;
-    width: max(15rem, 32%);
-    margin: 0 0 1.5rem clamp(1.6rem, 3vw, 3rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    margin-bottom: 2rem;
     border: 1px solid var(--line);
     background: var(--panel);
-    padding: clamp(1.1rem, 2vw, 1.6rem);
+    padding: clamp(.95rem, 2.45cqi, 1.65rem);
     border-radius: 1rem;
     font-size: 1rem;
     line-height: 1.55;
 }
 .ingredients :is(h2, strong) { color: var(--accent); }
-.ingredients ul { list-style: none; padding: 0; margin: .6rem 0 0; }
-.ingredients li { padding: .65rem 0 .65rem 1.95rem; }
-.ingredients li + li { border-top: 1px solid var(--line); }
-.ingredients label { display: block; margin-left: -1.95rem; padding-left: 1.95rem; position: relative; cursor: pointer; }
-.ingredients input { position: absolute; top: .18rem; left: 0; margin: 0; width: 1.15rem; height: 1.15rem; cursor: pointer; }
-.ingredients label:has(:checked) { text-decoration: line-through; opacity: .65; }
-.ingredients .photo { margin-top: 1rem; }
+.ingredients strong { white-space: nowrap; }
+.ingredients h2 { align-self: center; }
+.ingredients h2:has(+ p) { align-self: end; }
+.ingredients p { grid-column: 1; margin: .2rem 0 0; color: var(--muted); font-size: .98rem; }
+.ingredients .photo {
+    grid-area: 1 / 2;
+    align-self: center;
+    width: 6.75rem;
+    margin-left: 1.2rem;
+    border-radius: .6rem;
+}
+.ingredients p + .photo { grid-row: 1 / 3; }
+@container (max-width: 38rem) {
+    .ingredients .photo { width: 5.35rem; margin-left: .85rem; }
+}
 
+.ingredients :is(h3, ul) { grid-column: 1 / -1; }
+.ingredients h3 {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    margin: 1.1rem 0 .35rem;
+    font-size: 1.35rem;
+}
+.ingredients h3::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.ingredients ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    column-gap: 2rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.ingredients ul:not(h3 + ul) {
+    margin-top: 1.2rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--line);
+}
+.ingredients li:where(:not(:has(label))), .ingredients label { padding-block: .52rem; }
+.ingredients label { display: block; padding-left: 1.95rem; position: relative; cursor: pointer; }
+.ingredients input { position: absolute; top: .77rem; left: 0; margin: 0; width: 1.15rem; height: 1.15rem; cursor: pointer; }
+.ingredients label:has(:checked) { text-decoration: line-through; opacity: .65; }
+
+.recipe article { border-top: 1px solid var(--line); padding-top: 1.6rem; }
 .recipe article h2 { display: flow-root; }
 .recipe article h2 .section-number, .recipe article h2::before { color: var(--accent); }
 .recipe article h3 { margin-top: 1.5rem; }
@@ -66,7 +102,6 @@ main:has(> .recipe) header .details { max-width: 60ch; margin-top: .7rem; }
     .prep-step dl + .photo { width: min(85%, 20rem); margin: 1rem auto 0; }
 }
 @media (max-width: 760px) {
-    .ingredients { float: none; width: 100%; margin: 0 0 2rem; }
     .prep-step > .portrait { width: min(100%, 14rem); margin-inline: auto; }
 }
 
@@ -87,11 +122,12 @@ main:has(> .recipe) header .details { max-width: 60ch; margin-top: .7rem; }
 .references a[target="_blank"]::after { content: ' ↗'; }
 
 @media print {
-    .recipe { display: block; }
-    .ingredients { float: none; width: 100%; background: none; padding: .7rem; margin: 0 0 1rem; font-size: inherit; }
-    .ingredients ul { columns: 2; }
+    .recipe { container-type: normal; }
+    .ingredients { display: block; background: none; padding: .7rem; margin-bottom: 1rem; font-size: inherit; }
+    .ingredients ul { display: block; columns: 2; }
     .ingredients li { padding: .2rem 0; }
     .ingredients label, .ingredients label:has(:checked) { margin: 0; padding: 0; opacity: 1; text-decoration: none; }
+    .recipe article { border: 0; padding: 0; }
     .references a { color: black; }
     .references { break-inside: avoid; }
 }

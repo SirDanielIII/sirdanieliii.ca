@@ -209,10 +209,13 @@ class RuntimeTests(unittest.TestCase):
         for entry in entries.values():
             self.assertNotIn('tags', entry)
         self.assertEqual(entries['blog']['chapters'], entries['documentation']['chapters'])
-        for category, ids in [('blog', ['background', 'details']), ('recipes', ['step-1', 'step-2'])]:
+        for category, ids, numbers in [
+            ('blog', ['background', 'details'], [1, 2]),
+            ('recipes', ['ingredients', 'step-1', 'step-2'], [None, 1, 2]),
+        ]:
             chapters = entries[category]['chapters']
             self.assertEqual([chapter['id'] for chapter in chapters], ids)
-            self.assertEqual([chapter['number'] for chapter in chapters], [1, 2])
+            self.assertEqual([chapter['number'] for chapter in chapters], numbers)
             self.assertIsNone(entries[category]['cover'])
             self.assertNotIn('photos', entries[category])
             self.assertEqual(json.loads(self.get('list_guides', suffix=f'?photos={category}/example')[2]), [])

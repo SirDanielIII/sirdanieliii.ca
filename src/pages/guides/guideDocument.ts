@@ -7,12 +7,15 @@ function readSections(main: HTMLElement) {
     const sections: GuideChapter[] = [];
     const numbered = !main.hasAttribute('data-unnumbered');
     const recipe = main.querySelector('.recipe');
-    const headings = recipe ? recipe.querySelectorAll<HTMLHeadingElement>('article h2') : main.querySelectorAll('h2');
+    const headings = recipe
+        ? recipe.querySelectorAll<HTMLHeadingElement>('#ingredients > h2, article h2')
+        : main.querySelectorAll('h2');
+    let chapterNumber = 0;
     for (const heading of headings) {
         const id = heading.id || heading.parentElement?.id;
         if (!id) continue;
         const title = heading.textContent.trim();
-        const number = numbered ? sections.length + 1 : null;
+        const number = numbered && !(recipe && id === 'ingredients') ? ++chapterNumber : null;
         if (number !== null) {
             const prefix = heading.ownerDocument.createElement('span');
             prefix.className = 'section-number';

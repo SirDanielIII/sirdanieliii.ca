@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {runInNewContext} from 'node:vm';
+import {parseParts, summarize} from '../public/guides/documentation/sd-nas/pcpartpicker/pcpartpicker-data.js';
+import {mirrorPairs, raidCapacities} from '../public/guides/documentation/sd-nas/storage.js';
 import {categoryDetails, categoryLabel, guideResults, guideSearchText, guideTree, inCategory, revealGuide, toggleGuideBranch} from '../src/pages/guides/guideCatalog.ts';
 import {activeChapter, isCustomGuideScript} from '../src/pages/guides/guideDocument.ts';
 
@@ -49,7 +51,7 @@ test('only external guide links open a new tab, including on a local preview', (
         relList: new Set(),
         removeAttribute(name) { delete this[name]; },
     });
-    const internal = ['services.html', '#services', '/guides/recipes/ribs/#step-1', 'https://sirdanieliii.ca/',
+    const internal = ['services/services.html', '#services', '/guides/recipes/ribs/#step-1', 'https://sirdanieliii.ca/',
         'https://www.sirdanieliii.ca/', 'https://blog.sirdanieliii.ca/'].map(anchor);
     internal[0].target = '_blank';
     const external = ['https://example.org/', 'https://sirdanieliii.ca.example.org/', 'https://notsirdanieliii.ca/'].map(anchor);
@@ -110,6 +112,148 @@ test('the complete infrastructure diagram and LibreChat setup remain reachable w
     assert.ok(toolsLink, 'The tools must remain reachable through a normal link');
     assert.match(toolsLink.replace(/<[^>]+>/g, ' '), /\bExplore tools\b/i);
     assert.match(read('librechat-services.html'), /<section\b[^>]*\blc-skills\b/);
+});
+
+test('SD_NAS embeds the standalone services table and links back to the same chapter', () => {
+    const folder = new URL('../public/guides/documentation/sd-nas/', import.meta.url);
+    const article = readFileSync(new URL('index.html', folder), 'utf8');
+    const services = readFileSync(new URL('services/services.html', folder), 'utf8');
+    assert.match(article, /<a\b[^>]*id="service-map"[^>]*data-guide-table[^>]*href="services\/services\.html"/);
+    assert.doesNotMatch(article, /<table\b[^>]*id="service-map"/);
+    assert.match(services, /<table\b[^>]*id="service-map"/);
+    assert.match(services, /href="\.\.\/#services"/);
+    assert.match(article, /<h2 id="services">/);
+});
+
+test('SD_NAS keeps both replaceable exports separate from the diagram and its archive note', () => {
+    const folder = new URL('../public/guides/documentation/sd-nas/', import.meta.url);
+    const read = file => readFileSync(new URL(file, folder), 'utf8');
+    const diagram = read('pcpartpicker/pcpartpicker-diagram.html');
+    assert.ok(read('index.html').includes('href="pcpartpicker/pcpartpicker-diagram.html"'));
+    assert.match(diagram, /class="parts-caption"[^>]*>[^<]*<time\b/);
+    assert.ok(diagram.includes('https://ca.pcpartpicker.com/user/SirDaniel_da3rd/saved/DWC28d'));
+    for (const build of ['current', 'original']) {
+        const file = 'pcpartpicker-' + build + '-build.html';
+        assert.ok(diagram.includes('href="' + file + '"'));
+        const source = read('pcpartpicker/' + file);
+        assert.match(source, /<table\b[^>]*\bpcpp-part-list\b/);
+        assert.doesNotMatch(source, /<(?:html|head|body|script|style|caption)\b/i);
+    }
+});
+
+// Only the table DOM used by the parts parser is needed in Node.
+function partsTable(rows) {
+    const header = ['Type', 'Item', 'Price'];
+    return {rows: [header, ...rows].map(row => ({
+        closest: selector => row === header && selector === 'thead' ? header : null,
+        getAttribute: () => null,
+        cells: row.map(value => {
+            const [textContent, href] = Array.isArray(value) ? value : [value];
+            return {
+                textContent,
+                getAttribute: () => null,
+                querySelector: selector => selector === 'a[href]' && href
+                    ? {getAttribute: key => key === 'href' ? href : null} : null,
+            };
+        }),
+    }))};
+}
+
+test('SD_NAS mirrors follow the configured products across reordered exports and ignore spare disks', () => {
+    const disk = (id, tb) => ['Storage', [`Drive ${id} ${tb} TB Internal Hard Drive`, `https://ca.pcpartpicker.com/product/${id}/disk`], '$10'];
+    const a = disk('abc', 12);
+    const b = disk('def', 16);
+    const parts = parseParts(partsTable([b, disk('spare', 8), a, b, a])).parts;
+    const pairs = mirrorPairs(parts, ['abc', 'def']);
+    assert.deepEqual(pairs.map(pair => pair.capacity), ['12 TB', '16 TB']);
+    assert.deepEqual(pairs.map(pair => pair.model), ['Drive abc', 'Drive def']);
+    assert.equal(pairs.reduce((sum, pair) => sum + pair.tb, 0), 28);
+    assert.equal(mirrorPairs(parts, ['abc', 'spare']), null);
+    assert.equal(mirrorPairs(parts, ['abc', 'abc']), null);
+    assert.equal(mirrorPairs(parts, ['missing']), null);
+    assert.equal(mirrorPairs(parseParts(partsTable([a, a, a, a])).parts, ['abc', 'abc']).length, 2);
+});
+
+test('RAID example capacities follow the example disk count and size', () => {
+    assert.deepEqual(raidCapacities(6, 8), [['RAID 0', 48], ['RAID 5', 40], ['RAID 6', 32], ['RAID 10', 24]]);
+});
+
+test('PCPartPicker exports count each kit once and sum actual prices across repeated models', () => {
+    const kit = ['Example 32 GB (2 x 16 GB) DDR4-3200 CL16 Memory', 'https://ca.pcpartpicker.com/product/ab12CD/kit'];
+    const {parts, warning} = parseParts(partsTable([
+        ['CPU', 'Example 3.6 GHz 8-Core Processor', '$0.00'],
+        ['Memory', kit, '$100.25'],
+        ['Memory', kit, '$89.75'],
+        ['Storage', 'Example 12 TB 7200 RPM Internal Hard Drive', '$1,099.95'],
+        ['Storage', 'Example 1 TB NVMe Solid State Drive', '$99.05 @ Amazon Canada'],
+        ['', 'Prices include shipping, taxes, rebates, and discounts', ''],
+        ['', 'Total', '$1,389.00'],
+        ['', 'Generated by PCPartPicker', ''],
+    ]));
+    assert.ok(!warning);
+    assert.equal(parts.length, 4);
+    const ram = parts.find(part => part.kind === 'ram');
+    assert.equal(ram.quantity, 2);
+    assert.equal(ram.cost, 19000);
+    const {cores, ramGB, hddTB, total} = summarize(parts);
+    assert.deepEqual({cores, ramGB, hddTB, total}, {cores: 8, ramGB: 64, hddTB: 12, total: 138900});
+});
+
+test('raw PCPartPicker purchases distinguish custom drives, controllers and networking', () => {
+    const {parts, warning} = parseParts(partsTable([
+        ['Custom', 'DVD±RW DL Writer SATA Optical Drive', '\n  Purchased For $0.00\n'],
+        ['Custom', 'PCIe SATA 3.0 Card for Hard Disk Optical Drive SSD', 'Purchased For $50.09'],
+        ['Custom', '8-Port 10G Ethernet Switch, 160Gbps Switching Capacity', 'Purchased For $305.99'],
+        ['Custom', '10Gbps PCIe to RJ45 Network Card', 'Purchased For $70.99'],
+        ['', 'Prices include shipping, taxes, rebates, and discounts', ''],
+        ['', 'Total', '$427.07'],
+        ['', 'Generated by PCPartPicker 2026-12-26 14:14 EST-0500', ''],
+    ]));
+    assert.equal(warning, '');
+    assert.deepEqual(parts.map(part => part.kind), ['optical', 'sata', 'switch', 'nic']);
+    assert.equal(parts[0].cost, 0);
+    assert.equal(summarize(parts).gbps, 10);
+    assert.equal(summarize(parts).total, 42707);
+});
+
+test('onboard Ethernet contributes speed without adding a separate purchase', () => {
+    const {parts} = parseParts(partsTable([
+        ['Motherboard', 'Example ATX Motherboard · Onboard 1 GbE', '$119.99'],
+        ['Network card', '10 GbE PCIe adapter', '$70.99'],
+    ]));
+    const original = summarize(parts.slice(0, 1));
+    assert.equal(original.total, 11999);
+    assert.equal(original.onboardNetwork, true);
+    assert.equal(original.gbps, 1);
+    assert.equal(summarize(parts).onboardNetwork, false);
+    assert.equal(summarize(parts).gbps, 10);
+});
+
+test('custom parts count toward cost, but only adapters determine network speed', () => {
+    const {parts, warning} = parseParts(partsTable([
+        ['Custom', 'Gigabit PCIe network card', '$10.00'],
+        ['Custom', '2.5 GbE PCIe network card', '$20.00'],
+        ['Custom', '8-Port 10G Ethernet Switch', '$90.00'],
+        ['Custom', 'Rack shelf', '$15.00'],
+        ['Total', '$120.00'],
+    ]));
+    assert.ok(warning, 'A stale total should be flagged');
+    assert.equal(summarize(parts).gbps, 2.5);
+    assert.equal(summarize(parts).total, 13500);
+    assert.equal(summarize(parts.filter(part => part.kind !== 'switch')).total, 4500);
+    assert.equal(parts.find(part => part.kind === 'other').name, 'Rack shelf');
+});
+
+test('missing prices and unknown specifications never become zero or a partial total', () => {
+    const {parts, warning} = parseParts(partsTable([
+        ['Storage', '500 GB Hard Drive', '$45.00'],
+        ['Storage', 'Hard Drive', '–'],
+        ['Memory', 'DDR5 kit', '$0.00'],
+    ]));
+    const {total, ramGB, hddTB, driveCount} = summarize(parts);
+    assert.ok(warning);
+    assert.deepEqual({total, ramGB, hddTB, driveCount}, {total: null, ramGB: null, hddTB: null, driveCount: 2});
+    assert.equal(summarize(parts.slice(0, 1)).hddTB, 0.5);
 });
 
 const guide = (category, slug, title) => ({

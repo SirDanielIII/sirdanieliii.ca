@@ -15,6 +15,9 @@ async function checkPage() {
         }
         throw new Error('Timed out waiting for ' + description + ' at ' + location.href);
     };
+    const servicesTableReady = () => find('#service-map tbody tr') &&
+        getComputedStyle(find('#service-map thead th:last-child')).textAlign === 'left' &&
+        getComputedStyle(find('#service-map td')).textAlign === 'left';
     const search = value => {
         const input = find('input[type=search]');
         Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value);
@@ -302,18 +305,26 @@ async function checkPage() {
         for (const item of document.querySelectorAll('.ingredients li')) {
             if (item.querySelectorAll('input[type=checkbox]').length !== 1) throw new Error('Missing or repeated ingredient control');
         }
-    } else if (location.pathname === '/guides/documentation/sd-nas/services.html') {
-        const toggle = find('button[aria-controls="branches"]');
-        await waitFor(() => !toggle.hidden && find('#branches details[open]'), 'expanded service diagram');
-        const source = new DOMParser().parseFromString(await (await fetch('./')).text(), 'text/html');
-        const labels = root => [...root.querySelectorAll('.service-map summary')].map(el => el.textContent.trim());
-        if (JSON.stringify(labels(document)) !== JSON.stringify(labels(source))) {
-            throw new Error('Expanded services must match the guide');
+    } else if (location.pathname === '/guides/documentation/sd-nas/services/services.html') {
+        const back = find('.service-sheet nav a');
+        if (back?.pathname !== '/guides/documentation/sd-nas/' || back.hash !== '#services') {
+            throw new Error('Services must link back to the SD_NAS services chapter');
         }
-        toggle.click();
-        if (find('#branches details[open]')) throw new Error('Collapse all left services open');
-        toggle.click();
-        if (find('#branches details:not([open])')) throw new Error('Expand all left services closed');
+        await waitFor(servicesTableReady, 'left-aligned standalone services table');
+    } else if (location.pathname === '/guides/recipes/moms-dumplings/') {
+        await waitFor(() => find('#guide-tree a[aria-current="location"]')?.hash === '#ingredients' &&
+            find('#ingredients input') && find('#ingredients .photo[aria-haspopup="dialog"]'), 'ingredients chapter');
+        const link = find('#guide-tree a[aria-current="location"]');
+        const first = link.closest('li').nextElementSibling.querySelector('a');
+        if (link.textContent !== 'Ingredients' || first.hash !== '#step-1' || !first.textContent.startsWith('1. ') ||
+            find('#ingredients .section-number') || find('#step-1 .section-number')?.textContent.trim() !== '1.') {
+            throw new Error('Ingredients should precede the first numbered recipe step');
+        }
+        const ingredients = find('#ingredients').getBoundingClientRect();
+        const step = find('#step-1').getBoundingClientRect();
+        if (ingredients.bottom > step.top || Math.abs(ingredients.width - step.width) > 1) {
+            throw new Error('The checklist should span the recipe above the instructions');
+        }
     } else if (['/guides/recipes/dads-ribs-and-carrots/', '/guides/documentation/sd-nas/'].includes(location.pathname)) {
         const chapter = location.pathname.includes('/recipes/') ? '#step-1' : '#remote-access';
         await waitFor(() => {
@@ -344,6 +355,12 @@ async function checkPage() {
         if (mobile) menu.click();
         if (!location.pathname.includes('/recipes/')) {
             await waitFor(() => find('.parts table tbody tr'), 'saved PC parts table');
+            await waitFor(servicesTableReady, 'left-aligned embedded services table');
+            const source = new DOMParser().parseFromString(await (await fetch('services/services.html')).text(), 'text/html');
+            const rows = root => [...root.querySelectorAll('#service-map tbody tr')].map(row => row.textContent.trim());
+            if (JSON.stringify(rows(document)) !== JSON.stringify(rows(source))) {
+                throw new Error('Inline services must match the standalone table');
+            }
         }
     } else if (location.pathname.startsWith('/guides/documentation/local-ai-infrastructure/')) {
         if (location.pathname.endsWith('/')) await checkGuideCover('photos/rtx-5090.jpg');
@@ -397,8 +414,9 @@ for (const viewport of ['1366x900x1', '390x844x1,mobile,touch']) {
     for (const path of [
         '/', '/projects/', '/projects/?ref=test&embed=Modern_Pong#games',
         '/projects/?ref=test&embed=Modern_Snek#games', '/projects/?ref=test&embed=Snooze_Lose_Repeat#games',
-        '/guides/', '/guides/recipes/dads-ribs-and-carrots/#step-1', '/guides/documentation/sd-nas/#remote-access',
-        '/guides/documentation/sd-nas/services.html', '/guides/documentation/local-ai-infrastructure/',
+        '/guides/', '/guides/recipes/moms-dumplings/#ingredients', '/guides/recipes/dads-ribs-and-carrots/#step-1',
+        '/guides/documentation/sd-nas/#remote-access',
+        '/guides/documentation/sd-nas/services/services.html', '/guides/documentation/local-ai-infrastructure/',
         '/guides/documentation/local-ai-infrastructure/architecture.html',
         '/merch/', '/missing-test-page/',
     ]) {

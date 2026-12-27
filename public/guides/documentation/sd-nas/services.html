@@ -3,31 +3,31 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SD_NAS services</title>
     <link rel="stylesheet" href="/guides/_shared/guide.css">
     <link rel="stylesheet" href="/guides/_shared/article.css">
     <link rel="stylesheet" href="/guides/_shared/diagram.css">
-    <link rel="stylesheet" href="index.css">
     <script src="/guides/_shared/guide.js"></script>
 </head>
 <body>
 <main class="technical service-sheet">
-    <nav><a href="./#services">? Back to guide</a></nav>
+    <nav><a href="#services">← Back to SD_NAS</a></nav>
     <h1>SD_NAS services</h1>
     <p>SD_NAS does more than store files. I use it for everyday apps, media, game servers and local AI, with most of the web apps managed through Docker Compose.</p>
-    <table class="comparison" id="service-map">
+    <table class="comparison" id="service-map" style="text-align: left">
         <thead>
-            <tr><th scope="col">Service</th><th scope="col" style="text-align: left">What I use it for</th></tr>
+            <tr><th scope="col">Service</th><th scope="col">What I use it for</th></tr>
         </thead>
         <tbody>
-            <tr><th scope="row">Samba &amp; ZFS</th><td style="text-align: left">Network storage for my photos, videos, projects and desktop backups.</td></tr>
-            <tr><th scope="row">Nextcloud AIO</th><td style="text-align: left">File access through a browser over HTTPS, including when I am away from home.</td></tr>
-            <tr><th scope="row">Apache2</th><td style="text-align: left">This website and the virtual hosts and reverse proxies for my other web apps.</td></tr>
-            <tr><th scope="row">Kept &amp; Penpot</th><td style="text-align: left">Self-hosted notes and design tools.</td></tr>
-            <tr><th scope="row">Jellyfin</th><td style="text-align: left">Streaming videos from my media library.</td></tr>
-            <tr><th scope="row">Minecraft</th><td style="text-align: left">Survival worlds and minigames using Paper, NeoForge and the Velocity proxy, so friends can keep playing after I turn off my desktop.</td></tr>
-            <tr><th scope="row">Windows 11 VM</th><td style="text-align: left">VMware Workstation for testing sketchy software and occasionally sailing the seven seas.</td></tr>
-            <tr><th scope="row">Local AI</th><td style="text-align: left">LibreChat, LiteLLM, Bonsai on the Arc B580, Code Interpreter and MCP tools. I cover the setup in <a href="/guides/documentation/local-ai-infrastructure/">my local AI infrastructure article</a>.</td></tr>
-            <tr><th scope="row">Host services</th><td style="text-align: left">UFW, ddclient, Certbot and unattended-upgrades handle the firewall, dynamic DNS, HTTPS certificates and automatic Ubuntu security updates.</td></tr>
+            <tr><th scope="row">Samba &amp; ZFS</th><td>Network storage for my photos, videos, projects and desktop backups.</td></tr>
+            <tr><th scope="row">Nextcloud AIO</th><td>File access through a browser over HTTPS, including when I am away from home.</td></tr>
+            <tr><th scope="row">Apache2</th><td>This website and the virtual hosts and reverse proxies for my other web apps.</td></tr>
+            <tr><th scope="row">Kept &amp; Penpot</th><td>Self-hosted notes and design tools.</td></tr>
+            <tr><th scope="row">Jellyfin</th><td>Streaming videos from my media library.</td></tr>
+            <tr><th scope="row">Minecraft</th><td>Survival worlds and minigames using Paper, NeoForge and the Velocity proxy, so friends can keep playing after I turn off my desktop.</td></tr>
+            <tr><th scope="row">Windows 11 VM</th><td>VMware Workstation for testing sketchy software and occasionally sailing the seven seas.</td></tr>
+            <tr><th scope="row">Local AI</th><td>LibreChat, LiteLLM, Bonsai on the Arc B580, Code Interpreter and MCP tools. I cover the setup in <a href="/guides/documentation/local-ai-infrastructure">my local AI infrastructure article</a>.</td></tr>
+            <tr><th scope="row">Host services</th><td>UFW, ddclient, Certbot and unattended-upgrades handle the firewall, dynamic DNS, HTTPS certificates and automatic Ubuntu security updates.</td></tr>
         </tbody>
     </table>
 </main>

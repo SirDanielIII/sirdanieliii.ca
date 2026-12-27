@@ -31,6 +31,14 @@
                         Web Chat
                         <span aria-hidden="true" class="ai-wire"></span>
                     </div>
+                    <div class="ai-chat">
+                        <svg aria-hidden="true" viewBox="0 0 36 32">
+                            <rect height="26" rx="3" width="32" x="2" y="2.5"/>
+                            <path d="m8 10 6 5-6 5m10 0h9"/>
+                        </svg>
+                        <span class="ai-extra">Terminal / </span>CLI
+                        <span aria-hidden="true" class="ai-wire"></span>
+                    </div>
                     <div class="ai-api">
                         <svg aria-hidden="true" viewBox="0 0 36 32">
                             <path d="M5 24V5q0-2 2-2h22q2 0 2 2v19M1 24h34l-2 4H3z"/>
@@ -51,27 +59,17 @@
 
                 <div class="ai-host">
                     <div class="ai-edge">
-                        <div>
-                            <svg aria-hidden="true" viewBox="0 0 32 32">
-                                <rect height="11" rx="2" width="28" x="2" y="3"/>
-                                <rect height="11" rx="2" width="28" x="2" y="18"/>
-                                <path d="M7 8.5h.5m4.5 0h.5M20 8.5h5M7 23.5h.5m4.5 0h.5M20 23.5h5"/>
-                            </svg>
-                            <strong>SD_NAS</strong>
-                            <span>Ubuntu · 24/7</span>
-                        </div>
-                        <div>
-                            <svg aria-hidden="true" viewBox="0 0 32 32">
-                                <rect height="16" rx="3" width="22" x="5" y="13"/>
-                                <path d="M9 13v-3a7 7 0 0 1 14 0v3M16 20v3"/>
-                            </svg>
-                            <strong>Apache2</strong>
-                            <span>HTTPS · 443</span>
-                        </div>
+                        <svg aria-hidden="true" viewBox="0 0 32 32">
+                            <rect height="16" rx="3" width="22" x="5" y="13"/>
+                            <path d="M9 13v-3a7 7 0 0 1 14 0v3M16 20v3"/>
+                        </svg>
+                        <strong>Apache2</strong>
+                        <span>HTTPS · 443</span>
                     </div>
 
                     <div class="ai-routes ai-lanes">
                         <div class="ai-wire ai-chat"><code>/</code></div>
+                        <div class="ai-wire ai-chat"><code>/api/agents/v1</code></div>
                         <div class="ai-wire ai-api"><code>/v1</code></div>
                         <div class="ai-wire ai-status"><code>/status/</code></div>
                     </div>
@@ -79,15 +77,35 @@
                     <div class="ai-apps ai-lanes">
                         <div class="ai-chat">
                             <strong>LibreChat</strong>
-                            <span>Frontend</span>
+                            <div class="ai-entry">
+                                <svg aria-hidden="true" viewBox="0 0 24 24">
+                                    <path d="M3 4h18v13H11l-5 4v-4H3zM7 9h10M7 13h6"/>
+                                </svg>
+                                <strong>Web Interface</strong>
+                                <span>Browser chats</span>
+                            </div>
+                            <div class="ai-entry">
+                                <svg aria-hidden="true" viewBox="0 0 24 24">
+                                    <rect x="3" y="6" width="18" height="15" rx="4"/>
+                                    <path d="M12 6V2M1 12v3m22-3v3M8 11v2m8-2v2m-6 4h4"/>
+                                </svg>
+                                <strong>Agents API</strong>
+                                <span>Custom Agents</span>
+                            </div>
                         </div>
                         <span aria-label="LibreChat sends prompts to LiteLLM and receives model replies" class="ai-call ai-chat" role="img"></span>
                         <div class="ai-api">
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <path d="M2 12h5q4 0 4-4V5h10m-4-4 4 4-4 4M7 12q4 0 4 4v3h10m-4-4 4 4-4 4"/>
+                            </svg>
                             <strong>LiteLLM</strong>
-                            <span>Routing</span>
+                            <span>Model routing</span>
                         </div>
                         <span aria-label="The PHP script queries LiteLLM for model availability and context lengths" class="ai-call ai-status" role="img"></span>
                         <div class="ai-status">
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <path d="M1 12h6l3-7 4 14 3-7h6M3 7V2h18v5M3 17v5h18v-5"/>
+                            </svg>
                             <strong>React Website</strong>
                             <span>PHP Script</span>
                         </div>
@@ -133,20 +151,17 @@
                             </svg>
                         </a>
                     </div>
-                    <div aria-label="LiteLLM model names and context windows in LibreChat" class="ai-models ai-lanes" role="group">
+                    <div aria-label="LiteLLM model names and context windows in LibreChat" class="ai-models" role="group">
                         <div class="ai-pc">
-                            <strong>Desktop</strong>
-                            <code>SD_NAS-AI-desktop</code>
+                            <strong title="SD_NAS-AI-desktop">Desktop</strong>
                             <span>1M Context</span>
                         </div>
                         <div class="ai-auto">
-                            <strong>Auto</strong>
-                            <code>SD_NAS-AI-auto</code>
-                            <span>96K Preset</span>
+                            <strong title="SD_NAS-AI-auto">Auto</strong>
+                            <span>96K Context</span>
                         </div>
                         <div class="ai-nas">
-                            <strong>Homelab</strong>
-                            <code>SD_NAS-AI-homelab</code>
+                            <strong title="SD_NAS-AI-homelab">Homelab</strong>
                             <span>96K Context</span>
                         </div>
                     </div>
@@ -325,6 +340,8 @@
         <figcaption>
             My local AI infrastructure, showing the flow of requests between client applications,
             the services hosted on SD_NAS and the two machines responsible for AI inference.
+            Web Chat opens LibreChat's web interface, while my command-line scripts call
+            custom LibreChat agents through <code>/api/agents/v1</code>.
             The dotted line indicates Auto’s preferred route to my desktop, with SD_NAS serving as the fallback.
         </figcaption>
     </figure>

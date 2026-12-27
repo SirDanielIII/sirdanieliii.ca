@@ -22,9 +22,27 @@ Search and link previews use the article title and opening paragraph. Previews s
 
 The templates load [guide.css](../public/guides/_shared/guide.css) for the layout, headings and photos, followed by [recipe.css](../public/guides/_shared/recipe.css) for recipes or [article.css](../public/guides/_shared/article.css) for documentation and blogs. Keep both links in that order. For styles unique to a guide, link its own `index.css` last using an absolute path like `/guides/documentation/<slug>/index.css`.
 
-[guide.js](../public/guides/_shared/guide.js) handles theme and links and loads the optional helpers automatically. Use plain list items in `.ingredients` for the recipe checklist. A link like `<a data-guide-table href="parts.html">View parts</a>` displays the first table from a companion page in the same folder. Keep the link text useful for readers without JavaScript.
+[guide.js](../public/guides/_shared/guide.js) handles theme and links and loads the optional helpers automatically. Use plain list items in `.ingredients` for the recipe checklist. A link like `<a data-guide-table href="services/services.html">View services</a>` displays the first table from a companion page in the guide folder or a subfolder. Keep the link text useful for readers without JavaScript.
 
 Guides sort alphabetically by title. The list crops covers to 3:2. Use `guide-cover-position` (e.g. `50% 25%`) to adjust the crop or `guide-thumbnail` to choose a separate image.
+
+### Update the SD_NAS hardware
+
+Copy the **HTML** export from Canadian PCPartPicker. In [sd-nas/pcpartpicker](../public/guides/documentation/sd-nas/pcpartpicker/), replace the entire contents of [pcpartpicker-current-build.html](../public/guides/documentation/sd-nas/pcpartpicker/pcpartpicker-current-build.html) or [pcpartpicker-original-build.html](../public/guides/documentation/sd-nas/pcpartpicker/pcpartpicker-original-build.html). Paste the whole export, including its link, table, total and footer. Save and refresh section 2. For future parts updates, upload only the file you changed.
+
+Enter purchase prices in CAD before shipping and taxes. The guide checks the item prices against the exported total and ignores the automatic shipping and tax note. The original list was transcribed from the archived screenshot with the corrected onboard Ethernet specification.
+
+[pcpartpicker-diagram.html](../public/guides/documentation/sd-nas/pcpartpicker/pcpartpicker-diagram.html) contains the build date, hand-me-down note and saved changelog link. It also serves as a standalone preview. Check all three views, especially any new custom parts. Unrecognized types appear under Other hardware.
+
+### Update the SD_NAS storage pool
+
+Section 4 reads drive models and capacities from the same current PCPartPicker export as section 2. PCPartPicker doesn't record how ZFS groups the disks. In [index.html](../public/guides/documentation/sd-nas/index.html), keep one entry in `.pool-members` for each mirrored pair. Copy the name from `zpool status` and set `data-product` to the case-sensitive ID after `/product/` in the drive's PCPartPicker link.
+
+When a pair changes, update that entry and the export together. Each entry needs two drives of the matching model. The guide leaves unassigned disks out of the pool and hides the diagram and totals if it can't match a pair. The RAID comparison uses its own example drives, and the dated scrub report is a historical snapshot.
+
+### Update the SD_NAS services
+
+Edit the table in [services/services.html](../public/guides/documentation/sd-nas/services.html) once for both the guide and the standalone page. Keep `id="service-map"` on the table so the link from the guide cover still works.
 
 ## Update the portfolio
 

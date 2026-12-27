@@ -475,17 +475,18 @@
     color: var(--ink);
 }
 
+/* The first two paths share LibreChat. The gaps hold the service arrows. */
 .ai-lanes {
     display: grid;
-    grid-template-columns: 28% 8% 28% 8% 28%;
+    grid-template-columns: 22% 22% 6% 22% 6% 22%;
 }
 
-.ai-lanes > div:nth-child(2) {
-    grid-column: 3;
+.ai-lanes > .ai-api {
+    grid-column: 4;
 }
 
-.ai-lanes > div:last-child {
-    grid-column: 5;
+.ai-lanes > div.ai-status {
+    grid-column: 6;
 }
 
 /* Each HTTPS path keeps its colour through Apache2 to the service it reaches. */
@@ -537,23 +538,14 @@
 .ai-edge {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
+    gap: .55rem;
+    color: var(--cyan);
     padding: .85rem var(--inset);
     margin-inline: calc(-1 * var(--inset));
     border-radius: .85rem;
     background: var(--surface);
     border: 1px solid var(--edge);
-}
-
-.ai-edge > div {
-    display: flex;
-    align-items: center;
-    gap: .55rem;
-    color: var(--violet);
-}
-
-.ai-edge > div + div {
-    color: var(--cyan);
 }
 
 .ai-edge svg {
@@ -632,6 +624,43 @@
     color: var(--wire);
 }
 
+.ai-apps > div.ai-chat {
+    grid-column: span 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(.25rem, 1cqi, .75rem);
+    padding: clamp(.25rem, 1cqi, .75rem);
+}
+
+.ai-apps > .ai-chat > strong {
+    grid-column: 1 / -1;
+}
+
+.ai-entry {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    place-items: center;
+    gap: .2rem;
+    padding: .5rem .1rem;
+    border: 1px solid color-mix(in srgb, var(--wire) 45%, transparent);
+    border-radius: .4rem;
+    background: color-mix(in srgb, var(--wire) 5%, transparent);
+}
+
+.ai-apps svg {
+    color: var(--wire);
+    width: clamp(1.25rem, 3.6cqi, 1.8rem);
+    justify-self: center;
+    margin-bottom: .2rem;
+}
+
+.ai-apps .ai-entry strong {
+    font-size: clamp(.75rem, 2.4cqi, 1.1rem);
+}
+
+.ai-entry span {
+    font-size: clamp(.68rem, 2.1cqi, .9rem);
+}
+
 .ai-call {
     position: relative;
     align-self: center;
@@ -662,7 +691,7 @@
 /* The tool column stays directly under LibreChat. Routes and machines share the rest. */
 .ai-lower {
     display: grid;
-    grid-template-columns: 28% 68%;
+    grid-template-columns: 44% 53%;
     justify-content: space-between;
     margin-inline: var(--inset);
 }
@@ -953,9 +982,9 @@ html:has(.ai-tools-dialog[open]) {
     }
 }
 
-/* LiteLLM is 18 percentage points into the 68% routing column. */
+/* The centre of LiteLLM sits at 61%, 14 points into the routing column. */
 .ai-lower > .ai-split {
-    --stem: calc(100% * 18 / 68);
+    --stem: calc(100% * 14 / 53);
 }
 
 .ai-split {
@@ -1007,11 +1036,9 @@ html:has(.ai-tools-dialog[open]) {
 }
 
 .ai-models {
-    grid-template-columns: 30% 5% 30% 5% 30%;
-}
-
-.ai-models code {
-    font-size: clamp(.76rem, 1.62cqi, .92rem);
+    display: grid;
+    grid-template-columns: repeat(3, 30%);
+    justify-content: space-between;
 }
 
 .ai-models span {
@@ -1102,13 +1129,6 @@ html:has(.ai-tools-dialog[open]) {
     margin-top: .8rem;
 }
 
-@container (max-width: 52rem) {
-    .ai-models code {
-        max-width: 11ch;
-        justify-self: center;
-    }
-}
-
 @container (max-width: 45rem) {
     .ai-flow {
         font-size: .92rem;
@@ -1128,7 +1148,7 @@ html:has(.ai-tools-dialog[open]) {
         font-size: 1.15rem;
     }
 
-    .ai-edge > div {
+    .ai-edge {
         gap: .35rem;
     }
 
@@ -1147,16 +1167,24 @@ html:has(.ai-tools-dialog[open]) {
 }
 
 @container (max-width: 36rem) {
-    .ai-edge > div {
-        display: grid;
-        grid-template-columns: auto 1fr;
-        text-align: left;
-        gap: 0 .4rem;
+    .ai-edge svg {
+        width: 1.45rem;
     }
 
-    .ai-edge svg {
-        grid-row: span 2;
-        width: 1.45rem;
+    .ai-lower {
+        grid-template-columns: 30% 66%;
+    }
+
+    .ai-lower > .ai-split {
+        --stem: calc(100% * 27 / 66);
+    }
+
+    .ai-clients {
+        font-size: clamp(.7rem, 3.2cqi, .86rem);
+    }
+
+    .ai-routes code {
+        font-size: clamp(.63rem, 2.9cqi, .86rem);
     }
 
     .ai-network .ai-extra {
@@ -1180,16 +1208,12 @@ html:has(.ai-tools-dialog[open]) {
     }
 
     .ai-call::before, .ai-call::after {
-        width: 8px;
-        height: 8px;
+        width: 7px;
+        height: 7px;
     }
 
     .ai-call {
-        margin-inline: 4px;
-    }
-
-    .ai-models code {
-        font-size: clamp(.625rem, 2.5cqi, .76rem);
+        margin-inline: 3px;
     }
 
     .ai-models strong {
@@ -1202,10 +1226,6 @@ html:has(.ai-tools-dialog[open]) {
 }
 
 @container (max-width: 29rem) {
-    .ai-models code {
-        min-height: 2lh;
-    }
-
     .ai-models span {
         max-width: 8ch;
         justify-self: center;
@@ -1219,11 +1239,6 @@ html:has(.ai-tools-dialog[open]) {
 
     .ai-network {
         font-size: .79rem;
-    }
-
-    .ai-models code {
-        max-width: 7ch;
-        min-height: 3lh;
     }
 
     .ai-apps strong {

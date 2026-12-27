@@ -46,7 +46,8 @@
     caption { text-align: left; color: var(--muted); }
 }
 
-.comparison :is(th, td) { border-bottom: 1px solid var(--line); padding: .65rem .4rem; text-align: right; }
+.comparison { text-align: right; }
+.comparison :is(th, td) { border-bottom: 1px solid var(--line); padding: .65rem .4rem; text-align: inherit; }
 .comparison th:first-child { text-align: left; padding-left: 0; }
 .comparison :is(th, td):last-child { padding-right: 0; }
 

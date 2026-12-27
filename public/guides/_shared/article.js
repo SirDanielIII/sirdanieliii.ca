@@ -1,6 +1,6 @@
-// Only pull markup from this guide's own folder. Leave the original links on failure.
+// Only load relative HTML files within the guide. Leave the original links on failure.
 async function load(file, base, selector) {
-    if (file !== './' && !/^[a-z0-9-]+\.html$/.test(file)) return;
+    if (!/^(?:[a-z0-9-]+\/)*[a-z0-9-]+\.html$/.test(file)) return;
     try {
         const response = await fetch(new URL(file, base), {mode: 'same-origin', redirect: 'error'});
         if (!response.ok) return;
@@ -24,26 +24,6 @@ function enableToggle(figure, toggle, branches) {
     figure.addEventListener('toggle', updateButton, true);
     toggle.addEventListener('click', () => setOpen(!branches.every(branch => branch.open)));
     toggle.hidden = false;
-}
-
-// Build the wide service view from the branches maintained in the article.
-async function expandServices(main, target, base, prepareLinks) {
-    const source = await load('./', base, 'figure.service-map');
-    if (!source) return;
-    const branches = [...source.querySelectorAll(':scope > details')];
-    if (!branches.length) return;
-    prepareLinks(source);
-    const icon = source.querySelector('figcaption svg');
-    if (icon) main.querySelector('h1').prepend(icon);
-    const left = document.createElement('div');
-    left.className = 'service-map';
-    const right = left.cloneNode();
-    const middle = Math.ceil(branches.length / 2);
-    left.append(...branches.slice(0, middle));
-    right.append(...branches.slice(middle));
-    target.className = 'service-tree';
-    target.replaceChildren(left, right);
-    enableToggle(target, main.querySelector('nav button'), branches);
 }
 
 async function embedDiagram(link, base) {
@@ -77,6 +57,27 @@ async function enhanceArchitecture(main, target, base) {
     if (figure) enableTools(figure, source);
 }
 
+// Both the article and the standalone diagram read exports beside the diagram.
+async function enhanceHardware(main, target, base, prepareLinks) {
+    const file = target.getAttribute('href');
+    const diagram = file ? await load(file, base, '.parts') : target;
+    if (!diagram) return;
+    const page = file ? new URL(file, base) : base;
+    const sources = [...diagram.querySelectorAll('.parts-sources a')];
+    const [{showHardware}, current, original] = await Promise.all([
+        import('../documentation/sd-nas/pcpartpicker/pcpartpicker.js'),
+        ...sources.map(link => load(link.getAttribute('href'), page, 'table.pcpp-part-list')),
+    ]);
+    if (current && original && showHardware(diagram, current, original)) {
+        if (file) target.replaceWith(diagram);
+        prepareLinks(diagram);
+    }
+    if (main.querySelector('.pool-members')) {
+        const {showStorage} = await import('../documentation/sd-nas/storage.js');
+        showStorage(main, current);
+    }
+}
+
 export async function enhanceArticle(main, base, prepareLinks) {
     const tasks = Array.from(main.querySelectorAll('a[data-guide-table]'), async link => {
         const table = await load(link.getAttribute('href'), base, 'table');
@@ -86,7 +87,7 @@ export async function enhanceArticle(main, base, prepareLinks) {
         }
     });
     const target = main.querySelector('[data-diagram]');
-    if (target?.dataset.diagram === 'service-map') tasks.push(expandServices(main, target, base, prepareLinks));
+    if (target?.dataset.diagram === 'hardware') tasks.push(enhanceHardware(main, target, base, prepareLinks));
     if (target?.dataset.diagram === 'architecture') tasks.push(enhanceArchitecture(main, target, base));
     await Promise.all(tasks);
 }
