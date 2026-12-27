@@ -15,178 +15,354 @@
         <a href="../#vpn">← Back to SD_NAS</a>
         <h1>SoftEther Local Bridge on SD_NAS</h1>
         <figure class="arp-wire" id="vpn-bridge" data-diagram="vpn">
-            <figcaption>
-                <strong>Fetching files from SD_NAS</strong>
+            <figcaption>Fetching files from SD_NAS</figcaption>
+
+            <div class="arp-legend">
+                <div class="arp-cards">
+                    <span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#arp-nic"/></svg><code>enp5s0</code> 10 GbE</span>
+                    <span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#arp-nic"/></svg><code>enp7s0</code> 2.5 GbE</span>
+                </div>
                 <div class="arp-key">
                     <span class="arp-request">
-                        <svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 8H38m-6-6 6 6-6 6"/></svg>
+                        <svg aria-hidden="true" viewBox="0 0 30 18"><path d="M2 9H25"/></svg>
                         ARP request
                     </span>
                     <span class="arp-reply">
-                        <svg viewBox="0 0 40 16" aria-hidden="true">
-                            <path class="arp-dashed" d="M2 8H38"/><path d="M8 2 2 8l6 6"/>
-                        </svg>
-                        ARP reply, then files
+                        <svg aria-hidden="true" viewBox="0 0 30 18"><path d="M28 9H5" stroke-dasharray="4 5"/></svg>
+                        ARP reply
                     </span>
-                    <span class="arp-miss">
-                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M2 14 14 2"/></svg>
+                    <span class="arp-file">
+                        <svg aria-hidden="true" viewBox="0 0 30 18">
+                            <rect x="2" y="6" width="6" height="6" rx="1.5"/>
+                            <rect x="12" y="6" width="6" height="6" rx="1.5"/>
+                            <rect x="22" y="6" width="6" height="6" rx="1.5"/>
+                        </svg>
+                        File data
+                    </span>
+                    <span class="arp-fail">
+                        <svg aria-hidden="true" viewBox="0 0 16 16"><use href="#arp-cross"/></svg>
                         No reply
                     </span>
                 </div>
-            </figcaption>
+            </div>
 
-            <!-- Keep shared network hardware available whichever tab is open. -->
-            <svg class="arp-defs" width="0" height="0" aria-hidden="true">
+            <!-- The standalone page, embedded guide and print view share the same drawings. -->
+            <svg class="arp-defs" width="0" height="0" aria-hidden="true" fill="none">
                 <defs>
-                    <g id="arp-vpn">
-                        <rect class="arp-unit" x="1" y="65" width="244" height="242" rx="11"/>
-                        <rect class="arp-unit" x="321" y="65" width="122" height="242" rx="11"/>
-                        <g class="arp-client">
-                            <path d="M92 21V3h29v18M88 21h37l-4 5H92Z"/>
-                            <text x="183" y="21">VPN client</text>
-                        </g>
-                        <path class="arp-tunnel" d="M173 31V103"/>
-                        <text class="arp-via" x="251" y="54">VPN tunnel</text>
-                        <path class="arp-request" d="M163 34V100m-6-6 6 6 6-6"/>
-                        <g class="arp-device">
-                            <path d="M14 75h22v18H14zM14 84h22M18 79.5h3m-3 9h3"/>
-                            <text x="78" y="90">SD_NAS</text>
-                            <path d="M331 77h22v14h-22zM335 84h2m4 0h2m4 0h2"/>
-                            <text x="395" y="90">Switch</text>
-                        </g>
-                        <rect class="arp-port" x="127" y="103" width="92" height="40" rx="7"/>
-                        <text class="arp-nic" x="173" y="129">enp5s0</text>
-                        <rect class="arp-port" x="331" y="103" width="36" height="40" rx="7"/>
-                        <text x="349" y="129">A</text>
-                        <rect class="arp-port" x="331" y="255" width="36" height="40" rx="7"/>
-                        <text x="349" y="281">B</text>
+                    <path id="arp-nic" d="M5 4H19Q21 4 21 6V17H16V20H8V17H3V6Q3 4 5 4Z M6 8V11 M10 8V11 M14 8V11 M18 8V11"/>
+                    <path id="arp-cross" d="M2 2L14 14 M14 2L2 14" stroke-linecap="round"/>
+                    <path id="arp-step" d="M5 5L15 12L5 19Z M19 5V19" fill="currentColor"/>
+                    <path id="arp-tip" d="M3 2L13 7L3 12Z" fill="currentColor" stroke="currentColor"
+                          stroke-width="1.5" stroke-linejoin="round"/>
+                    <marker id="arp-gold-tip" markerWidth="16" markerHeight="14" refX="11" refY="7"
+                            markerUnits="userSpaceOnUse" orient="auto">
+                        <use href="#arp-tip"/>
+                    </marker>
+                    <marker id="arp-green-tip" markerWidth="16" markerHeight="14" refX="11" refY="7"
+                            markerUnits="userSpaceOnUse" orient="auto">
+                        <use href="#arp-tip"/>
+                    </marker>
+                    <g id="arp-hardware">
+                        <rect class="arp-unit" x="1" y="68" width="320" height="321" rx="15"/>
+                        <rect class="arp-unit" x="387" y="68" width="132" height="321" rx="15"/>
+                        <path class="arp-symbol" d="M20 81H34Q36 81 36 83V95Q36 97 34 97H20Q18 97 18 95V83Q18 81 20 81Z
+                                                    M18 89H36 M22 85H24 M22 93H24"/>
+                        <path class="arp-symbol" d="M405 83H421Q423 83 423 85V93Q423 95 421 95H405Q403 95 403 93V85Q403 83 405 83Z
+                                                    M407 89V91 M411 89V91 M415 89V91 M419 89V91"/>
+                        <text x="91" y="96">SD_NAS</text>
+                        <text x="466" y="96">Switch</text>
+                        <text class="arp-tunnel-label" x="290" y="59">VPN tunnel</text>
+                        <path class="arp-tunnel" d="M217 43V111"/>
+                        <path class="arp-cable" d="M268 134H401"/>
                     </g>
-                    <g id="arp-to-softether">
-                        <path class="arp-tunnel" d="M173 144V172Q173 200 145 200H78Q53 200 53 225V260"/>
-                        <path class="arp-request" d="M163 144V172Q163 190 145 190H78Q43 190 43 225V260m-6-6 6 6 6-6"/>
-                        <text x="53" y="281">SoftEther</text>
+                    <g id="arp-client" class="arp-node">
+                        <rect x="143" y="4" width="148" height="38" rx="8"/>
+                        <path class="arp-symbol" d="M156 28V17Q156 15 158 15H172Q174 15 174 17V28Z M154 31H176"/>
+                        <text x="230" y="29">VPN client</text>
                     </g>
-                    <g id="arp-to-client" class="arp-reply">
-                        <path class="arp-dashed" d="M183 101V34"/>
-                        <path d="M177 40l6-6 6 6"/>
+                    <g id="arp-host" class="arp-node">
+                        <rect x="13" y="106" width="116" height="56" rx="8"/>
+                        <text class="arp-ubuntu" x="71" y="131">Ubuntu</text>
+                        <text class="arp-samba" x="71" y="151">Samba</text>
                     </g>
-                    <g id="arp-secondary">
-                        <rect class="arp-port" x="127" y="255" width="92" height="40" rx="7"/>
-                        <text class="arp-nic" x="173" y="281">enp7s0</text>
+                    <g id="arp-primary" class="arp-node">
+                        <rect x="167" y="112" width="100" height="44" rx="8"/>
+                        <text class="arp-name" x="217" y="140">enp5s0</text>
+                    </g>
+                    <g id="arp-secondary" class="arp-node">
+                        <rect x="167" y="322" width="100" height="44" rx="8"/>
+                        <text class="arp-name" x="217" y="350">enp7s0</text>
+                    </g>
+                    <g id="arp-port-a" class="arp-node">
+                        <rect x="402" y="112" width="38" height="44" rx="8"/>
+                        <text x="421" y="140">A</text>
+                    </g>
+                    <g id="arp-port-b" class="arp-node">
+                        <rect x="402" y="322" width="38" height="44" rx="8"/>
+                        <text x="421" y="350">B</text>
+                    </g>
+                    <g id="arp-softether" class="arp-node">
+                        <rect x="-58" y="-20" width="116" height="40" rx="8"/>
+                        <text x="0" y="6">SoftEther</text>
                     </g>
                 </defs>
             </svg>
 
+            <!-- Step durations are in seconds before BASE_SPEED and the reader's speed selection apply. -->
             <div class="arp-panels">
                 <div class="arp-row" id="vpn-one-nic">
-                    <div class="arp-copy">
-                        <h4>Local Bridge <span>(1 NIC)</span></h4>
-                        <strong>
-                            <svg class="arp-miss" viewBox="0 0 24 24" aria-hidden="true">
-                                <circle cx="12" cy="12" r="10"/><path d="M9 9l6 6m0-6-6 6"/>
-                            </svg>
-                            Ubuntu never gets the question
-                        </strong>
-                        <p>SoftEther sends the VPN client's ARP request out through <code>enp5s0</code> to port A.
-                            The switch <a href="https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr2-fwd/cdp-lldp-mac-udld/cdp-lldp-mac-udld-configuration-guide/c-configure-mac.html#:~:text=Broadcast%20frames">skips port A</a>
-                            to avoid sending it straight back to the sender. Port A is the only one connected to SD_NAS.</p>
-                        <p class="arp-transfer"><b>The file transfer never starts.</b> Ubuntu never receives the
-                            request, so it can't reply with its MAC address. Windows has a working VPN tunnel
-                            but can't open the Samba share.</p>
-                    </div>
-                    <svg viewBox="0 0 444 308" role="img" aria-label="The VPN client asks who has the IP address assigned to enp5s0. The tunnel reaches SoftEther through enp5s0 and the request leaves through that same card. The switch skips port A, so Ubuntu cannot reply and the file transfer never starts.">
-                        <use href="#arp-vpn"/>
-                        <use href="#arp-to-softether"/>
-                        <g class="arp-request">
-                            <path d="M98 275H188Q209 275 209 254V146m-6 6 6-6 6 6M220 114H328m-7-6 7 6-7 6"/>
+                    <svg class="arp-map" viewBox="0 0 520 392" role="img" aria-label="The tunnel enters enp5s0. SoftEther sends the request out of the same card to port A. The switch forwards it only to other ports, leaving Ubuntu unable to reply.">
+                        <use href="#arp-hardware"/>
+                        <path class="arp-tunnel" d="M217 157V208Q217 224 201 224H87Q71 224 71 240V323"/>
+                        <g class="arp-request" data-route="tunnel">
+                            <path d="M210 43V103"/>
+                            <path d="M210 157V203Q210 217 196 217H80Q64 217 64 233V315"/>
                         </g>
-                        <g class="arp-miss">
-                            <path d="M330 132H290M260 132H221" stroke-dasharray="3 5"/>
-                            <path d="M268 125l14 14m0-14-14 14"/>
-                            <text x="53" y="121">Ubuntu</text>
-                            <text x="53" y="142">No reply</text>
+                        <g class="arp-request" data-route="send">
+                            <path d="M130 344H242Q254 344 254 330V165"/>
+                            <path d="M268 126H393"/>
+                        </g>
+                        <g class="arp-request" data-route="flood">
+                            <path d="M421 157V216"/>
+                        </g>
+                        <g class="arp-fail" data-route="blocked">
+                            <use href="#arp-cross" x="346" y="142"/>
+                            <text x="354" y="177">No reply</text>
+                        </g>
+                        <use data-node="client" href="#arp-client"/>
+                        <use data-node="host" href="#arp-host"/>
+                        <use data-node="primary" href="#arp-primary"/>
+                        <use data-node="a" href="#arp-port-a"/>
+                        <use data-node="softether" href="#arp-softether" x="71" y="344"/>
+                        <g class="arp-node" data-node="others">
+                            <rect x="398" y="225" width="106" height="56" rx="8"/>
+                            <text x="451" y="250">Other</text>
+                            <text x="451" y="270">LAN ports</text>
                         </g>
                     </svg>
+                    <div class="arp-notes">
+                        <h4>Local Bridge <span>(1 NIC)</span></h4>
+                        <div class="arp-header">
+                            <span>Walkthrough</span>
+                            <button type="button" class="arp-overview">Overview</button>
+                        </div>
+                        <ol class="arp-steps">
+                            <li data-phase="request" data-path="tunnel" data-nodes="client primary softether" data-seconds="5">
+                                <b>Windows asks for a MAC address</b>
+                                <p>Windows needs the MAC address that goes with the IP I use for Samba. It sends an ARP request
+                                    through the VPN tunnel to SoftEther.</p>
+                            </li>
+                            <li data-phase="request" data-path="send" data-nodes="softether primary a" data-seconds="5.8">
+                                <b>SoftEther sends the request out</b>
+                                <p>SoftEther forwards the request to the switch through <code>enp5s0</code>.
+                                    For Ubuntu to answer, that request would have to come back in.</p>
+                            </li>
+                            <li data-phase="request" data-path="flood" data-nodes="a others" data-seconds="6.5">
+                                <b>The switch skips port A</b>
+                                <p>The switch forwards the broadcast to the other LAN ports. It skips A to avoid sending the question
+                                    straight back to the sender.</p>
+                            </li>
+                            <li data-phase="fail" data-path="blocked" data-nodes="a host" data-seconds="5.6">
+                                <b>Ubuntu never gets to answer</b>
+                                <p>Port A is the only way back to SD_NAS. Without an ARP reply, Windows can’t open my Samba share, even
+                                    though the VPN is connected.</p>
+                            </li>
+                        </ol>
+                        <div class="arp-captions" aria-live="polite" aria-atomic="true">
+                            <p>My first setup used the onboard 1 GbE port. Here, <code>enp5s0</code> represents that single
+                                connection. The VPN worked, but Ubuntu never received the ARP request for its own IP.</p>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="arp-row" id="vpn-two-nics">
-                    <div class="arp-copy">
-                        <h4>Local Bridge <span>(2 NICs)</span></h4>
-                        <strong>
-                            <svg class="arp-reply" viewBox="0 0 24 24" aria-hidden="true">
-                                <circle cx="12" cy="12" r="10"/><path d="M7 12l3.5 3.5 6.5-7"/>
-                            </svg>
-                            Ubuntu replies through the switch
-                        </strong>
-                        <p>SoftEther sends the request through <code>enp7s0</code> to port B. The switch can
-                            now forward it through port A to <code>enp5s0</code>. Ubuntu's reply goes from A
-                            back to B, then through SoftEther to the VPN client.</p>
-                        <p class="arp-transfer"><b>Every file crosses the switch.</b> When I open a file, Samba sends
-                            the data out through <code>enp5s0</code>. It comes back into the same server through
-                            <code>enp7s0</code> before SoftEther can send it down the tunnel.</p>
-                    </div>
-                    <svg viewBox="0 0 444 308" role="img" aria-label="Both cards have IP addresses. The VPN client asks about the one on enp5s0. Its request leaves through enp7s0 and crosses from B to A. The ARP reply and subsequent Samba file data leave enp5s0, cross from A to B and return through enp7s0. SoftEther sends them through the tunnel to the client.">
-                        <use href="#arp-vpn"/>
-                        <use href="#arp-to-softether"/>
-                        <use href="#arp-to-client"/>
-                        <use href="#arp-secondary"/>
-                        <g class="arp-request">
-                            <path d="M98 284H124m-6-6 6 6-6 6M220 284H328m-7-6 7 6-7 6"/>
-                            <path d="M368 284H404Q422 284 422 266V132Q422 114 404 114H370m7-6-7 6 7 6"/>
-                            <path d="M330 114H222m7-6-7 6 7 6M126 114H96m6-6-6 6 6 6"/>
+                    <svg class="arp-map" viewBox="0 0 520 392" role="img" aria-label="The VPN enters enp5s0. The request leaves enp7s0 through B and returns through A to enp5s0. The ARP reply and subsequent file data travel from A to B and back through SoftEther to the client.">
+                        <use href="#arp-hardware"/>
+                        <path class="arp-tunnel" d="M217 157V208Q217 224 201 224H87Q71 224 71 240V323"/>
+                        <path class="arp-cable" d="M268 344H401 M130 134H166 M130 344H166"/>
+                        <g class="arp-request" data-route="tunnel">
+                            <path d="M210 43V103"/>
+                            <path d="M210 157V203Q210 217 196 217H80Q64 217 64 233V315"/>
                         </g>
-                        <g class="arp-reply">
-                            <text x="53" y="121">Ubuntu</text>
-                            <text x="53" y="142">Samba</text>
-                            <path class="arp-dashed" d="M96 132H124M220 132H328M368 132H394Q404 132 404 142V256Q404 266 394 266H370M330 266H222M126 266H98"/>
-                            <path d="M118 126l6 6-6 6M321 126l7 6-7 6M377 260l-7 6 7 6M229 260l-7 6 7 6M104 260l-6 6 6 6"/>
-                            <path class="arp-dashed" d="M63 260V225Q63 210 78 210H145Q183 210 183 172V146"/>
-                            <path d="M177 152l6-6 6 6"/>
+                        <g class="arp-request" data-route="send">
+                            <path d="M130 352H158"/>
+                            <path d="M268 352H393"/>
                         </g>
+                        <g class="arp-request" data-route="cross">
+                            <path d="M441 352H478Q493 352 493 337V141Q493 126 478 126H449"/>
+                            <path d="M401 126H276"/>
+                            <path d="M166 126H138"/>
+                        </g>
+                        <g class="arp-reply" data-route="back">
+                            <path d="M130 142H158"/>
+                            <path d="M268 142H393"/>
+                            <path d="M441 142H467Q479 142 479 154V324Q479 336 467 336H449"/>
+                            <path d="M401 336H276"/>
+                            <path d="M166 336H138"/>
+                            <path d="M78 323V244Q78 231 91 231H210Q224 231 224 217V165"/>
+                            <path d="M224 111V51"/>
+                        </g>
+                        <use data-node="client" href="#arp-client"/>
+                        <use data-node="host" href="#arp-host"/>
+                        <use data-node="primary" href="#arp-primary"/>
+                        <use data-node="a" href="#arp-port-a"/>
+                        <use data-node="softether" href="#arp-softether" x="71" y="344"/>
+                        <use data-node="secondary" href="#arp-secondary"/>
+                        <use data-node="b" href="#arp-port-b"/>
                     </svg>
+                    <div class="arp-notes">
+                        <h4>Local Bridge <span>(2 NICs)</span></h4>
+                        <div class="arp-header">
+                            <span>Walkthrough</span>
+                            <button type="button" class="arp-overview">Overview</button>
+                        </div>
+                        <ol class="arp-steps">
+                            <li data-phase="request" data-path="tunnel" data-nodes="client primary softether" data-seconds="5">
+                                <b>Windows asks for the server’s MAC address</b>
+                                <p>The tunnel still enters through <code>enp5s0</code>. Inside it, Windows asks who has the IP address
+                                    I use for Samba.</p>
+                            </li>
+                            <li data-phase="request" data-path="send" data-nodes="softether secondary b" data-seconds="5.3">
+                                <b>The request leaves through enp7s0</b>
+                                <p>Both cards had their own IPs at this point. SoftEther sends the request out through the second card
+                                    to port B.</p>
+                            </li>
+                            <li data-phase="request" data-path="cross" data-nodes="b a primary host" data-seconds="5.2">
+                                <b>The switch can now use port A</b>
+                                <p>This time the switch skips B and forwards a copy through A. Ubuntu receives the question on
+                                    <code>enp5s0</code> and can answer it.</p>
+                            </li>
+                            <li data-phase="reply" data-path="back" data-nodes="host primary a b secondary softether client" data-seconds="7">
+                                <b>Ubuntu sends back its MAC address</b>
+                                <p>The switch learned that the VPN client is behind B. Ubuntu’s reply goes from A to B, through
+                                    <code>enp7s0</code> and back to SoftEther, which sends it through the tunnel.</p>
+                            </li>
+                            <li data-phase="file" data-path="back" data-nodes="host primary a b secondary softether client" data-seconds="6.8">
+                                <b>The file crosses the switch too</b>
+                                <p>When I open a file, Samba’s data leaves through <code>enp5s0</code> and comes back through
+                                    <code>enp7s0</code>. SoftEther then sends it through the VPN tunnel to my laptop.</p>
+                            </li>
+                        </ol>
+                        <div class="arp-captions" aria-live="polite" aria-atomic="true">
+                            <p>I moved SoftEther’s Local Bridge to <code>enp7s0</code> and kept using the address on
+                                <code>enp5s0</code> for Samba. The request could now leave through one cable and come back through the
+                                other.</p>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="arp-row" id="vpn-tap">
-                    <div class="arp-copy">
-                        <h4>Local Bridge <span>(2 NICs + TAP)</span></h4>
-                        <strong>
-                            <svg class="arp-reply" viewBox="0 0 24 24" aria-hidden="true">
-                                <circle cx="12" cy="12" r="10"/><path d="M7 12l3.5 3.5 6.5-7"/>
-                            </svg>
-                            Ubuntu replies through the TAP
-                        </strong>
-                        <p>SoftEther passes the request for <code>192.168.3.100</code> to <code>tap_vpnserver</code>.
-                            Ubuntu receives it on <code>br0</code> and replies through the TAP. A copy of the request
-                            still reaches my LAN through <code>enp7s0</code>.</p>
-                        <p class="arp-transfer"><b>Samba and SoftEther exchange data inside SD_NAS.</b>
-                            The bridge learned from the request that it can reach the client through the TAP.
-                            It passes file data straight to SoftEther that way. Only the encrypted tunnel traffic
-                            needs to leave through <code>enp5s0</code>.</p>
-                    </div>
-                    <svg viewBox="0 0 444 308" role="img" aria-label="The VPN client connects through enp5s0. SoftEther sends the request for 192.168.3.100 through tap_vpnserver to br0. A copy of the request reaches the LAN through enp7s0. Ubuntu’s ARP reply and Samba file data go from br0 to the TAP and SoftEther, bypassing the physical switch on the way to the tunnel.">
-                        <use href="#arp-vpn"/>
-                        <use href="#arp-to-client"/>
-                        <use href="#arp-secondary"/>
-                        <path class="arp-tunnel" d="M173 144V166"/>
-                        <path class="arp-cable" d="M220 123H330"/>
-                        <rect class="arp-port" x="23" y="207" width="60" height="38" rx="6"/>
-                        <text class="arp-nic" x="53" y="232">br0</text>
-                        <rect class="arp-port" x="110" y="207" width="127" height="38" rx="6"/>
-                        <text class="arp-nic" x="173" y="232" textLength="115" lengthAdjust="spacingAndGlyphs">tap_vpnserver</text>
-                        <g class="arp-request">
-                            <text x="173" y="184">SoftEther</text>
-                            <path d="M163 144V165m-6-6 6 6 6-6M163 190V204m-6-6 6 6 6-6"/>
-                            <path d="M109 217H86m6-6-6 6 6 6M43 206V151m-6 6 6-6 6 6"/>
-                            <path d="M53 246V257Q53 275 71 275H124m-6-6 6 6-6 6M220 275H328m-7-6 7 6-7 6"/>
+                    <svg class="arp-map" viewBox="0 0 520 392" role="img" aria-label="The VPN enters enp5s0. SoftEther hands the request to tap_vpnserver and br0. A broadcast copy reaches the LAN. Ubuntu’s reply and Samba’s file data reach SoftEther through the TAP, then leave through the VPN tunnel.">
+                        <use href="#arp-hardware"/>
+                        <path class="arp-tunnel" d="M217 157V186"/>
+                        <path class="arp-cable" d="M268 344H401 M71 163V254 M107 276H136 M217 228V254 M71 298V330Q71 344 85 344H166"/>
+                        <g class="arp-request" data-route="tunnel">
+                            <path d="M210 43V103"/>
+                            <path d="M210 157V178"/>
                         </g>
-                        <g class="arp-reply">
-                            <text x="53" y="121">Ubuntu</text>
-                            <text x="53" y="142">Samba</text>
-                            <path class="arp-dashed" d="M63 151V204M84 235H107M183 205V190M183 165V146"/>
-                            <path d="M57 198l6 6 6-6M101 229l6 6-6 6M177 196l6-6 6 6M177 152l6-6 6 6"/>
+                        <g class="arp-request" data-route="send">
+                            <path d="M210 228V246"/>
+                            <path d="M136 268H115"/>
+                        </g>
+                        <g class="arp-request" data-route="fork">
+                            <g><path d="M64 254V171"/></g>
+                            <g>
+                                <path d="M71 298V330Q71 344 85 344H158"/>
+                                <path d="M268 344H393"/>
+                            </g>
+                        </g>
+                        <g class="arp-reply" data-route="back">
+                            <path d="M78 163V246"/>
+                            <path class="arp-short" d="M107 284H128"/>
+                            <path class="arp-short" d="M224 254V236"/>
+                            <path class="arp-short" d="M224 186V165"/>
+                            <path d="M224 111V51"/>
+                        </g>
+                        <use data-node="client" href="#arp-client"/>
+                        <use data-node="host" href="#arp-host"/>
+                        <use data-node="primary" href="#arp-primary"/>
+                        <use data-node="a" href="#arp-port-a"/>
+                        <use data-node="softether" href="#arp-softether" x="217" y="207"/>
+                        <use data-node="secondary" href="#arp-secondary"/>
+                        <use data-node="b" href="#arp-port-b"/>
+                        <g class="arp-node" data-node="bridge">
+                            <rect x="36" y="255" width="70" height="42" rx="8"/>
+                            <text class="arp-name" x="71" y="282">br0</text>
+                        </g>
+                        <g class="arp-node" data-node="tap">
+                            <rect x="137" y="255" width="160" height="42" rx="8"/>
+                            <text class="arp-name" x="217" y="282">tap_vpnserver</text>
                         </g>
                     </svg>
+                    <div class="arp-notes">
+                        <h4>Local Bridge <span>(2 NICs + TAP)</span></h4>
+                        <div class="arp-header">
+                            <span>Walkthrough</span>
+                            <button type="button" class="arp-overview">Overview</button>
+                        </div>
+                        <ol class="arp-steps">
+                            <li data-phase="request" data-path="tunnel" data-nodes="client primary softether" data-seconds="5.4">
+                                <b>Who has 192.168.3.100?</b>
+                                <p>That’s the address I gave <code>br0</code>. The VPN tunnel still comes in through
+                                    <code>enp5s0</code> and delivers the question to SoftEther.</p>
+                            </li>
+                            <li data-phase="request" data-path="send" data-nodes="softether tap bridge" data-seconds="6.3">
+                                <b>The TAP delivers the request to Linux</b>
+                                <p>SoftEther writes the request to <code>tap_vpnserver</code>. Linux receives it as if it came in over
+                                    a cable. The bridge learns that the VPN client is on the TAP.</p>
+                            </li>
+                            <li data-phase="request" data-path="fork" data-nodes="bridge host secondary b" data-seconds="6.2">
+                                <b>Ubuntu and the LAN both get a copy</b>
+                                <p>The ARP request is a broadcast. The bridge delivers it to Ubuntu and forwards a copy through
+                                    <code>enp7s0</code>. Ubuntu can answer right away.</p>
+                            </li>
+                            <li data-phase="reply" data-path="back" data-nodes="host bridge tap softether primary client" data-seconds="6.4">
+                                <b>Ubuntu replies through the TAP</b>
+                                <p>Ubuntu sends back the MAC address of <code>br0</code>. The bridge remembers where the client is, so
+                                    the reply goes straight to the TAP and back through SoftEther.</p>
+                            </li>
+                            <li data-phase="file" data-path="back" data-nodes="host bridge tap softether primary client" data-seconds="7.2">
+                                <b>The file skips the second cable</b>
+                                <p>When I open a file, <code>br0</code> passes Samba’s data straight to the TAP. SoftEther reads it
+                                    there, encrypts it and sends it through <code>enp5s0</code> to my laptop.</p>
+                            </li>
+                        </ol>
+                        <div class="arp-captions" aria-live="polite" aria-atomic="true">
+                            <p>SoftEther passes the request to <code>tap_vpnserver</code>, a virtual Ethernet card. Ubuntu receives
+                                it on the Linux bridge, <code>br0</code>. Now Samba can send files to SoftEther without a trip through
+                                the physical switch.</p>
+                        </div>
+                    </div>
                 </div>
+            </div>
+
+            <div class="arp-controls">
+                <div class="arp-buttons">
+                    <button type="button" class="arp-play">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path class="arp-start" d="M6 4L19 12L6 20Z" fill="currentColor"/>
+                            <path class="arp-pause" d="M8 6V18 M16 6V18" stroke-width="4"/>
+                            <path class="arp-replay" d="M4 10a8 8 0 1 1 2 8 M4 4V10H10"/>
+                        </svg>
+                        <span>Play</span>
+                    </button>
+                    <button type="button" class="arp-previous" aria-label="Previous step" title="Previous step">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arp-step" transform="translate(24 0) scale(-1 1)"/></svg>
+                    </button>
+                    <button type="button" class="arp-next" aria-label="Next step" title="Next step">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arp-step"/></svg>
+                    </button>
+                </div>
+                <div class="arp-progress" role="group" aria-label="Jump to a step"></div>
+                <span class="arp-count"></span>
+                <!-- Change BASE_SPEED in vpn.js to adjust the pace of every option. -->
+                <select class="arp-speed" aria-label="Playback speed">
+                    <option value="0.75">0.75×</option>
+                    <option value="1" selected>1×</option>
+                    <option value="1.5">1.5×</option>
+                    <option value="2">2×</option>
+                    <option value="3">3×</option>
+                </select>
             </div>
         </figure>
     </main>
