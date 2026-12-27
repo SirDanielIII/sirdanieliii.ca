@@ -125,6 +125,21 @@ test('SD_NAS embeds the standalone services table and links back to the same cha
     assert.match(article, /<h2 id="services">/);
 });
 
+test('SD_NAS keeps all three VPN configurations readable without the tab controls', () => {
+    const folder = new URL('../public/guides/documentation/sd-nas/', import.meta.url);
+    const article = readFileSync(new URL('index.html', folder), 'utf8');
+    const standalone = readFileSync(new URL('vpn/vpn.html', folder), 'utf8');
+    assert.match(article, /<a\b[^>]*data-diagram="vpn"[^>]*href="vpn\/vpn\.html"/);
+    assert.match(standalone, /href="\.\.\/#vpn"/);
+    const figure = standalone.match(/<figure\b[^>]*id="vpn-bridge"[^>]*>[\s\S]*?<\/figure>/)?.[0];
+    assert.ok(figure);
+    assert.equal(figure.match(/<svg\b[^>]*role="img"/g)?.length, 3);
+    assert.doesNotMatch(figure, /<div\b[^>]*class="arp-row"[^>]*\bhidden\b/);
+    for (const [, id] of figure.matchAll(/<use href="#([^"]+)"/g)) {
+        assert.ok(figure.includes('id="' + id + '"'), 'Missing shared diagram element ' + id);
+    }
+});
+
 test('SD_NAS keeps both replaceable exports separate from the diagram and its archive note', () => {
     const folder = new URL('../public/guides/documentation/sd-nas/', import.meta.url);
     const read = file => readFileSync(new URL(file, folder), 'utf8');

@@ -78,6 +78,21 @@ async function enhanceHardware(main, target, base, prepareLinks) {
     }
 }
 
+async function enhanceVpn(target, base, prepareLinks) {
+    const file = target.getAttribute('href');
+    const [figure, {enableVpnTabs}] = await Promise.all([
+        file ? load(file, base, 'figure.arp-wire') : target,
+        import('../documentation/sd-nas/vpn/vpn.js'),
+    ]);
+    if (!figure) return;
+    enableVpnTabs(figure);
+    if (file) {
+        prepareLinks(figure);
+        target.replaceWith(figure);
+        if (location.hash === '#' + figure.id) figure.scrollIntoView();
+    }
+}
+
 export async function enhanceArticle(main, base, prepareLinks) {
     const tasks = Array.from(main.querySelectorAll('a[data-guide-table]'), async link => {
         const table = await load(link.getAttribute('href'), base, 'table');
@@ -86,8 +101,10 @@ export async function enhanceArticle(main, base, prepareLinks) {
             link.replaceWith(table);
         }
     });
-    const target = main.querySelector('[data-diagram]');
-    if (target?.dataset.diagram === 'hardware') tasks.push(enhanceHardware(main, target, base, prepareLinks));
-    if (target?.dataset.diagram === 'architecture') tasks.push(enhanceArchitecture(main, target, base));
+    for (const target of main.querySelectorAll('[data-diagram]')) {
+        if (target.dataset.diagram === 'hardware') tasks.push(enhanceHardware(main, target, base, prepareLinks));
+        if (target.dataset.diagram === 'architecture') tasks.push(enhanceArchitecture(main, target, base));
+        if (target.dataset.diagram === 'vpn') tasks.push(enhanceVpn(target, base, prepareLinks));
+    }
     await Promise.all(tasks);
 }
