@@ -1,0 +1,43 @@
+{
+  "title": "Pomolock-in",
+  "description": "A Pomodoro timer for Chrome that helps you lock in on one task at a time. Break down goals with AI and get a nudge when you look away or visit a distracting site.",
+  "tags": [
+    "Pomodoro Timer",
+    "AI Integration",
+    "Chrome Extension",
+    "Productivity",
+    "React",
+    "JavaScript/TypeScript"
+  ],
+  "actions": {
+    "download": "https://github.com/SirDanielIII/Pomolock-in/releases/latest",
+    "github": "https://github.com/SirDanielIII/Pomolock-in"
+  },
+  "thumbnail": "icon.png",
+  "thumbnailAlt": "A hand-drawn red tomato with a green stem, big black eyes and a tiny smile.",
+  "showThumbnailBackground": false,
+  "version": "2.0.0",
+  "lastUpdated": "2026-12-27",
+  "colors": {
+    "light": {
+      "title": "#B41C28",
+      "version": "#914944",
+      "background": "#FFF5F0",
+      "description": "#3D2828",
+      "accent": "#385F49",
+      "border": "#CE6B66",
+      "tagBackground": "#D9F0E0",
+      "tagText": "#1A4931"
+    },
+    "dark": {
+      "title": "#FF837E",
+      "version": "#E6A79E",
+      "background": "#2A171B",
+      "description": "#F1E3E1",
+      "accent": "#95C7A9",
+      "border": "#BE625F",
+      "tagBackground": "#2A4234",
+      "tagText": "#BFE6CE"
+    }
+  }
+}
