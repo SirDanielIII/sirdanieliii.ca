@@ -9,6 +9,7 @@
     --field: light-dark(#f4f7f8, #101418);
     --quiet: light-dark(#eaf0f4, #252e36);
     --wire: light-dark(#91a5b4, #596b79);
+    --tunnel: light-dark(#e0d8f0, #433957);
     --green: light-dark(#006843, #78edb4);
     --gold: light-dark(#934c00, #ffcc71);
     --red: light-dark(#b32140, #ff99a8);
@@ -69,6 +70,7 @@
 }
 .arp-cards code { font-size: 1.08em; }
 .arp-key svg { color: var(--tint); width: 1.6rem; height: 1rem; stroke-width: 2.4; }
+.arp-key .arp-vpn svg { fill: var(--tunnel); stroke: light-dark(#684294, #d9c5ff); stroke-width: 1.5; }
 .arp-key .arp-file svg { fill: currentColor; stroke: none; }
 .arp-key .arp-fail svg { width: 1rem; }
 
@@ -94,14 +96,13 @@
     font: 630 var(--text-size, 17px) system-ui, sans-serif;
 }
 #arp-hardware text { font-weight: 700; }
-#arp-hardware .arp-tunnel-label { fill: light-dark(#684294, #d9c5ff); font-size: 16px; }
 .arp-symbol, .arp-tunnel, .arp-cable, .arp-map [data-route] path {
     fill: none;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
 .arp-symbol { stroke: var(--node-ink, var(--ink)); stroke-width: 2; }
-.arp-tunnel { stroke: light-dark(#e0d8f0, #433957); stroke-width: 35; stroke-linecap: butt; }
+.arp-tunnel { stroke: var(--tunnel); stroke-width: 35; stroke-linecap: butt; }
 .arp-cable { stroke: var(--wire); stroke-width: 2; }
 .arp-node rect {
     fill: var(--node-bg, var(--field));
@@ -115,7 +116,8 @@
 #arp-gold-tip { color: var(--gold); }
 #arp-green-tip { color: var(--green); }
 .arp-wire .arp-request path { marker-end: url(#arp-gold-tip); }
-.arp-wire .arp-reply path { marker-end: url(#arp-green-tip); }
+.arp-wire :is(.arp-reply, .arp-file) path { marker-end: url(#arp-green-tip); }
+.arp-map [data-route="file"]:not(.arp-trace) { display: none; }
 .arp-map .arp-reply path { stroke-dasharray: 6 6; }
 .arp-map .arp-reply .arp-short { stroke-dasharray: 4 5.5; }
 .arp-map .arp-fail use { stroke: var(--red); stroke-width: 3; fill: none; }
@@ -271,15 +273,17 @@
     .arp-count { min-width: 3.4rem; text-align: center; font-size: .88rem; }
     .arp-controls .arp-speed { padding: .35rem .45rem; border-color: var(--frame); background: var(--field); font-size: .9rem; }
 }
-@container (max-width: 52rem) {
+@container (max-width: 60rem) {
     .arp-legend { gap: .6rem; font-size: .82rem; }
     .arp-legend div { gap: .8rem; }
     .arp-key svg { width: 1.25rem; }
     .arp-legend span { gap: .27rem; }
 }
-@container (max-width: 46rem) {
+@container (max-width: 52rem) {
     .arp-legend { flex-direction: column; }
     .arp-legend div { gap: 1rem; }
+}
+@container (max-width: 46rem) {
     .arp-tabs button { font-size: .9rem; }
     .arp-row { grid-template-columns: minmax(0, 1fr); }
     .arp-map { max-width: 28rem; }
@@ -310,7 +314,8 @@
     .arp-tabs button { font-size: clamp(.7rem, 3.55cqi, .87rem); padding: .53rem 0; }
     .arp-legend { font-size: clamp(.72rem, 3.55cqi, .83rem); padding-block: .7rem; gap: .8rem; }
     .arp-legend div { gap: .35rem; width: 100%; justify-content: space-between; }
-    .arp-key span { flex-direction: column; text-align: center; white-space: normal; line-height: 1.24; text-wrap: balance; }
+    .arp-legend .arp-key { display: grid; grid-template-columns: repeat(5, 1fr); justify-items: center; }
+    .arp-key span { flex-direction: column; width: min-content; text-align: center; white-space: normal; overflow-wrap: normal; line-height: 1.24; }
     .arp-cards svg { width: .95rem; height: .95rem; }
     .arp-wire .arp-cards code { font-size: 1.03em; }
     .arp-map { --text-size: 19px; }
@@ -332,6 +337,7 @@
     .arp-ready .arp-controls { column-gap: .15rem; padding-inline: .45rem; }
 }
 @media print {
+    .arp-map [data-route="file"] { display: none; }
     .arp-row[hidden] { display: grid; }
     .arp-captions p:first-child { display: block; }
     .arp-captions p:not(:first-child) { display: none; }

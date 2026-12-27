@@ -412,14 +412,13 @@ errors: No known data errors</code></pre>
                 at full speed. I figured it was worth a try on Ubuntu.</p>
 
             <p>At the time, SD_NAS only had one network interface card (NIC), a 1G link built into my motherboard.
-                It gets an IP address on <code>192.168.2.0/24</code> through DHCP (my router) and handles my LAN and internet
+                It got an IP address on <code>192.168.2.0/24</code> through DHCP (my router) and handled my LAN and internet
                 traffic, including the VPN tunnel.</p>
 
             <p>I turned off SecureNAT and <a href="https://www.softether.org/4-docs/1-manual/3/3.6">bridged the Virtual Hub</a>
-                directly to my interface. My speeds went up to <strong>30–50 Mbps</strong>, a smaller
-                improvement than I'd hoped for. Then I ran into a much bigger problem: I could still connect to
-                SoftEther and reach my desktop, but my network drive wouldn't open. I'd lost access to the very
-                computer host running the VPN!</p>
+                directly to my interface. An internet speed test over the VPN gave me about <strong>30–50 Mbps</strong>.
+                As for copying files, I couldn't even run that test. I could still connect to SoftEther and reach
+                my desktop, but my network drive wouldn't open. I'd lost access to the very computer running the VPN!</p>
 
             <h4>How could I connect to SoftEther but not Samba?</h4>
             <p>Connecting to SoftEther opened the tunnel, and Windows still had to reach Samba <em>through</em> it.
@@ -434,53 +433,87 @@ errors: No known data errors</code></pre>
                 on the LAN, <em>“Who has this IP address?”</em> Normally, my homelab will answer with its MAC address
                 in an <strong>ARP reply</strong>.</p>
 
-            <p>However, SoftEther took that question out of the tunnel and sent it out through my homelab's Ethernet interface.
-                Therefore, Ubuntu <a href="https://www.softether.org/4-docs/1-manual/3/3.6#:~:text=Limitations%20within%20the%20Linux">never received it as an incoming request</a>,
-                because my switch will forward the request to every other port, but skip the one it came from to avoid repeating the question back to the sender.</p>
+            <p>Here's the issue: What Ubuntu received over the cable was encrypted VPN traffic for SoftEther.
+                By the time SoftEther unpacked the ARP request and sent it out through that same Ethernet interface,
+                it was <em>outgoing</em> traffic as far as Ubuntu was concerned. Ubuntu
+                <a href="https://www.softether.org/4-docs/1-manual/3/3.6#:~:text=Limitations%20within%20the%20Linux">never received it as an incoming request</a>.</p>
 
             <p>As far as my network switch could tell, the device asking and the server with the answer
                 were both behind that one port. That explains why, on Linux, VPN clients can't reach the host through
-                the same Ethernet interface that SoftEther is directly bridged to.
+                the same Ethernet interface that SoftEther is directly bridged to.</p>
 
             <h4>So why did this work on Windows?</h4>
             <p>The exact same situation occurs on Windows. The difference is, Windows can deliver a copy of an outgoing broadcast to itself, a feature Microsoft calls
                 <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/network/looping-back-ndis-packets">NDIS loopback</a>.
-                SoftEther's SeLow driver asks to receive all traffic on the card so it can pick up traffic for VPN clients. In that mode, Windows can hear the
+                SoftEther's <a href="https://github.com/SoftEtherVPN/SoftEtherVPN/blob/master/src/SeLow/SeLow.c">SeLow driver</a>
+                asks to receive all traffic on the card so it can pick up traffic for VPN clients. In that mode, Windows can hear the
                 broadcast the driver sends and answer it without any help from the switch.</p>
 
             <h3>Why I bought a second NIC</h3>
             <p>I figured that if I equipped SD_NAS with <a href="https://forum.softether.org/viewtopic.php?t=6358#p17518">a second port</a>
                 on my switch, the request could leave through one cable and come back through the other. That's when
-                I bought a second NIC. At this point, SD_NAS has two Ethernet interfaces, both with their own IP addresses and internet access.</p>
+                I bought a second NIC. At this point, both Ethernet interfaces had their own IP addresses and internet access.</p>
 
-            <p>In SoftEther's Local Bridge, I updated it to use the new NIC, and kept using the address I already had on my first NIC
-                for Samba. Sure enough, I could finally open my network drive! BUTTTTT... but my files came through at fast <strong>~2-5 Mbps</strong>.</p>
+            <p>I moved SoftEther's Local Bridge to the new NIC and kept using the address on my first NIC
+                for Samba. Sure enough, I could finally open my network drive! But copying files from Samba?
+                A whopping <strong>2–5 Mbps</strong> (and internet speed not far off).</p>
 
             <p>On the SoftEther forums, I found many Linux users who fixed a similar slowdown with a
                 <a href="https://docs.kernel.org/networking/tuntap.html">TAP device</a>. Think of it as a virtual
-                Ethernet card. When SoftEther sends the request to the TAP, Ubuntu receives it as if it had just come in
+                Ethernet interface. When SoftEther sends the request to the TAP, Ubuntu receives it as if it had just come in
                 over a cable. <a href="https://forum.softether.org/viewtopic.php?t=145#p12738">Then, I can use a Linux bridge to keep the rest of my LAN accessible</a>.</p>
 
             <a id="vpn-bridge" data-diagram="vpn" href="vpn/vpn.html">Compare all three SoftEther Local Bridge setups</a>
 
             <h3>How I set up the bridge on SD_NAS</h3>
-            <p>In SoftEther VPN Server Manager, I replaced the direct bridge to <code>enp7s0</code> with
-                <strong>Bridge with New Tap Device</strong> and named it <code>vpnserver</code>.
-                <a href="https://www.softether.org/4-docs/1-manual/3/3.6#:~:text=3.6.9%20Using%20Tap%20Devices">SoftEther adds the prefix</a>,
-                so the interface shows up in Ubuntu as <code>tap_vpnserver</code>.</p>
+            <p>I moved SoftEther's Local Bridge from <code>enp7s0</code> to a TAP device.
+                In VPN Server Manager's <strong>Local Bridge Settings</strong>, I selected my Virtual Hub, <code>SD_NAS-VPN</code>,
+                chose <strong>Bridge with New Tap Device</strong> and named it <code>vpnserver</code>.
+                SoftEther adds <code>tap_</code> to the name, so in Ubuntu it shows up as
+                <a href="https://www.softether.org/4-docs/1-manual/3/3.6#3.6.9_Using_Tap_Devices"><code>tap_vpnserver</code></a>.</p>
 
-            <p>On Ubuntu, I created <code>br0</code>, a <a href="https://docs.kernel.org/networking/bridge.html">software switch</a>
-                with two ports, <code>tap_vpnserver</code> and <code>enp7s0</code>. This is when I stopped using
-                <code>enp7s0</code> as a separate internet connection. I turned off DHCP on that card, gave
-                <code>br0</code> the static address <strong><code>192.168.3.100/24</code></strong> and left
-                <code>enp5s0</code> in charge of the default IPv4 route.</p>
+            <p>That gave Ubuntu a way to receive the ARP request directly. I still wanted to reach my desktop,
+                though, so I created a <a href="https://docs.kernel.org/networking/bridge.html">Linux bridge</a>
+                called <code>br0</code> and connected <code>tap_vpnserver</code> and <code>enp7s0</code> to it.</p>
+
+            <details class="config">
+                <summary>Setting up the Linux bridge by hand</summary>
+                <pre tabindex="0" aria-label="Create the Linux bridge and connect both ports"><code>sudo ip link add name br0 type bridge stp_state 0
+sudo ip link set dev enp7s0 master br0
+sudo ip link set dev tap_vpnserver master br0
+sudo ip address replace 192.168.3.100/24 dev br0
+sudo ip link set dev enp7s0 up
+sudo ip link set dev tap_vpnserver up
+sudo ip link set dev tap_vpnserver promisc on
+sudo ip link set dev br0 up</code></pre>
+            </details>
+
+            <h4>So where does my VPN Client get its IP address?</h4>
+            <p>When I connect, my VPN Client's DHCP request travels through the TAP, across <code>br0</code>
+                and out through <code>enp7s0</code> to my router. My router then
+                <a href="https://www.softether.org/4-docs/1-manual/A/10.4#:~:text=If%20the%20remote%20LAN%20already%20has%20a%20DHCP%20server">gives my VPN adapter an address</a>
+                on <code>192.168.2.0/24</code>, just like any other device on my LAN.
+                Turning off DHCP on <code>enp7s0</code> only stops Ubuntu from requesting an address for that interface.</p>
+
+            <p>The <code>192.168.3.100/24</code> in my commands is the static address I gave <code>br0</code>.
+                I still access Samba through the LAN address on <code>enp5s0</code>.
+                By default, <a href="https://docs.kernel.org/networking/ip-sysctl.html#:~:text=reply%20for%20any%20local%20target%20IP%20address">Ubuntu can answer an ARP request</a>
+                for that address even if it comes in through <code>br0</code>. Depending on the route Ubuntu takes
+                back to my VPN Client, the file itself may still travel through my switch.</p>
+
+            <h3>Making it survive a reboot</h3>
+            <p>The changes I made with the <code>ip</code> commands above don't survive a reboot.
+                So I configured Netplan to recreate <code>br0</code>, assign it <code>192.168.3.100/24</code>
+                and attach <code>enp7s0</code> whenever SD_NAS starts up.</p>
+
+            <p>Since <code>tap_vpnserver</code> only appears once SoftEther starts,
+                <a href="#startup-vpn">my boot script</a> takes care of connecting it to <code>br0</code>.</p>
 
             <details class="config">
                 <summary>My Netplan configuration</summary>
                 <div class="config-note">
                     <p>I saved this <a href="https://netplan.readthedocs.io/en/stable/netplan-yaml/">configuration</a>
-                        in <code>/etc/netplan/<wbr>netplan_softether.yaml</code>. I've left out the comments here.
-                        I disabled Spanning Tree (<code>stp</code>) because there's no loop in this setup.</p>
+                        in <code>/etc/netplan/<wbr>netplan_softether.yaml</code>. Notice how only <code>enp7s0</code> appears under <code>br0</code>.</p>
                     <pre tabindex="0" aria-label="Complete Netplan configuration for the primary NIC and SoftEther bridge"><code>network:
   version: 2
   renderer: NetworkManager
@@ -506,47 +539,22 @@ errors: No known data errors</code></pre>
         stp: false</code></pre>
                     <p>Running <a href="https://netplan.readthedocs.io/en/stable/netplan-apply/"><code>sudo netplan apply</code></a>
                         applies these settings through <a href="https://networkmanager.dev/docs/api/latest/NetworkManager.html">NetworkManager</a>.
-                        On <code>enp5s0</code>, <code>use-routes: true</code> accepts the routes supplied by DHCP, including
-                        my default IPv4 route. The metric of <code>100</code> gives them priority over otherwise equivalent
-                        routes with a higher metric. Turning off DHCPv6 still allows other forms of IPv6 configuration.</p>
+                        On <code>enp5s0</code>, <code>use-routes: true</code> allows Ubuntu to accept the routes supplied
+                        by my router through DHCP, while <code>route-metric: 100</code> gives them priority over equivalent
+                        routes with a higher metric. Note that disabling DHCPv6 doesn't disable IPv6 entirely.</p>
                 </div>
             </details>
 
-            <details class="config">
-                <summary>What the Linux bridge commands do</summary>
-                <div class="config-note">
-                    <p>These <a href="https://man7.org/linux/man-pages/man8/ip-link.8.html">commands</a> show how to
-                        build the bridge by hand. They assume the old connection on <code>enp7s0</code> has already
-                        been deactivated and SoftEther has created the TAP. Skip this block if Netplan has already
-                        created <code>br0</code>.</p>
-                    <pre tabindex="0" aria-label="Linux bridge commands for a prepared secondary NIC"><code>sudo ip link add name br0 type bridge stp_state 0
-sudo ip link set dev enp7s0 master br0
-sudo ip link set dev tap_vpnserver master br0
-sudo ip address replace 192.168.3.100/24 dev br0
-sudo ip link set dev enp7s0 up
-sudo ip link set dev tap_vpnserver up
-sudo ip link set dev tap_vpnserver promisc on
-sudo ip link set dev br0 up</code></pre>
-                    <p>The two <code>master br0</code> commands connect the ports to the bridge.
-                        <code>stp_state 0</code> corresponds to <code>stp: false</code> in Netplan.
-                        <code>promisc on</code> lets the TAP receive traffic addressed to other devices.</p>
-                </div>
-            </details>
+            <aside class="nas-note">
+                <strong>Does <code>br0</code> even need an IP address?</strong>
+                <p>Technically, <code>br0</code> <a href="https://docs.kernel.org/networking/bridge.html#is-it-l3-protocol-independent">doesn't need an IP address to forward traffic</a>
+                    between the TAP and my LAN, but... if it ain't broke, don't fix it.</p>
+            </aside>
 
-            <p>For the TAP diagram to work as shown, the VPN client needs its own address on <code>192.168.3.0/24</code>.
-                The bridge doesn't hand out addresses or route between that subnet and <code>192.168.2.0/24</code>.
-                If the client goes through a router, it
-                <a href="https://www.rfc-editor.org/rfc/rfc826.html">looks up the router's MAC address</a> instead,
-                and both sides need a route to each other.</p>
+            <p>After all that, I finally have a VPN that runs at full speed! I can get back on my LAN from
+                anywhere in the world, open my network drive in File Explorer, use RustDesk to perform maintenance, and even print
+                something at home. Best of all, the VPN is so fast, I can stream games from my desktop to my laptop too!</p>
 
-            <h3>Making it survive a reboot</h3>
-            <p>There's a reason only <code>enp7s0</code> appears under <code>br0</code> in Netplan.
-                The TAP doesn't exist until SoftEther starts. So <a href="#startup">my boot script</a> starts
-                SoftEther, <a href="https://forum.softether.org/viewtopic.php?t=66764#p93479">waits for the TAP to appear</a>,
-                attaches it to <code>br0</code>, brings it up and enables promiscuous mode.</p>
-
-            <p>With that in place, I finally had the speed and access I wanted. When I'm away from home,
-                I connect to SoftEther and open my network drives in File Explorer or use RustDesk just like I do at my desktop.</p>
 
             <h2 id="services">What runs on SD_NAS</h2>
             <p>SD_NAS does more than store files. I use it for everyday apps, media, game servers and local AI, with most of the web apps managed through Docker Compose.</p>
@@ -608,9 +616,13 @@ sudo ip link set dev br0 up</code></pre>
                         route is wrong, stop before launching the stacks.</p></li>
                 <li><strong>Wait for Docker.</strong>
                     <p>Give the daemon up to 30 seconds to answer <code>docker info</code>. If it never becomes ready, exit with an error.</p></li>
-                <li><strong>Bring the VPN bridge online.</strong>
-                    <p>Start <code>vpnserver</code>, wait up to 30 seconds for <code>tap_vpnserver</code>, and attach it to <code>br0</code> if needed. An existing correct
-                        attachment is left alone. A VPN failure logs a warning and lets the containers continue.</p></li>
+                <li id="startup-vpn"><strong>Bring the VPN bridge online.</strong>
+                    <p>Netplan creates <code>br0</code> and connects <code>enp7s0</code> to it. My script starts
+                        <code>vpnserver</code>, waits up to 30 seconds for <code>tap_vpnserver</code> to appear
+                        and attaches it to <code>br0</code> if needed. It then brings up the TAP, enables
+                        <a href="https://man7.org/linux/man-pages/man7/packet.7.html#:~:text=enables%20receiving%20all%20packets%20on%20a%20shared%20medium">promiscuous mode</a>
+                        on it and brings up <code>br0</code>. If the VPN setup fails, the script logs a warning
+                        and carries on with my Docker stacks.</p></li>
                 <li><strong>Prepare and validate.</strong>
                     <p>Create the shared <code>localai</code> network and internal <code>sdnas_code</code> network if missing. Check that every selected Compose file and the
                         Nextcloud helper exist, then run <code>docker compose config --quiet</code> for all nine projects before starting the first.</p></li>
