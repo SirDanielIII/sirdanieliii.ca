@@ -427,9 +427,9 @@ errors: No known data errors</code></pre>
                 IPv4 subnet as my homelab, so Windows needed the server's Ethernet address, or <strong>MAC address</strong>,
                 to send data directly to it.</p>
 
-            <p>In networking, when you don't know the MAC address of a device, you use
+            <p>When you know a device's IPv4 address but don't know its MAC address, you can use the
                 <a href="https://community.cisco.com/t5/networking-knowledge-base/what-is-arp/ta-p/4953458">Address Resolution Protocol (ARP)</a>
-                to look it up. If the answer isn't already saved, your computer broadcasts an
+                to look it up on your local network. If the answer isn't already saved, your computer broadcasts an
                 <a href="https://www.rfc-editor.org/rfc/rfc826.html"><strong>ARP request</strong></a> asking everyone
                 on the LAN, <em>“Who has this IP address?”</em> Normally, my homelab will answer with its MAC address
                 in an <strong>ARP reply</strong>.</p>
@@ -439,7 +439,8 @@ errors: No known data errors</code></pre>
                 because my switch will forward the request to every other port, but skip the one it came from to avoid repeating the question back to the sender.</p>
 
             <p>As far as my network switch could tell, the device asking and the server with the answer
-                were both behind that one port. That explains why local bridging to an Ethernet interface on Linux means you lose access to the interface itself.
+                were both behind that one port. That explains why, on Linux, VPN clients can't reach the host through
+                the same Ethernet interface that SoftEther is directly bridged to.
 
             <h4>So why did this work on Windows?</h4>
             <p>The exact same situation occurs on Windows. The difference is, Windows can deliver a copy of an outgoing broadcast to itself, a feature Microsoft calls
@@ -450,7 +451,7 @@ errors: No known data errors</code></pre>
             <h3>Why I bought a second NIC</h3>
             <p>I figured that if I equipped SD_NAS with <a href="https://forum.softether.org/viewtopic.php?t=6358#p17518">a second port</a>
                 on my switch, the request could leave through one cable and come back through the other. That's when
-                I bought a second NIC. Now, SD_NAS has two Ethernet interfaces, both with their own IP addresses and internet access.</p>
+                I bought a second NIC. At this point, SD_NAS has two Ethernet interfaces, both with their own IP addresses and internet access.</p>
 
             <p>In SoftEther's Local Bridge, I updated it to use the new NIC, and kept using the address I already had on my first NIC
                 for Samba. Sure enough, I could finally open my network drive! BUTTTTT... but my files came through at fast <strong>~2-5 Mbps</strong>.</p>
