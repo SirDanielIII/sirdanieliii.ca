@@ -64,21 +64,22 @@
             <a data-diagram="hardware" href="pcpartpicker/pcpartpicker-diagram.html">View the current and original SD_NAS builds</a>
 
             <h2 id="remote-access">How I Access My Homelab</h2>
-            <p>Since I'm not running the server version of Ubuntu, I have a GUI that I can use, and with a separate mouse and keyboard that I've plugged into the computer as well.
-                However, I mainly work on my desktop, and the server shares a monitor with it. I could buy a KVM switch or something to make my life
+            <p>Since I'm not running the server version of Ubuntu, I have a GUI that I can use, with a separate mouse and keyboard that I've plugged into the computer as well.
+                However, I mainly work on my desktop, and the server shares a monitor with it. <em>I could</em> buy a KVM switch or something like that to make my life
                 easier, but I'd rather be able to access the server directly from my desktop.</p>
 
             <h3>RustDesk for the full desktop</h3>
-            <p><a href="https://rustdesk.com/">RustDesk</a> is remote desktop software that lets me view and control the Ubuntu desktop from my own computer. I can open apps, browse files and use the server
+            <p><a href="https://rustdesk.com/">RustDesk</a> is remote desktop software that lets me view and control the Ubuntu desktop from my own computer.
+                I can open apps, browse files and use the server
                 as if I were sitting in front of it, without switching the monitor over. Since I prefer a GUI, this is how I usually work on SD_NAS.</p>
-            <p>I originally used the <a href="https://c-nergy.be/blog/?p=17994">c-nergy xrdp installation scripts</a>, but that setup became increasingly buggy as my Ubuntu
-                installation moved toward Wayland. RustDesk has worked much more reliably for me.</p>
+            <p>I originally used the <a href="https://c-nergy.be/blog/?p=17994">c-nergy XRDP installation scripts</a>, but that remote access software became
+                increasingly buggy as my Ubuntu installation moved toward Wayland. RustDesk on the other hand, has worked much more reliably for me.</p>
 
             <h3>SSH for a terminal from anywhere</h3>
             <p>For smaller jobs, like checking logs, restarting a service or managing containers, I can use
                 <a href="https://www.ssh.com/academy/ssh"><strong>SSH (Secure Shell)</strong></a>
-                to open a terminal session on SD_NAS. The commands I type run on the server, so I can make those changes from my own computer
-                without opening the Ubuntu desktop.</p>
+                to open a terminal session on my homelab. The commands I type run on the server, so I can make those changes from my own computer
+                without opening the Ubuntu desktop, or needing remote access software.</p>
             <p>I use an <a href="https://www.ssh.com/academy/ssh/public-key-authentication"><strong>SSH key pair</strong></a> to log in,
                 with one key on each side of the connection:</p>
             <ul>
@@ -86,17 +87,29 @@
                 <li><strong>The private key</strong> stays on the computer I connect from, and I keep it secret.</li>
             </ul>
             <p>During login, my SSH client proves that it has the private key, and SD_NAS checks that proof with the public key. The private key
-                itself isn't sent to the server, and knowing the public key alone doesn't let someone log in. I've disabled password authentication
+                itself isn't sent to the server, and knowing the public key alone doesn't let someone log in.</p>
+            <p>I've also disabled password authentication
                 and direct root login, so I can only log in to my normal user account with an authorized SSH key.</p>
 
             <h3>Connecting at home and away</h3>
-            <p>My RustDesk setup requires me to be on my <strong>local network (LAN)</strong>. At home, I'm already connected to that network,
-                but when I'm away I need to connect to my VPN first. That gives me access to the LAN so I can use RustDesk as usual.</p>
+            <p>My RustDesk setup requires me to be on my
+                <a href="https://www.cisco.com/site/us/en/learn/topics/networking/what-is-a-lan-local-area-network.html"><strong>local area network (LAN)</strong></a>,
+                which is fine when I'm at home. But what if I'm away and need to access my homelab?
+                That's where a
+                <a href="https://www.cyber.gc.ca/en/guidance/virtual-private-networks-itsap80101"><strong>virtual private network (VPN)</strong></a>
+                comes in. A VPN allows me to connect a device, such as my laptop, to my home network over the internet through an encrypted tunnel,
+                letting me use RustDesk just as if I were at home. I'll explain how I set mine up in
+                <a href="#vpn">Section 6</a>.</p>
+
             <p>For SSH, I connect using a <strong>public domain and port</strong>. The domain points to my home's public IP address, and my router
-                forwards connections arriving on that TCP port to SD_NAS's SSH service. That lets me SSH in from anywhere in the world with an
-                internet connection and my private key, without connecting to the VPN first.</p>
-            <p>At home, I could use the server's local IP address for SSH, but I use the same domain and port anyway because I'm lazy
-                and don't feel like switching between addresses.</p>
+                forwards connections arriving on that TCP port to my homelab's SSH service
+                (<a href="https://en.wikipedia.org/wiki/Port_forwarding">this requires port forwarding</a>).
+                That lets me SSH in from anywhere in the world with an internet connection and my private key, without connecting to the VPN first.</p>
+
+            <aside class="nas-note">
+                <strong>Why not SSH using the server's local IP at home?</strong>
+                <p>I'm lazy.</p>
+            </aside>
 
             <h2 id="storage">ZFS &amp; SAMBA</h2>
 
@@ -377,104 +390,101 @@ errors: No known data errors</code></pre>
                 moving large files and working with 4K footage directly on the NAS much more practical.</p>
 
             <h2 id="vpn">Setting up SoftEther VPN</h2>
-            <p>Remember how I mentioned that I have to be on my LAN to use <a href="#remote-access">RustDesk</a>?
-                Well, I can SSH into SD_NAS from pretty much anywhere, but there are also some instances where I need a GUI to perform maintenance (E.G. Configuring NextCloud AIO).
-                Additionally, I want to be able to game stream my desktop PC to my laptop too, so I needed
-                a way back onto my LAN. That's where my <strong>VPN</strong> comes in.</p>
+            <p>I can do a lot of the maintenance on SD_NAS over SSH, but for things like configuring Nextcloud AIO,
+                I prefer to pull up the Ubuntu desktop with remote software. A VPN would let me do that
+                from anywhere and open my Samba shares directly in File Explorer.
+                If the connection was fast enough, I could even stream games from my desktop PC to my laptop.</p>
 
             <aside class="nas-note">
                 <strong>Why SoftEther?</strong>
-                <p>I tried quite a few VPNs and had trouble getting a lot of them set up.
-                    <a href="https://www.softether.org/">SoftEther</a> worked the most consistently for me, and I was
-                    already familiar with it since I'd set it up on my Windows PC before.</p>
+                <p>I tried quite a few VPNs, and had trouble getting them working or running at a good speed.
+                    <a href="https://www.softether.org/">SoftEther VPN</a> ended up being the one that worked most consistently for me
+                    since I'd set it up on my Windows PC before. (Now I have to do it on Linux).</p>
             </aside>
 
-            <p>Funnily enough, <a href="https://www.softether.org/About_Us">SoftEther started with a very similar problem</a>.
-                Back in 2003, Daiyuu Nobori was a first-year student at the University of Tsukuba in Japan. He wanted to
-                use Microsoft Remote Desktop to access his home PC, but the campus Wi-Fi blocked the connection.
-                So he wrote the first version of SoftEther.</p>
-
             <h3>Configuring SoftEther VPN for Linux</h3>
-            <p>I started by setting up SoftEther VPN Server on Ubuntu and connecting my laptop to its
-                <a href="https://www.softether.org/4-docs/1-manual/3/3.4">Virtual Hub</a>.
-                It works a lot like the Ethernet switch I bought for my 10G network, except it runs in software on
-                SD_NAS. To get from that hub to the rest of my LAN, I enabled
-                <a href="https://www.softether.org/4-docs/1-manual/3/3.7">SecureNAT</a>. It gave my laptop an IP
-                address and forwarded traffic to my home network.</p>
+            <p>Once I had SoftEther VPN Server running on Ubuntu, connecting my laptop to it was a bit like plugging
+                it into the Ethernet switch I bought for my 10G network. SoftEther's switch, called a
+                <a href="https://www.softether.org/4-docs/1-manual/3/3.4">Virtual Hub</a>, runs in software on SD_NAS.
+                However, I still needed a way to get from that hub to the rest of my LAN.</p>
 
-            <p>SecureNAT was great for getting started. I could reach my desktop and SD_NAS itself, and my
-                <a href="#storage">Samba shares</a> opened right up in File Explorer. It was only when I started
-                copying files that I noticed how slow the connection was. I was getting about <strong>15–25 Mbps</strong>.</p>
+            <p>I started with <a href="https://www.softether.org/4-docs/1-manual/3/3.7">SecureNAT</a>, which gave my laptop's
+                VPN adapter an IP address and forwarded traffic to my home network. I could reach my desktop and open my
+                <a href="#storage">Samba shares</a> in File Explorer, but copying files was painfully slow at <strong>15–25 Mbps</strong>.
+                People on the SoftEther forums kept <a href="https://forum.softether.org/viewtopic.php?t=101#p267">recommending Local Bridge</a>.
+                It had worked at full speed on my Windows PC, so I figured I'd give it a shot on Ubuntu.</p>
 
-            <p>When I looked into speeding it up, I kept seeing people
-                <a href="https://forum.softether.org/viewtopic.php?t=101#p267">recommend Local Bridge</a>.
-                That's what I'd used on my Windows PC, where I could reach the PC itself and the rest of my LAN
-                at full speed. I figured it was worth a try on Ubuntu.</p>
-
-            <p>At the time, SD_NAS only had one network interface card (NIC), a 1G link built into my motherboard.
-                It got an IP address on <code>192.168.2.0/24</code> through DHCP (my router) and handled my LAN and internet
-                traffic, including the VPN tunnel.</p>
-
-            <p>I turned off SecureNAT and <a href="https://www.softether.org/4-docs/1-manual/3/3.6">bridged the Virtual Hub</a>
-                directly to my interface. An internet speed test over the VPN gave me about <strong>30–50 Mbps</strong>.
-                As for copying files, I couldn't even run that test. I could still connect to SoftEther and reach
-                my desktop, but my network drive wouldn't open. I'd lost access to the very computer running the VPN!</p>
+            <p>Back then, SD_NAS had just one network interface card (NIC), the 1 Gbps Ethernet port built into my motherboard.
+                My router gave it an address on <code>192.168.2.0/24</code> via DHCP. I turned off SecureNAT and
+                <a href="https://www.softether.org/4-docs/1-manual/3/3.6">bridged the Virtual Hub</a> directly to that same port,
+                which was already carrying the VPN tunnel. An internet speed test over the VPN gave me <strong>30–50 Mbps</strong>,
+                but when I tried copying a file again, my network drive wouldn't even open. I could still reach the rest of my LAN,
+                but somehow I'd lost access to the very computer running the VPN!</p>
 
             <h4>How could I connect to SoftEther but not Samba?</h4>
-            <p>Connecting to SoftEther opened the tunnel, and Windows still had to reach Samba <em>through</em> it.
-                SecureNAT used to forward that traffic for me. But, with Local Bridge, my VPN adapter was on the same
-                IPv4 subnet as my homelab, so Windows needed the server's Ethernet address, or <strong>MAC address</strong>,
-                to send data directly to it.</p>
+            <p>It turns out Windows was getting stuck before it could even talk to Samba. With Local Bridge,
+                my laptop's VPN adapter was on the same IPv4 subnet as SD_NAS. Windows knew the server's IP address,
+                but to send data directly to it over Ethernet, it also needed the <strong>MAC address</strong> of the server's network card.</p>
 
-            <p>When you know a device's IPv4 address but don't know its MAC address, you can use the
-                <a href="https://community.cisco.com/t5/networking-knowledge-base/what-is-arp/ta-p/4953458">Address Resolution Protocol (ARP)</a>
-                to look it up on your local network. If the answer isn't already saved, your computer broadcasts an
-                <a href="https://www.rfc-editor.org/rfc/rfc826.html"><strong>ARP request</strong></a> asking everyone
-                on the LAN, <em>“Who has this IP address?”</em> Normally, my homelab will answer with its MAC address
-                in an <strong>ARP reply</strong>.</p>
+            <p>This is where the <a href="https://community.cisco.com/t5/networking-knowledge-base/what-is-arp/ta-p/4953458">Address Resolution Protocol (ARP)</a>
+                comes in. Whenever Windows needs to look up a MAC address that it hasn't already cached, it broadcasts an
+                <a href="https://www.rfc-editor.org/rfc/rfc826.html"><strong>ARP request</strong></a> asking which device owns a particular IP address.
+                In my case, SD_NAS should respond with its MAC address in an <strong>ARP reply</strong>, allowing Windows
+                to establish a connection to Samba.</p>
 
-            <p>Here's the issue: What Ubuntu received over the cable was encrypted VPN traffic for SoftEther.
-                By the time SoftEther unpacked the ARP request and sent it out through that same Ethernet interface,
-                it was <em>outgoing</em> traffic as far as Ubuntu was concerned. Ubuntu
-                <a href="https://www.softether.org/4-docs/1-manual/3/3.6#:~:text=Limitations%20within%20the%20Linux">never received it as an incoming request</a>.</p>
-
-            <p>As far as my network switch could tell, the device asking and the server with the answer
-                were both behind that one port. That explains why, on Linux, VPN clients can't reach the host through
-                the same Ethernet interface that SoftEther is directly bridged to.</p>
+            <p>However, SoftEther was running on SD_NAS itself. When it extracted the ARP request from the VPN tunnel
+                and broadcast it through my Ethernet interface, a
+                <a href="https://www.softether.org/4-docs/1-manual/3/3.6#:~:text=Limitations%20within%20the%20Linux">limitation in the Linux kernel</a>
+                prevented Linux from processing that outgoing request as incoming traffic. To avoid sending duplicate broadcasts
+                back to their source, Ethernet switches normally forward them through every port on the same LAN except the one
+                they arrived on. Since SD_NAS only had one Ethernet connection, there was no way for that request to make
+                its way back to Linux.</p>
 
             <h4>So why did this work on Windows?</h4>
-            <p>The exact same situation occurs on Windows. The difference is, Windows can deliver a copy of an outgoing broadcast to itself, a feature Microsoft calls
-                <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/network/looping-back-ndis-packets">NDIS loopback</a>.
-                SoftEther's <a href="https://github.com/SoftEtherVPN/SoftEtherVPN/blob/master/src/SeLow/SeLow.c">SeLow driver</a>
-                asks to receive all traffic on the card so it can pick up traffic for VPN clients. In that mode, Windows can hear the
-                broadcast the driver sends and answer it without any help from the switch.</p>
+            <p>Unlike Linux, Windows supports a feature called
+                <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/network/looping-back-ndis-packets">NDIS loopback</a>,
+                which allows outgoing Ethernet traffic to be delivered back to the operating system under certain conditions.
+                One of those conditions involves placing the network adapter into
+                <a href="https://man7.org/linux/man-pages/man7/packet.7.html#:~:text=enables%20receiving%20all%20packets%20on%20a%20shared%20medium"><strong>promiscuous mode</strong></a>,
+                allowing it to receive Ethernet frames regardless of their destination MAC address. SoftEther's
+                <a href="https://github.com/SoftEtherVPN/SoftEtherVPN/blob/master/src/SeLow/SeLow.c">SeLow driver</a>
+                takes advantage of this mode to receive traffic intended for its VPN clients. As a result, Windows can process
+                the outgoing ARP request locally and respond without relying on the physical switch.</p>
 
             <h3>Why I bought a second NIC</h3>
-            <p>I figured that if I equipped SD_NAS with <a href="https://forum.softether.org/viewtopic.php?t=6358#p17518">a second port</a>
-                on my switch, the request could leave through one cable and come back through the other. That's when
-                I bought a second NIC. At this point, both Ethernet interfaces had their own IP addresses and internet access.</p>
+            <p>One of the <a href="https://www.softether.org/4-docs/1-manual/3/3.6">recommended workarounds</a>
+                for this limitation is to dedicate a separate network interface to SoftEther's Local Bridge.
+                By connecting both interfaces to the same Ethernet switch, the ARP request can leave through one
+                interface and arrive back at the server through the other.</p>
 
-            <p>I moved SoftEther's Local Bridge to the new NIC and kept using the address on my first NIC
-                for Samba. Sure enough, I could finally open my network drive! But copying files from Samba?
-                A whopping <strong>2–5 Mbps</strong> (and internet speed not far off).</p>
+            <p>So, I bought a second NIC and moved SoftEther's Local Bridge over to it. At this point, both interfaces
+                had their own IP addresses and internet access, and I continued accessing Samba through the address
+                assigned to my original NIC. This resolved the connectivity issue, but introduced another problem:
+                My file transfers had dropped to <strong>2–5 Mbps</strong>, and my internet speeds over the VPN weren't much better.</p>
 
-            <p>On the SoftEther forums, I found many Linux users who fixed a similar slowdown with a
-                <a href="https://docs.kernel.org/networking/tuntap.html">TAP device</a>. Think of it as a virtual
-                Ethernet interface. When SoftEther sends the request to the TAP, Ubuntu receives it as if it had just come in
-                over a cable. <a href="https://forum.softether.org/viewtopic.php?t=145#p12738">Then, I can use a Linux bridge to keep the rest of my LAN accessible</a>.</p>
+            <p>While researching the issue, I came across several
+                <a href="https://forum.softether.org/viewtopic.php?t=7393">discussions on the SoftEther forums</a>
+                recommending the use of a <a href="https://docs.kernel.org/networking/tuntap.html">TAP device</a>.
+                A TAP device is a virtual Ethernet interface that allows applications like SoftEther to pass Ethernet
+                frames directly into the Linux kernel. Linux processes these frames as incoming traffic, just as it
+                would if they had arrived through a physical Ethernet cable. I could then use a
+                <a href="https://docs.kernel.org/networking/bridge.html">Linux bridge</a> to connect that virtual interface
+                to my physical LAN.</p>
 
             <a id="vpn-bridge" data-diagram="vpn" href="vpn/vpn.html">Compare all three SoftEther Local Bridge setups</a>
 
             <h3>How I set up the bridge on SD_NAS</h3>
-            <p>I moved SoftEther's Local Bridge from <code>enp7s0</code> to a TAP device.
-                In VPN Server Manager's <strong>Local Bridge Settings</strong>, I selected my Virtual Hub, <code>SD_NAS-VPN</code>,
-                chose <strong>Bridge with New Tap Device</strong> and named it <code>vpnserver</code>.
-                SoftEther adds <code>tap_</code> to the name, so in Ubuntu it shows up as
-                <a href="https://www.softether.org/4-docs/1-manual/3/3.6#3.6.9_Using_Tap_Devices"><code>tap_vpnserver</code></a>.</p>
+            <p>The first step was to replace the existing Local Bridge between my Virtual Hub and <code>enp7s0</code>
+                with a TAP device. In SoftEther VPN Server Manager, I navigated to <strong>Local Bridge Settings</strong>,
+                selected my Virtual Hub, <code>SD_NAS-VPN</code>, and chose <strong>Bridge with New Tap Device</strong>.
+                I named the device <code>vpnserver</code>, which SoftEther registered as
+                <a href="https://www.softether.org/4-docs/1-manual/3/3.6#3.6.9_Using_Tap_Devices"><code>tap_vpnserver</code></a> in Ubuntu.</p>
 
-            <p>That gave Ubuntu a way to receive the ARP request directly. I still wanted to reach my desktop,
-                though, so I created a <a href="https://docs.kernel.org/networking/bridge.html">Linux bridge</a>
-                called <code>br0</code> and connected <code>tap_vpnserver</code> and <code>enp7s0</code> to it.</p>
+            <p>At this point, SoftEther could pass Ethernet frames directly into the Linux kernel through the TAP device.
+                To extend this connectivity to the rest of my LAN, I created a
+                <a href="https://docs.kernel.org/networking/bridge.html">Linux bridge</a> called <code>br0</code>
+                and assigned both <code>tap_vpnserver</code> and <code>enp7s0</code> to it. This is also when I disabled DHCP
+                on <code>enp7s0</code>, as I no longer needed it to operate as an independent internet connection.</p>
 
             <details class="config">
                 <summary>Setting up the Linux bridge by hand</summary>
@@ -488,26 +498,34 @@ sudo ip link set dev tap_vpnserver promisc on
 sudo ip link set dev br0 up</code></pre>
             </details>
 
-            <h4>So where does my VPN Client get its IP address?</h4>
-            <p>When I connect, my VPN Client's DHCP request travels through the TAP, across <code>br0</code>
-                and out through <code>enp7s0</code> to my router. My router then
-                <a href="https://www.softether.org/4-docs/1-manual/A/10.4#:~:text=If%20the%20remote%20LAN%20already%20has%20a%20DHCP%20server">gives my VPN adapter an address</a>
-                on <code>192.168.2.0/24</code>, just like any other device on my LAN.
-                Turning off DHCP on <code>enp7s0</code> only stops Ubuntu from requesting an address for that interface.</p>
+            <h4>So where does my VPN client get its IP address?</h4>
+            <p>Since <code>br0</code> forwards Ethernet broadcasts between its interfaces, DHCP requests originating
+                from my VPN client can reach the DHCP server running on my router. My router then
+                <a href="https://www.softether.org/4-docs/1-manual/A/10.4#:~:text=If%20the%20remote%20LAN%20already%20has%20a%20DHCP%20server">assigns the VPN adapter an address</a>
+                on <code>192.168.2.0/24</code>, just as it would for any other device connected to my LAN.
+                Disabling DHCP on <code>enp7s0</code> only prevents Ubuntu from requesting an IP address for the interface itself.</p>
 
-            <p>The <code>192.168.3.100/24</code> in my commands is the static address I gave <code>br0</code>.
-                I still access Samba through the LAN address on <code>enp5s0</code>.
-                By default, <a href="https://docs.kernel.org/networking/ip-sysctl.html#:~:text=reply%20for%20any%20local%20target%20IP%20address">Ubuntu can answer an ARP request</a>
-                for that address even if it comes in through <code>br0</code>. Depending on the route Ubuntu takes
-                back to my VPN Client, the file itself may still travel through my switch.</p>
+            <p>The <code>192.168.3.100/24</code> address specified in the commands above is the static address I assigned
+                to <code>br0</code>. Despite being on a different subnet, I can still access Samba through the LAN address
+                assigned to <code>enp5s0</code>. This is because Linux, by default, considers IP addresses to belong to the
+                host as a whole, allowing it to
+                <a href="https://docs.kernel.org/networking/ip-sysctl.html#:~:text=reply%20for%20any%20local%20target%20IP%20address">respond to ARP requests for addresses assigned to other interfaces</a>.</p>
+
+            <p>However, receiving an ARP request through <code>br0</code> doesn't necessarily mean the subsequent file
+                transfers will follow the same path. Ubuntu consults its routing table to determine which interface to use
+                when sending traffic back to my VPN client. Depending on the selected route, that traffic may still pass
+                through my physical switch.</p>
 
             <h3>Making it survive a reboot</h3>
-            <p>The changes I made with the <code>ip</code> commands above don't survive a reboot.
-                So I configured Netplan to recreate <code>br0</code>, assign it <code>192.168.3.100/24</code>
-                and attach <code>enp7s0</code> whenever SD_NAS starts up.</p>
+            <p>Network configurations created using the <code>ip</code> command are stored in the running kernel and are
+                lost when the system reboots. To make my configuration persistent, I used Netplan to define both physical
+                Ethernet interfaces, create <code>br0</code>, assign its static address and attach <code>enp7s0</code>
+                to the bridge during startup.</p>
 
-            <p>Since <code>tap_vpnserver</code> only appears once SoftEther starts,
-                <a href="#startup-vpn">my boot script</a> takes care of connecting it to <code>br0</code>.</p>
+            <p>The only interface missing from this configuration is <code>tap_vpnserver</code>. Unlike my physical NICs,
+                this virtual interface is created dynamically by SoftEther when the VPN Server service starts. To account
+                for this, <a href="#startup-vpn">my boot script</a> waits for the interface to become available before
+                attaching it to <code>br0</code>.</p>
 
             <details class="config">
                 <summary>My Netplan configuration</summary>
@@ -547,13 +565,17 @@ sudo ip link set dev br0 up</code></pre>
 
             <aside class="nas-note">
                 <strong>Does <code>br0</code> even need an IP address?</strong>
-                <p>Technically, <code>br0</code> <a href="https://docs.kernel.org/networking/bridge.html#is-it-l3-protocol-independent">doesn't need an IP address to forward traffic</a>
-                    between the TAP and my LAN, but... if it ain't broke, don't fix it.</p>
+                <p>Technically, no. Ethernet bridges
+                    <a href="https://docs.kernel.org/networking/bridge.html#is-it-l3-protocol-independent">operate at Layer 2 of the OSI model</a>
+                    and use MAC addresses to forward Ethernet frames between their ports. An IP address is only necessary
+                    if the host needs to communicate using an IP address assigned to the bridge itself. In my case,
+                    I could remove it, but... if it ain't broke, don't fix it.</p>
             </aside>
 
-            <p>After all that, I finally have a VPN that runs at full speed! I can get back on my LAN from
-                anywhere in the world, open my network drive in File Explorer, use RustDesk to perform maintenance, and even print
-                something at home. Best of all, the VPN is so fast, I can stream games from my desktop to my laptop too!</p>
+            <p>With this configuration in place, I finally had a fully functioning VPN that ran at full speed.
+                I could access my network drives through File Explorer, perform maintenance on SD_NAS through RustDesk
+                and even print documents on my home network. Best of all, I could stream games from my desktop PC to
+                my laptop, just as I'd originally intended.</p>
 
 
             <h2 id="services">What runs on SD_NAS</h2>
@@ -620,7 +642,7 @@ sudo ip link set dev br0 up</code></pre>
                     <p>Netplan creates <code>br0</code> and connects <code>enp7s0</code> to it. My script starts
                         <code>vpnserver</code>, waits up to 30 seconds for <code>tap_vpnserver</code> to appear
                         and attaches it to <code>br0</code> if needed. It then brings up the TAP, enables
-                        <a href="https://man7.org/linux/man-pages/man7/packet.7.html#:~:text=enables%20receiving%20all%20packets%20on%20a%20shared%20medium">promiscuous mode</a>
+                        promiscuous mode
                         on it and brings up <code>br0</code>. If the VPN setup fails, the script logs a warning
                         and carries on with my Docker stacks.</p></li>
                 <li><strong>Prepare and validate.</strong>
