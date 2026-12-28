@@ -52,9 +52,6 @@
 .config-note { padding: .1rem var(--gutter) .5rem; }
 .config-note p { font-size: 1rem; }
 .config .config-note pre { padding: .75rem; border-radius: .4rem; background: var(--panel); }
-.resource-tree { margin: 1.5rem 0; }
-.resource-tree figcaption { color: var(--gold); font: .9rem/1.5 BRLNSR, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
-.resource-tree pre { margin-top: .5rem; white-space: pre; }
 .boot-sequence {
     counter-reset: boot-stage;
     list-style: none;
@@ -97,7 +94,6 @@
 @media print {
     .nas-index { display: none; }
     .lan-path, .boot-sequence li { break-inside: avoid; }
-    .resource-tree pre { white-space: pre-wrap; }
 }
 
 .nas-guide .prose h4 { margin: 1.5rem 0 .45rem; color: var(--ink); font-weight: 650; }

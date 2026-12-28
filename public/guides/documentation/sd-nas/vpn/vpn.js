@@ -160,7 +160,7 @@ export function enableVpnTabs(figure) {
             segment.prepend(number);
             segment.dataset.phase = phase;
             segment.title = title;
-            segment.setAttribute('aria-label', `${i + 1} ${label} — ${title}`);
+            segment.setAttribute('aria-label', `${i + 1} ${label}. ${title}`);
             return segment;
         }));
         show(overview);

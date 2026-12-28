@@ -123,6 +123,98 @@ test('SD_NAS embeds the standalone services table and links back to the same cha
     assert.match(services, /<table\b[^>]*id="service-map"/);
     assert.match(services, /href="\.\.\/#services"/);
     assert.match(article, /<h2 id="services">/);
+    assert.match(services, /class="categories"[^>]*>\s*<\/div>\s*<a\b[^>]*href="\/guides\/documentation\/local-ai-infrastructure\/"/);
+    assert.match(services, /href="\/guides\/documentation\/sd-nas\/services\/sources\.html"/);
+});
+
+test('SD_NAS credits list apps in service table order and desktop icons separately', () => {
+    const folder = new URL('../public/guides/documentation/sd-nas/services/', import.meta.url);
+    const services = readFileSync(new URL('services.html', folder), 'utf8');
+    const credits = readFileSync(new URL('sources.html', folder), 'utf8');
+    const {compare} = new Intl.Collator('en-CA', {sensitivity: 'base'});
+    const labels = (html, pattern) => Array.from(html.matchAll(pattern), match => match[1].trim());
+    const creditNames = section => {
+        const lists = section.match(/<ul\b[^>]*>[\s\S]*?<\/ul>/g);
+        assert.equal(lists?.length, 1);
+        return labels(lists[0], /<strong>([^<]+)<\/strong>/g);
+    };
+    const groups = services.match(/<tbody\b[^>]*>[\s\S]*?<\/tbody>/g).map(body => ({
+        category: body.match(/<h3>([^<]+)<\/h3>/)[1],
+        names: labels(body, /<h4>([^<]+)<\/h4>/g),
+    }));
+    assert.equal(groups.length, 6);
+    const categories = groups.map(group => group.category);
+    assert.deepEqual(categories, categories.toSorted(compare));
+    for (const {category, names} of groups) {
+        assert.ok(names.length, category);
+        assert.deepEqual(names, names.toSorted(compare), category);
+    }
+
+    const [apps, desktop] = credits.match(/<section\b[^>]*>[\s\S]*?<\/section>/g);
+    assert.match(apps, /<h2>Apps and services<\/h2>/);
+    assert.match(desktop, /<h2>Desktop and sidebar<\/h2>/);
+    assert.doesNotMatch(apps, /<h3\b/);
+    assert.deepEqual(creditNames(apps), groups.flatMap(group => group.names));
+    assert.deepEqual(creditNames(desktop), [...categories, 'Local AI', 'Ubuntu'].toSorted(compare));
+    const footer = credits.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)[1];
+    assert.equal(labels(footer, /<span\b[^>]*>([^<]+)<\/span>/g).length, 4);
+});
+
+test('SD_NAS groups local service logos by category and credits each desktop icon once', () => {
+    const base = '/guides/documentation/sd-nas/services/';
+    const folder = new URL('../public' + base, import.meta.url);
+    const services = readFileSync(new URL('services.html', folder), 'utf8');
+    const credits = readFileSync(new URL('sources.html', folder), 'utf8');
+    const logos = new Map();
+    let category;
+    for (const [, path, tag, label] of services.matchAll(/<img\b[^>]*src="([^"]+)"[^>]*>\s*(?:<(h3|h4|span)>)?([^<]+)/g)) {
+        const name = label.trim();
+        const slug = name === 'Windows 11 VM' ? 'vmware-workstation' : name.toLowerCase().replaceAll(' ', '-');
+        assert.match(slug, /^[a-z0-9-]+$/);
+        if (tag === 'h3') category = slug;
+        const directory = tag === 'h4' ? 'logos/' + category + '/' : 'logos/';
+        const extension = path.match(/\.(?:png|svg)$/)?.[0];
+        assert.ok(extension, path);
+        const file = directory + slug + extension;
+        assert.equal(path, base + file, name);
+        assert.ok(readFileSync(new URL(file, folder)).length, path);
+        logos.set(name, file);
+    }
+    assert.equal(logos.size, 24);
+    assert.equal(new Set(logos.values()).size, logos.size);
+    for (const page of [services, credits]) assert.equal(page.match(/<img\b/g)?.length, logos.size);
+    for (const [row] of credits.matchAll(/<li\b[^>]*>[\s\S]*?<\/li>/g)) {
+        const name = row.match(/<strong>([^<]+)<\/strong>/)?.[1];
+        assert.ok(logos.has(name), 'Missing or duplicate logo for ' + name);
+        assert.equal(row.match(/<img\b[^>]*src="([^"]+)"/)?.[1], logos.get(name), name);
+        assert.equal(row.match(/<a\b/g)?.length, 1, name);
+        const link = row.match(/<a\b[^>]*href="([^"]+)"[^>]*>Original Link<\/a>/)?.[1];
+        if (name === 'Minecraft') assert.equal(link, logos.get(name));
+        else assert.match(link, /^https:\/\/.+/, name);
+        logos.delete(name);
+    }
+    assert.deepEqual([...logos.keys()], [], 'Missing credits');
+});
+
+test('SD_NAS uses square Apache2, Samba and UFW icons', () => {
+    const folder = new URL('../public/guides/documentation/sd-nas/services/logos/', import.meta.url);
+    const apache = readFileSync(new URL('host-services/apache2.png', folder));
+    // PNG stores its width and height at byte offsets 16 and 20 in the IHDR chunk.
+    assert.equal(apache.readUInt32BE(16), apache.readUInt32BE(20), 'Apache2');
+    for (const file of ['host-services/ufw.svg', 'nas/samba.svg']) {
+        const svg = readFileSync(new URL(file, folder), 'utf8').match(/<svg\b[^>]*>/)[0];
+        assert.equal(svg.match(/\bwidth="([^"]+)"/)[1], svg.match(/\bheight="([^"]+)"/)[1], file);
+    }
+});
+
+test('standalone SD_NAS services, credits and Local AI diagrams share the guide layout', () => {
+    const folder = new URL('../public/guides/documentation/', import.meta.url);
+    for (const file of ['sd-nas/services/services.html', 'sd-nas/services/sources.html',
+        'local-ai-infrastructure/architecture.html', 'local-ai-infrastructure/librechat-services.html']) {
+        const page = readFileSync(new URL(file, folder), 'utf8');
+        assert.match(page, /<link\b[^>]*href="\/guides\/_shared\/diagram\.css"/, file);
+        assert.match(page, /<main\b[^>]*class="[^"]*\bservice-sheet\b/, file);
+    }
 });
 
 test('SD_NAS keeps all three VPN configurations readable without the tab controls', () => {

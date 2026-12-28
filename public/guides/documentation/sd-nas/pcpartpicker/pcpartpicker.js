@@ -20,7 +20,7 @@ const currency = new Intl.NumberFormat('en-CA', {style: 'currency', currency: 'C
 const money = cents => cents === null ? 'Unavailable' : currency.format(cents / 100);
 const percent = (amount, total) => (amount / total * 100).toFixed(1) + '%';
 const count = (n, label) => n + ' ' + label + (n === 1 ? '' : 's');
-const value = (number, unit) => number ? number + ' ' + unit : '—';
+const value = (number, unit) => number ? number + ' ' + unit : 'N/A';
 const join = words => words.filter(Boolean).join(' · ');
 
 function add(parent, tag, className, text) {
@@ -58,7 +58,7 @@ function buildInfo(parts) {
 function headline(panel, info) {
     const stats = add(panel, 'div', 'parts-stats');
     const specs = [
-        ['cpu', info.cores ? count(info.cores, 'core') : '—', info.model('cpu') || 'Processor'],
+        ['cpu', info.cores ? count(info.cores, 'core') : 'N/A', info.model('cpu') || 'Processor'],
         ['ram', value(info.ramGB, 'GB'), info.memoryType ? info.memoryType + ' memory' : 'Memory'],
         ['drive', value(info.hddTB, 'TB'), 'Raw HDD capacity'],
         ['network', value(info.gbps, 'GbE'), info.onboardNetwork ? 'Onboard Ethernet' : 'Networking'],
@@ -181,7 +181,7 @@ function comparisonTable(parent, title, originalLabel, costs = false) {
         add(key, 'span', colour && 'parts-key ' + colour, label);
         for (const item of [first, second]) {
             const [text, subtitle] = Array.isArray(item) ? item : [item];
-            const cell = add(row, 'td', '', text || '—');
+            const cell = add(row, 'td', '', text || 'N/A');
             if (subtitle) add(cell, 'small', '', subtitle);
         }
     };

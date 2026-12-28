@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="/guides/_shared/article.css">
     <link rel="stylesheet" href="/guides/documentation/sd-nas/pcpartpicker/pcpartpicker.css">
     <link rel="stylesheet" href="/guides/documentation/sd-nas/vpn/vpn.css">
+    <link rel="stylesheet" href="/guides/documentation/sd-nas/services/services.css">
     <link rel="stylesheet" href="/guides/documentation/sd-nas/index.css">
     <script src="/guides/_shared/guide.js"></script>
     <script type="module" src="/guides/_shared/site.js"></script>
@@ -302,7 +303,7 @@
                 <a href="https://openzfs.github.io/openzfs-docs/man/8/zpool-status.8.html"><code>zpool status</code></a>; here's an abbreviated report
                 from my server:</p>
             <details class="config">
-                <summary><code>zpool status</code> — An abbreviated status report from my server</summary>
+                <summary>Abbreviated <code>zpool status</code> output from my server</summary>
                 <pre tabindex="0"><code>$ zpool status
   pool: SD_NAS
  state: ONLINE
@@ -583,55 +584,30 @@ sudo ip link set dev br0 up</code></pre>
                 my laptop, which is a huge W.</p>
 
 
-            <h2 id="services">What runs on SD_NAS</h2>
-            <p>SD_NAS does more than store files. I use it for everyday apps, media, game servers and local AI, with most of the web apps managed through Docker Compose.</p>
+            <h2 id="services">Overview of all Services</h2>
+            <p>Most days I get to SD_NAS through RustDesk. If everything I ran on Ubuntu showed up in one window, it’d look something like this.</p>
 
-            <a id="service-map" data-guide-table href="services.html">View the services running on SD_NAS</a>
+            <a id="service-map" data-guide-table="services" href="services/services.html">View the services running on SD_NAS</a>
 
-            <h2 id="apache">The website is part of the homelab</h2>
-            <p>Apache2 handles all my website hosting, including this site and the web side of my local AI setup. It serves files directly for my website and acts as a reverse
-                proxy for apps in containers. Separate virtual hosts let multiple services share the same server while keeping their own hostnames.</p>
-            <p><code>ddclient</code> updates my DNS records when my public IP changes. Apache2 handles HTTPS with Let’s Encrypt certificates managed through Certbot. UFW is my host
-                firewall; I also check Docker’s published ports, because <a href="https://docs.docker.com/engine/network/packet-filtering-firewalls/#docker-and-ufw">Docker’s
-                    networking rules can bypass UFW’s usual filtering path</a>.</p>
-            <p>There is something very satisfying about writing a page about the server and having that same server deliver it to you.</p>
-
-            <h2 id="docker-storage">A home for the containers, too</h2>
-            <p>The hard drives hold my bulk files, while Ubuntu and the application side of the homelab live on a 1 TB WD Black SN750 NVMe SSD. My root partition is only 73 GiB,
-                with most of the SSD allocated to <code>/home</code>. Leaving all the container data under <code>/var/lib</code> would make the smaller root partition rather
-                crowded.</p>
-            <p>I moved Docker and containerd into my resources directory under <code>/home</code>. Compose files, application folders, logs and the Windows VM are nearby, which is
-                also easier for me to manage.</p>
-            <figure class="resource-tree">
-                <figcaption>On the NVMe SSD</figcaption>
-                <pre tabindex="0" aria-label="Selected folders in my server resources directory"><code>/home/sirdanieliii/Videos/SD_NAS-Resources/
-├── Docker/              Docker data
-├── Containerd/          containerd data
-├── Virtual Machines/    Windows 11 VM
-├── LibreChat/           application files
-├── Nextcloud/
-├── Jellyfin/
-├── logs-samba/          per-client Samba logs
-├── compose-*.yml        service definitions
-└── boot_script.sh       startup coordinator</code></pre>
-            </figure>
-            <details class="config">
-                <summary>Where Docker and containerd keep their data</summary>
+            <details class="config" id="docker-storage">
+                <summary>Why I moved Docker and containerd data off the root partition</summary>
                 <div class="config-note">
-                    <p>These are separate settings: Docker’s <a href="https://docs.docker.com/engine/daemon/#daemon-data-directory"><code>data-root</code></a> does not relocate
-                        containerd’s own storage.</p>
-                    <p><code>/etc/docker/daemon.json</code> — the Docker data location:</p>
+                    <p>I allocated only 73 GiB of my 1 TB NVMe SSD to the root partition (<code>/</code>) and most of the remaining space to <code>/home</code>.
+                        To keep container images and volumes from filling up the root partition, I moved both data directories
+                        from <code>/var/lib</code> to separate folders under <code>~/Videos/SD_NAS-Resources</code>.</p>
+                    <p>In <code>/etc/docker/daemon.json</code>, I set Docker’s
+                        <a href="https://docs.docker.com/engine/daemon/#daemon-data-directory"><code>data-root</code> option</a>
+                        to point to the new directory for local volumes and other Docker data.</p>
                     <pre tabindex="0"><code>{
   "data-root": "/home/sirdanieliii/Videos/SD_NAS-Resources/Docker"
 }</code></pre>
-                    <p><code>/etc/containerd/config.toml</code> — the top-level containerd setting:</p>
+                    <p>Docker’s <code>data-root</code> setting doesn’t change where containerd stores image layers and container snapshots.
+                        I set <code>root</code> in <code>/etc/containerd/config.toml</code> to point containerd to its own directory.</p>
                     <pre tabindex="0"><code>root = "/home/sirdanieliii/Videos/SD_NAS-Resources/Containerd"</code></pre>
-                    <p>For the containerd move, I stopped Docker’s service and socket plus containerd, copied the existing data with <code>rsync -aHAX --numeric-ids</code>, changed
-                        the root setting and kept the old directory as <code>/var/lib/containerd.old</code> before restarting the services.</p>
                 </div>
             </details>
 
-            <h2 id="startup">The script that makes a reboot boring</h2>
+            <h2 id="startup">My Boot Script</h2>
             <p>This is one of the most useful things I have written for SD_NAS. There are enough moving parts now that “reboot, then remember which commands to run” would get old
                 very quickly. A custom systemd service launches <code>boot_script.sh</code> at every boot, so I do not have to bring the whole homelab back by hand.</p>
             <p>The script lives beside the Compose files in <code>SD_NAS-Resources</code>. It checks its prerequisites, prepares the VPN and shared networks, validates every
@@ -671,7 +647,7 @@ sudo ip link set dev br0 up</code></pre>
                 a guarantee that every container waits for the script.</p>
 
             <details class="config">
-                <summary><code>boot_services.service</code> — the systemd hook</summary>
+                <summary>How <code>boot_services.service</code> runs my script at boot</summary>
                 <div class="config-note">
                     <p>My systemd unit follows this pattern at <code>/etc/systemd/system/boot_services.service</code>. The script’s route and Docker checks handle readiness after
                         the service starts.</p>
@@ -693,10 +669,6 @@ systemctl status boot_services
 journalctl -u boot_services -b</code></pre>
                 </div>
             </details>
-            <h3>Keeping Ubuntu updated</h3>
-            <p><code>unattended-upgrades</code> handles automatic Ubuntu security updates. Container images have the separate update paths above. The boot script saves me from
-                doing the same startup chores after every restart; it does not replace looking at logs or checking on the machine.</p>
-
         </article>
     </main>
 </div>

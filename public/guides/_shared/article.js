@@ -94,12 +94,19 @@ async function enhanceVpn(target, base, prepareLinks) {
 }
 
 export async function enhanceArticle(main, base, prepareLinks) {
-    const tasks = Array.from(main.querySelectorAll('a[data-guide-table]'), async link => {
-        const table = await load(link.getAttribute('href'), base, 'table');
-        if (table) {
-            prepareLinks(table);
-            link.replaceWith(table);
-        }
+    const tasks = Array.from(main.querySelectorAll('[data-guide-table]'), async target => {
+        const file = target.getAttribute('href');
+        const services = target.dataset.guideTable === 'services';
+        const [panel, controls] = await Promise.all([
+            file ? load(file, base, services ? '.nas-desktop' : 'table') : target,
+            services ? import('../documentation/sd-nas/services/services.js') : null,
+        ]);
+        if (!panel) return;
+        controls?.enableServices(panel);
+        if (!file) return;
+        prepareLinks(panel);
+        target.replaceWith(panel);
+        if (services && location.hash === '#service-map') panel.scrollIntoView();
     });
     for (const target of main.querySelectorAll('[data-diagram]')) {
         if (target.dataset.diagram === 'hardware') tasks.push(enhanceHardware(main, target, base, prepareLinks));

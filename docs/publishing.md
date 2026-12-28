@@ -42,7 +42,11 @@ When a pair changes, update that entry and the export together. Each entry needs
 
 ### Update the SD_NAS services
 
-Edit the table in [services/services.html](../public/guides/documentation/sd-nas/services.html) once for both the guide and the standalone page. Keep `id="service-map"` on the table so the link from the guide cover still works.
+Edit [services/services.html](../public/guides/documentation/sd-nas/services/services.html) once for both the guide and the standalone page. Each `tbody` starts with a category heading and icon, followed by one row per service. Sort the categories alphabetically and the services alphabetically within each category. List the app credits in the same order in a single list. Keep desktop and sidebar icons in a separate alphabetical list. Local AI has its own link below the category buttons. Keep `id="service-map"` on the table for existing links.
+
+Keep Ubuntu and category icons directly in [services/logos/](../public/guides/documentation/sd-nas/services/logos/). Store each app logo inside its category folder. Use lowercase names with hyphens, such as `logos/docker-apps/nextcloud-aio.svg`. The Windows 11 VM uses `logos/testing/vmware-workstation.png`.
+
+Replace a file in place to update both views and the [credits page](../public/guides/documentation/sd-nas/services/sources.html). Update its “Original Link” if the source changes. For a new filename, update both HTML files and check the image styles in `services.css` and `sources.css`.
 
 ## Update the portfolio
 
