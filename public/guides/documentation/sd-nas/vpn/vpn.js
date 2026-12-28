@@ -2,7 +2,6 @@ import {createFlow} from './flow.js';
 
 // The reader's speed selection multiplies this pace for all three walkthroughs.
 const BASE_SPEED = 1.5;
-const phases = {request: 'ARP request', reply: 'ARP reply', file: 'File data', fail: 'No reply'};
 const overview = -1;
 
 function button(label, action) {
@@ -13,37 +12,44 @@ function button(label, action) {
     return control;
 }
 
-// Turn the static guide into controls without keeping a second copy of the text.
-function preparePanel(row, selectStep) {
-    const captions = row.querySelector('.arp-captions');
+// Use the legend for stage labels and icons, and the captions for the step buttons.
+function preparePanel(row, legend, selectStep) {
+    const header = row.querySelector('.arp-header span');
+    const overviewLabel = header.textContent;
     const reset = row.querySelector('.arp-overview');
-    const overviewLabel = reset.textContent;
+    const summary = row.querySelector('.arp-summary');
+    const shortcuts = row.querySelector('.arp-stages');
     const flow = createFlow(row.querySelector('.arp-map'));
     reset.addEventListener('click', () => selectStep(overview));
 
-    const steps = [...row.querySelectorAll('.arp-steps li')].map((item, i) => {
-        const title = item.querySelector('b');
-        const control = button(title.textContent, () => selectStep(i));
-        control.title = 'Select this step again to see the full diagram';
-        title.replaceWith(control);
-        captions.append(item.querySelector('p'));
-        return {control, ...item.dataset};
+    const stages = new Map();
+    const steps = [...row.querySelectorAll('.arp-captions [data-phase]')].map((caption, i) => {
+        const phase = caption.dataset.phase;
+        // Several steps can form one ARP request. Its shortcut starts at the first.
+        if (!stages.has(phase)) {
+            const key = legend.querySelector('.arp-' + phase);
+            const shortcut = button(key.textContent.trim(), () => {
+                selectStep(row.dataset.phase === phase ? overview : i);
+            });
+            shortcut.dataset.phase = phase;
+            shortcut.className = key.className;
+            shortcut.prepend(key.querySelector('svg').cloneNode(true));
+            shortcuts.append(shortcut);
+            stages.set(phase, shortcut);
+        }
+        return {caption, title: caption.querySelector('h4').textContent, ...caption.dataset};
     });
 
     function show(index) {
         const step = steps[index];
         row.dataset.phase = step?.phase ?? 'overview';
-        reset.textContent = step ? phases[step.phase] : overviewLabel;
-        reset.title = step ? 'Return to overview' : '';
+        header.textContent = step ? `Step ${index + 1} / ${stages.get(step.phase).textContent}` : overviewLabel;
         reset.disabled = !step;
-        steps.forEach(({control}, i) => {
-            control.setAttribute('aria-pressed', String(i === index));
-            control.classList.toggle('arp-done', i < index);
-        });
-        // The overview is the first caption. Reserve space for the tallest one.
-        [...captions.children].forEach((caption, i) => {
-            caption.hidden = i !== index + 1;
-        });
+        summary.hidden = Boolean(step);
+        for (const {caption} of steps) caption.hidden = caption !== step?.caption;
+        for (const [phase, shortcut] of stages) {
+            shortcut.setAttribute('aria-pressed', String(phase === step?.phase));
+        }
         flow.show(step);
     }
 
@@ -57,7 +63,8 @@ export function enableVpnTabs(figure) {
     const speed = figure.querySelector('.arp-speed');
     const progress = figure.querySelector('.arp-progress');
     const count = figure.querySelector('.arp-count');
-    const panels = [...figure.querySelectorAll('.arp-row')].map(row => preparePanel(row, selectStep));
+    const legend = figure.querySelector('.arp-key');
+    const panels = [...figure.querySelectorAll('.arp-row')].map(row => preparePanel(row, legend, selectStep));
     let panel;
     let index = overview;
     let fraction = 0;
@@ -146,22 +153,26 @@ export function enableVpnTabs(figure) {
             tab.tabIndex = active ? 0 : -1;
             row.hidden = !active;
         });
-        progress.replaceChildren(...panel.steps.map(({control, phase}, i) => {
-            const segment = button('', () => selectStep(i));
+        progress.replaceChildren(...panel.steps.map(({label, title, phase}, i) => {
+            const segment = button(label, () => selectStep(i));
+            const number = document.createElement('span');
+            number.textContent = i + 1;
+            segment.prepend(number);
             segment.dataset.phase = phase;
-            segment.title = (i + 1) + '. ' + control.textContent;
-            segment.setAttribute('aria-label', segment.title);
+            segment.title = title;
+            segment.setAttribute('aria-label', `${i + 1} ${label} — ${title}`);
             return segment;
         }));
         show(overview);
     }
 
     panels.forEach(({row}, i) => {
-        const tab = button('', () => selectTab(i));
+        const heading = row.querySelector('.arp-notes > h4');
+        const tab = button(heading.querySelector('span').textContent, () => selectTab(i));
         tab.id = row.id + '-tab';
         tab.setAttribute('role', 'tab');
         tab.setAttribute('aria-controls', row.id);
-        tab.append(...row.querySelector('h4').cloneNode(true).childNodes);
+        tab.setAttribute('aria-label', heading.textContent);
         tab.addEventListener('keydown', event => {
             const size = panels.length;
             const target = {Home: 0, End: size - 1, ArrowLeft: (i + size - 1) % size, ArrowRight: (i + 1) % size}[event.key];
@@ -175,7 +186,7 @@ export function enableVpnTabs(figure) {
         row.setAttribute('aria-labelledby', tab.id);
     });
 
-    figure.querySelector('.arp-legend').before(tabs);
+    figure.querySelector('figcaption').append(tabs);
     figure.classList.add('arp-ready');
     selectTab(0);
 }

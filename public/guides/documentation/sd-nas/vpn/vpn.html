@@ -15,12 +15,15 @@
         <a href="../#vpn">← Back to SD_NAS</a>
         <h1>SoftEther Local Bridge on SD_NAS</h1>
         <figure class="arp-wire" id="vpn-bridge" data-diagram="vpn">
-            <figcaption>Fetching files from SD_NAS</figcaption>
+            <figcaption>
+                <strong>Reaching Samba through SoftEther VPN</strong>
+                <span>Local Bridge</span>
+            </figcaption>
 
             <div class="arp-legend">
                 <div class="arp-cards">
-                    <span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#arp-nic"/></svg><code>enp5s0</code> NIC 1</span>
-                    <span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#arp-nic"/></svg><code>enp7s0</code> NIC 2</span>
+                    <span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#arp-nic"/></svg><code>enp5s0</code> 10G</span>
+                    <span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#arp-nic"/></svg><code>enp7s0</code> 2.5G</span>
                 </div>
                 <div class="arp-key">
                     <span class="arp-vpn">
@@ -144,36 +147,40 @@
                         </g>
                     </svg>
                     <div class="arp-notes">
-                        <h4>Local Bridge <span>(1 NIC)</span></h4>
+                        <h4>Local Bridge (<span>1 NIC</span>)</h4>
                         <div class="arp-header">
                             <span>Walkthrough</span>
                             <button type="button" class="arp-overview">Overview</button>
                         </div>
-                        <ol class="arp-steps">
-                            <li data-phase="request" data-path="tunnel" data-nodes="client primary softether" data-seconds="5">
-                                <b>Windows looks for SD_NAS</b>
+                        <div class="arp-captions" aria-live="polite" aria-atomic="true">
+                            <div class="arp-summary">
+                                <h4>One port, no reply</h4>
+                                <p>My VPN tunnel and SoftEther’s Local Bridge originally shared one NIC, shown here as
+                                    <code>enp5s0</code>. I could reach everything else on my LAN, but I couldn’t reach SD_NAS itself.</p>
+                            </div>
+                            <div data-label="Tunnel" data-phase="request" data-path="tunnel" data-nodes="client primary softether" data-seconds="5">
+                                <h4>Windows looks for SD_NAS</h4>
                                 <p>Ubuntu receives encrypted VPN traffic on <code>enp5s0</code>. Only SoftEther can read
                                     the ARP request inside.</p>
-                            </li>
-                            <li data-phase="request" data-path="send" data-nodes="softether primary a" data-seconds="5.8">
-                                <b>SoftEther sends it onto the LAN</b>
+                            </div>
+                            <div data-label="Bridge" data-phase="request" data-path="send" data-nodes="softether primary a" data-seconds="5.8">
+                                <h4>SoftEther sends it onto the LAN</h4>
                                 <p>SoftEther unpacks the request and sends it through <code>enp5s0</code>.
                                     To Ubuntu, that’s outgoing traffic.</p>
-                            </li>
-                            <li data-phase="request" data-path="flood" data-nodes="a others" data-seconds="6.5">
-                                <b>The switch skips port A</b>
+                            </div>
+                            <div data-label="Switch" data-phase="request" data-path="flood" data-nodes="a others" data-seconds="6.5">
+                                <h4>The switch skips port A</h4>
                                 <p>The switch forwards the broadcast to the other LAN ports. Sending it through A
                                     would normally just repeat the question to whoever asked it.</p>
-                            </li>
-                            <li data-phase="fail" data-path="blocked" data-nodes="a host" data-seconds="5.6">
-                                <b>Ubuntu never gets the question</b>
+                            </div>
+                            <div data-label="No reply" data-phase="fail" data-path="blocked" data-nodes="a host" data-seconds="5.6">
+                                <h4>Ubuntu never gets the question</h4>
                                 <p>SD_NAS is behind A too. Ubuntu never gets an incoming request to answer,
                                     so Windows can’t reach Samba.</p>
-                            </li>
-                        </ol>
-                        <div class="arp-captions" aria-live="polite" aria-atomic="true">
-                            <p>My VPN tunnel and SoftEther’s Local Bridge originally shared one NIC, shown here as
-                                <code>enp5s0</code>. I could reach everything else on my LAN, but I couldn’t reach SD_NAS itself.</p>
+                            </div>
+                        </div>
+                        <div class="arp-stages" role="group" aria-label="Jump to a stage">
+                            <span>Jump to a stage</span>
                         </div>
                     </div>
                 </div>
@@ -214,42 +221,46 @@
                         <use data-node="b" href="#arp-port-b"/>
                     </svg>
                     <div class="arp-notes">
-                        <h4>Local Bridge <span>(2 NICs)</span></h4>
+                        <h4>Local Bridge (<span>2 NICs</span>)</h4>
                         <div class="arp-header">
                             <span>Walkthrough</span>
                             <button type="button" class="arp-overview">Overview</button>
                         </div>
-                        <ol class="arp-steps">
-                            <li data-phase="request" data-path="tunnel" data-nodes="client primary softether" data-seconds="5">
-                                <b>Windows looks for SD_NAS</b>
+                        <div class="arp-captions" aria-live="polite" aria-atomic="true">
+                            <div class="arp-summary">
+                                <h4>A second path to Ubuntu</h4>
+                                <p>I moved SoftEther’s Local Bridge to <code>enp7s0</code> and kept using <code>enp5s0</code>
+                                    for Samba. With both NICs plugged into the same switch, the request could leave through
+                                    one cable and come back through the other.</p>
+                            </div>
+                            <div data-label="Tunnel" data-phase="request" data-path="tunnel" data-nodes="client primary softether" data-seconds="5">
+                                <h4>Windows looks for SD_NAS</h4>
                                 <p>The tunnel still comes in through <code>enp5s0</code>. Windows asks about the same
                                     IP address I use for Samba.</p>
-                            </li>
-                            <li data-phase="request" data-path="send" data-nodes="softether secondary b" data-seconds="5.3">
-                                <b>The request leaves through enp7s0</b>
+                            </div>
+                            <div data-label="Bridge" data-phase="request" data-path="send" data-nodes="softether secondary b" data-seconds="5.3">
+                                <h4>The request leaves through enp7s0</h4>
                                 <p>As the request arrives, the switch learns it can reach my VPN adapter’s
                                     MAC address through port B.</p>
-                            </li>
-                            <li data-phase="request" data-path="cross" data-nodes="b a primary host" data-seconds="5.2">
-                                <b>The switch forwards it through A</b>
+                            </div>
+                            <div data-label="Switch" data-phase="request" data-path="cross" data-nodes="b a primary host" data-seconds="5.2">
+                                <h4>The switch forwards it through A</h4>
                                 <p>The request came in through B, so the switch skips B instead.
                                     Ubuntu gets a copy on <code>enp5s0</code>.</p>
-                            </li>
-                            <li data-phase="reply" data-path="back" data-nodes="host primary a b secondary softether client" data-seconds="7">
-                                <b>Ubuntu answers the request</b>
+                            </div>
+                            <div data-label="Reply" data-phase="reply" data-path="back" data-nodes="host primary a b secondary softether client" data-seconds="7">
+                                <h4>Ubuntu answers the request</h4>
                                 <p>Ubuntu replies with the MAC address of <code>enp5s0</code>. The switch knows to
                                     forward the reply to B. SoftEther sends it back through the tunnel.</p>
-                            </li>
-                            <li data-phase="file" data-path="back" data-nodes="host primary a b secondary softether client" data-seconds="6.8">
-                                <b>The file takes the same detour</b>
+                            </div>
+                            <div data-label="File" data-phase="file" data-path="back" data-nodes="host primary a b secondary softether client" data-seconds="6.8">
+                                <h4>The file takes the same detour</h4>
                                 <p>Now Windows can request a file from Samba. Here, Ubuntu routes the data out through
                                     <code>enp5s0</code> and the switch sends it back to SoftEther through <code>enp7s0</code>.</p>
-                            </li>
-                        </ol>
-                        <div class="arp-captions" aria-live="polite" aria-atomic="true">
-                            <p>I moved SoftEther’s Local Bridge to <code>enp7s0</code> and kept using <code>enp5s0</code>
-                                for Samba. With both NICs plugged into the same switch, the request could leave through
-                                one cable and come back through the other.</p>
+                            </div>
+                        </div>
+                        <div class="arp-stages" role="group" aria-label="Jump to a stage">
+                            <span>Jump to a stage</span>
                         </div>
                     </div>
                 </div>
@@ -309,41 +320,45 @@
                         </g>
                     </svg>
                     <div class="arp-notes">
-                        <h4>Local Bridge <span>(2 NICs + TAP)</span></h4>
+                        <h4>Local Bridge (<span>2 NICs + TAP</span>)</h4>
                         <div class="arp-header">
                             <span>Walkthrough</span>
                             <button type="button" class="arp-overview">Overview</button>
                         </div>
-                        <ol class="arp-steps">
-                            <li data-phase="request" data-path="tunnel" data-nodes="client primary softether" data-seconds="5.4">
-                                <b>Windows looks for SD_NAS</b>
+                        <div class="arp-captions" aria-live="polite" aria-atomic="true">
+                            <div class="arp-summary">
+                                <h4>A local path through br0</h4>
+                                <p>With <code>tap_vpnserver</code> connected to <code>br0</code>, Ubuntu can receive and
+                                    answer the ARP request without waiting for my physical switch. The file itself,
+                                    however, may still travel through that switch depending on Ubuntu’s routing table.</p>
+                            </div>
+                            <div data-label="Tunnel" data-phase="request" data-path="tunnel" data-nodes="client primary softether" data-seconds="5.4">
+                                <h4>Windows looks for SD_NAS</h4>
                                 <p>Windows sends an ARP request through the tunnel for the LAN address I use for Samba.</p>
-                            </li>
-                            <li data-phase="request" data-path="send" data-nodes="softether tap bridge" data-seconds="6.3">
-                                <b>SoftEther hands it to Linux</b>
+                            </div>
+                            <div data-label="TAP" data-phase="request" data-path="send" data-nodes="softether tap bridge" data-seconds="6.3">
+                                <h4>SoftEther hands it to Linux</h4>
                                 <p>SoftEther writes the request to <code>tap_vpnserver</code>. To Ubuntu, it’s just
                                     like receiving it over a cable.</p>
-                            </li>
-                            <li data-phase="request" data-path="fork" data-nodes="bridge host secondary b" data-seconds="6.2">
-                                <b>Ubuntu gets its own copy</b>
+                            </div>
+                            <div data-label="Bridge" data-phase="request" data-path="fork" data-nodes="bridge host secondary b" data-seconds="6.2">
+                                <h4>Ubuntu gets its own copy</h4>
                                 <p><code>br0</code> delivers the broadcast to Ubuntu and forwards a copy through
                                     <code>enp7s0</code>. Ubuntu can answer without waiting for my switch.</p>
-                            </li>
-                            <li data-phase="reply" data-path="back" data-nodes="host bridge tap softether primary client" data-seconds="6.4">
-                                <b>Ubuntu can reply through the TAP</b>
-                                <p>Ubuntu can answer for <code>enp5s0</code> on <code>br0</code>. The bridge learned
-                                    my VPN adapter’s MAC address on the TAP, so it knows where to send the reply.</p>
-                            </li>
-                            <li data-phase="file" data-path="file" data-nodes="host primary a b secondary bridge tap softether client" data-seconds="7.2">
-                                <b>Which way does the file go?</b>
-                                <p>Ubuntu checks the route to my laptop. If it picks <code>enp5s0</code>, the file
-                                    still crosses the switch and comes back through <code>enp7s0</code> to SoftEther.</p>
-                            </li>
-                        </ol>
-                        <div class="arp-captions" aria-live="polite" aria-atomic="true">
-                            <p>My router still gives my VPN adapter a <code>192.168.2.x</code> address. What changed
-                                is how Ubuntu gets the ARP request. It now gets a copy straight from <code>br0</code>,
-                                without waiting for my switch.</p>
+                            </div>
+                            <div data-label="Reply" data-phase="reply" data-path="back" data-nodes="host bridge tap softether primary client" data-seconds="6.4">
+                                <h4>Ubuntu can reply through the TAP</h4>
+                                <p>Ubuntu can answer the request for <code>enp5s0</code>’s IP address through
+                                    <code>br0</code>. The reply travels back through the TAP to SoftEther.</p>
+                            </div>
+                            <div data-label="File" data-phase="file" data-path="file" data-nodes="host primary a b secondary bridge tap softether client" data-seconds="7.2">
+                                <h4>Which way does the file go?</h4>
+                                <p>Ubuntu checks its routing table. If it sends the file through <code>enp5s0</code>,
+                                    the switch forwards it back through <code>enp7s0</code>, where it reaches the bridge.</p>
+                            </div>
+                        </div>
+                        <div class="arp-stages" role="group" aria-label="Jump to a stage">
+                            <span>Jump to a stage</span>
                         </div>
                     </div>
                 </div>

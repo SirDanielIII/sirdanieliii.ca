@@ -397,9 +397,9 @@ errors: No known data errors</code></pre>
 
             <aside class="nas-note">
                 <strong>Why SoftEther?</strong>
-                <p>I tried quite a few VPNs, and had trouble getting them working or running at a good speed.
-                    <a href="https://www.softether.org/">SoftEther VPN</a> ended up being the one that worked most consistently for me
-                    since I'd set it up on my Windows PC before. (Now I have to do it on Linux).</p>
+                <p>I tried quite a few VPNs, some of which I had trouble setting up, while others were just too slow.
+                    <a href="https://www.softether.org/">SoftEther VPN</a> ended up being the one that worked most
+                    consistently for me, and having previously set it up on my Windows PC, I was already quite familiar with it.</p>
             </aside>
 
             <h3>Configuring SoftEther VPN for Linux</h3>
@@ -453,14 +453,14 @@ errors: No known data errors</code></pre>
 
             <h3>Why I bought a second NIC</h3>
             <p>One of the <a href="https://www.softether.org/4-docs/1-manual/3/3.6">recommended workarounds</a>
-                for this limitation is to dedicate a separate network interface to SoftEther's Local Bridge.
-                By connecting both interfaces to the same Ethernet switch, the ARP request can leave through one
-                interface and arrive back at the server through the other.</p>
+                for this limitation is to dedicate a second network interface to SoftEther's Local Bridge.
+                With both interfaces connected to the same LAN, the ARP request could leave through one Ethernet
+                cable and find its way back to SD_NAS through the other.</p>
 
             <p>So, I bought a second NIC and moved SoftEther's Local Bridge over to it. At this point, both interfaces
-                had their own IP addresses and internet access, and I continued accessing Samba through the address
-                assigned to my original NIC. This resolved the connectivity issue, but introduced another problem:
-                My file transfers had dropped to <strong>2–5 Mbps</strong>, and my internet speeds over the VPN weren't much better.</p>
+                had their own IP addresses and internet access. I could finally access Samba through my original NIC
+                again, although my file transfers had somehow gotten even slower at <strong>2–5 Mbps</strong>.
+                My internet speeds over the VPN weren't much better.</p>
 
             <p>While researching the issue, I came across several
                 <a href="https://forum.softether.org/viewtopic.php?t=7393">discussions on the SoftEther forums</a>
@@ -471,6 +471,9 @@ errors: No known data errors</code></pre>
                 <a href="https://docs.kernel.org/networking/bridge.html">Linux bridge</a> to connect that virtual interface
                 to my physical LAN.</p>
 
+            <p>For reference, the diagram below uses the interface names from my current setup, where
+                <code>enp5s0</code> is my primary 10G NIC and <code>enp7s0</code> is my secondary 2.5G NIC.</p>
+
             <a id="vpn-bridge" data-diagram="vpn" href="vpn/vpn.html">Compare all three SoftEther Local Bridge setups</a>
 
             <h3>How I set up the bridge on SD_NAS</h3>
@@ -480,11 +483,10 @@ errors: No known data errors</code></pre>
                 I named the device <code>vpnserver</code>, which SoftEther registered as
                 <a href="https://www.softether.org/4-docs/1-manual/3/3.6#3.6.9_Using_Tap_Devices"><code>tap_vpnserver</code></a> in Ubuntu.</p>
 
-            <p>At this point, SoftEther could pass Ethernet frames directly into the Linux kernel through the TAP device.
-                To extend this connectivity to the rest of my LAN, I created a
-                <a href="https://docs.kernel.org/networking/bridge.html">Linux bridge</a> called <code>br0</code>
-                and assigned both <code>tap_vpnserver</code> and <code>enp7s0</code> to it. This is also when I disabled DHCP
-                on <code>enp7s0</code>, as I no longer needed it to operate as an independent internet connection.</p>
+            <p>Next, I created a <a href="https://docs.kernel.org/networking/bridge.html">Linux bridge</a> called
+                <code>br0</code> and added both <code>tap_vpnserver</code> and <code>enp7s0</code> to it.
+                Since <code>enp7s0</code> would now serve as a port on the bridge, I disabled DHCP on it
+                and let <code>enp5s0</code> handle my server's internet connection.</p>
 
             <details class="config">
                 <summary>Setting up the Linux bridge by hand</summary>
@@ -505,16 +507,19 @@ sudo ip link set dev br0 up</code></pre>
                 on <code>192.168.2.0/24</code>, just as it would for any other device connected to my LAN.
                 Disabling DHCP on <code>enp7s0</code> only prevents Ubuntu from requesting an IP address for the interface itself.</p>
 
-            <p>The <code>192.168.3.100/24</code> address specified in the commands above is the static address I assigned
-                to <code>br0</code>. Despite being on a different subnet, I can still access Samba through the LAN address
-                assigned to <code>enp5s0</code>. This is because Linux, by default, considers IP addresses to belong to the
-                host as a whole, allowing it to
+            <p>You may have noticed that I assigned <code>br0</code> a static address of <code>192.168.3.100/24</code>,
+                even though my home network uses <code>192.168.2.0/24</code>. That address belongs to the bridge
+                itself and has no bearing on which subnet my VPN client joins. Both my laptop's VPN adapter and
+                the address I use to access Samba on <code>enp5s0</code> are still on <code>192.168.2.0/24</code>.</p>
+
+            <p>So how can Ubuntu answer an ARP request for <code>enp5s0</code> when it arrives through <code>br0</code>?
+                By default, Linux considers IP addresses to belong to the host as a whole, allowing it to
                 <a href="https://docs.kernel.org/networking/ip-sysctl.html#:~:text=reply%20for%20any%20local%20target%20IP%20address">respond to ARP requests for addresses assigned to other interfaces</a>.</p>
 
-            <p>However, receiving an ARP request through <code>br0</code> doesn't necessarily mean the subsequent file
-                transfers will follow the same path. Ubuntu consults its routing table to determine which interface to use
-                when sending traffic back to my VPN client. Depending on the selected route, that traffic may still pass
-                through my physical switch.</p>
+            <p>Interestingly enough, the file I'm downloading from Samba doesn't necessarily follow the same path
+                as the ARP reply. Ubuntu consults its routing table to determine how to reach my VPN client.
+                If it selects <code>enp5s0</code>, the file still travels through my physical switch and back into
+                SD_NAS through <code>enp7s0</code>, as shown in the diagram above.</p>
 
             <h3>Making it survive a reboot</h3>
             <p>Network configurations created using the <code>ip</code> command are stored in the running kernel and are
@@ -531,7 +536,7 @@ sudo ip link set dev br0 up</code></pre>
                 <summary>My Netplan configuration</summary>
                 <div class="config-note">
                     <p>I saved this <a href="https://netplan.readthedocs.io/en/stable/netplan-yaml/">configuration</a>
-                        in <code>/etc/netplan/<wbr>netplan_softether.yaml</code>. Notice how only <code>enp7s0</code> appears under <code>br0</code>.</p>
+                        in <code>/etc/netplan/<wbr>netplan_softether.yaml</code>.</p>
                     <pre tabindex="0" aria-label="Complete Netplan configuration for the primary NIC and SoftEther bridge"><code>network:
   version: 2
   renderer: NetworkManager
@@ -567,15 +572,15 @@ sudo ip link set dev br0 up</code></pre>
                 <strong>Does <code>br0</code> even need an IP address?</strong>
                 <p>Technically, no. Ethernet bridges
                     <a href="https://docs.kernel.org/networking/bridge.html#is-it-l3-protocol-independent">operate at Layer 2 of the OSI model</a>
-                    and use MAC addresses to forward Ethernet frames between their ports. An IP address is only necessary
-                    if the host needs to communicate using an IP address assigned to the bridge itself. In my case,
-                    I could remove it, but... if it ain't broke, don't fix it.</p>
+                    and use MAC addresses to forward Ethernet frames between their ports. Since I'm already accessing
+                    SD_NAS through <code>enp5s0</code>, I could remove the IP address from <code>br0</code> altogether.
+                    But... if it ain't broke, don't fix it.</p>
             </aside>
 
             <p>With this configuration in place, I finally had a fully functioning VPN that ran at full speed.
                 I could access my network drives through File Explorer, perform maintenance on SD_NAS through RustDesk
                 and even print documents on my home network. Best of all, I could stream games from my desktop PC to
-                my laptop, just as I'd originally intended.</p>
+                my laptop, which is a huge W.</p>
 
 
             <h2 id="services">What runs on SD_NAS</h2>
