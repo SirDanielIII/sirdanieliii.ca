@@ -298,7 +298,7 @@ async function checkPage() {
         await checkGuideCover();
         const sheet = name => find('link[href="/guides/_shared/' + name + '.css"]')?.sheet;
         await setMenu(true);
-        find('#guide-tree a[href="/guides/blog/windows-7-laptop/"]').click();
+        find('#guide-tree a[href="/guides/blog/the-legendary-hp-laptop/"]').click();
         await waitFor(() => find('main .prose') && sheet('article') && !sheet('recipe'), 'blog styles');
         history.back();
         await waitFor(() => find('.ingredients input')?.checked && sheet('recipe') && !sheet('article'), 'restored recipe styles');

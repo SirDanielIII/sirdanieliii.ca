@@ -31,9 +31,7 @@
     <main class="technical technical-sidebar nas-guide">
         <header class="nas-cover">
             <div>
-                <p class="byline">Updated
-                    <time datetime="2026-12-24">27 December 2026</time>
-                </p>
+                <p class="byline">Updated 28 December 2026</p>
                 <h1>SD_NAS, My 24/7 Homelab</h1>
                 <p class="details">What originally was just a Network-Attached-Storage (NAS) solution to fix my storage problems has turned into something much more complex and
                     useful.</p>
@@ -48,16 +46,17 @@
 
         <article class="prose disclosures">
             <h2 id="origin">Introduction</h2>
-            <p>Photography and videography have a way of turning “that should be enough storage” into a very temporary statement. By November 2021, I wanted a proper place for my
-                files and a backup destination for my PC, so I built a NAS. The name was about as elaborate as the original plan: <strong>SD means Sir Daniel. SD_NAS means Sir
-                    Daniel NAS.</strong></p>
+            <p>One of the first decisions I had to make was whether to buy a pre-built NAS or build one myself.
+                While the former would've been much more convenient, I wanted the freedom to upgrade individual
+                components, increase my network speed and install whatever software I wanted.</p>
 
-            <p>Then I had a computer that was already running all day, with spare resources and an internet connection. Hosting a Minecraft world seemed reasonable. So did hosting
-                my notes. And my website. And a whole collection of Docker containers. The storage server gradually became the machine that holds much of my digital life
-                together.</p>
+            <p>Choosing an operating system was relatively straightforward. Linux is widely used in the server
+                industry, has excellent software compatibility and is much more reliable than Windows for a machine
+                running 24/7. Having barely used Linux before, I figured this would also be a good opportunity to learn.</p>
 
-            <p>I chose Ubuntu because I wanted compatibility and a machine I could actually use, without signing myself up for unnecessary maintenance. I had only just started
-                learning Linux after building this PC; even Ubuntu was a rough ride at first. Arch was not a side quest I needed.</p>
+            <p>I chose <a href="https://ubuntu.com/desktop">Ubuntu Desktop</a> because it was easier to install
+                and maintain than <a href="https://archlinux.org/about/">Arch Linux</a>. Since I was setting up
+                a production server, the last thing I wanted was for a routine update to break something.</p>
 
             <h2 id="hardware">What’s inside SD_NAS?</h2>
             <p>When I first built my homelab, I opted to use consumer parts because it was simply easier to do. Enterprise grade hardware is expensive,
@@ -120,7 +119,8 @@
                 which physical drive holds each file. I also wanted to be able to replace a failed drive without losing access to my files.</p>
 
             <h3>What is RAID?</h3>
-            <p>A common way to bring drives together is <a href="https://cloud.ibm.com/docs/bare-metal?topic=bare-metal-bm-raid-levels">RAID (Redundant Array of Independent Disks)</a>,
+            <p>A common way to bring drives together is <a href="https://cloud.ibm.com/docs/bare-metal?topic=bare-metal-bm-raid-levels">RAID (Redundant Array of Independent
+                Disks)</a>,
                 which lets multiple physical drives work as a single logical storage device. Depending on the configuration, it can improve
                 performance, provide redundancy, or do both. Redundancy means keeping extra copies of data, or enough information to reconstruct it,
                 so that a drive failure doesn't necessarily mean losing files.</p>
@@ -260,9 +260,11 @@
             <ul>
                 <li><strong>Performance.</strong> Multiple mirrored vdevs can handle requests in parallel and are well suited to
                     <a href="https://openzfs.github.io/openzfs-docs/Performance%20and%20Tuning/Workload%20Tuning.html#pool-geometry">small, random reads and writes</a>.
-                    That matters when several applications are using the pool at once.</li>
+                    That matters when several applications are using the pool at once.
+                </li>
                 <li><strong>Expansion.</strong> I can grow the pool by adding another mirrored pair. Each pair can have a different
-                    capacity, as my current drives demonstrate.</li>
+                    capacity, as my current drives demonstrate.
+                </li>
             </ul>
             <p>The key limitation is <em>which</em> drives fail: the pool can survive one failure in each mirror, but losing
                 both drives in either pair means losing that vdev and the
@@ -274,7 +276,8 @@
                 server. On Ubuntu, I use <a href="https://www.samba.org/samba/what_is_samba.html">Samba</a> to make that possible.</p>
 
             <h4>Samba and Windows network drives</h4>
-            <p><a href="https://www.samba.org/samba/what_is_samba.html">Samba</a> is an open-source implementation of the <a href="https://learn.microsoft.com/en-us/windows-server/storage/file-server/file-server-smb-overview">Server Message
+            <p><a href="https://www.samba.org/samba/what_is_samba.html">Samba</a> is an open-source implementation of the <a
+                    href="https://learn.microsoft.com/en-us/windows-server/storage/file-server/file-server-smb-overview">Server Message
                 Block (SMB) protocol</a>, the same protocol Windows uses for network file sharing. It lets me share directories from my ZFS pool
                 and decide who can access each one, including whether they can change the files or only read them.</p>
             <p>In Samba's <a href="https://www.samba.org/samba/docs/current/man-html/smb.conf.5.html"><code>smb.conf</code></a> configuration file,
@@ -328,7 +331,8 @@ errors: No known data errors</code></pre>
                 still limited each wired connection to 1 Gbps, so I couldn't take full advantage of the upgrade.</p>
 
             <p>I'd been considering a network upgrade anyway, since I wanted more speed when editing 4K video directly from my NAS.
-                The faster internet plan was what finally convinced me to go ahead with it, so on February 8, 2025, I upgraded my wired network infrastructure to <strong>10 Gbps</strong>.</p>
+                The faster internet plan was what finally convinced me to go ahead with it, so on February 8, 2025, I upgraded my wired network infrastructure to <strong>10
+                    Gbps</strong>.</p>
 
             <p>I bought an <a href="https://www.amazon.ca/dp/B0CSYP67DQ">eight-port YuanLey 10G RJ45 switch</a> and connected it to the Bell Giga Hub's existing 10G Ethernet port.
                 My desktop and SD_NAS then both plug into that switch using standard copper Ethernet cables with
@@ -446,7 +450,8 @@ errors: No known data errors</code></pre>
                 <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/network/looping-back-ndis-packets">NDIS loopback</a>,
                 which allows outgoing Ethernet traffic to be delivered back to the operating system under certain conditions.
                 One of those conditions involves placing the network adapter into
-                <a href="https://man7.org/linux/man-pages/man7/packet.7.html#:~:text=enables%20receiving%20all%20packets%20on%20a%20shared%20medium"><strong>promiscuous mode</strong></a>,
+                <a href="https://man7.org/linux/man-pages/man7/packet.7.html#:~:text=enables%20receiving%20all%20packets%20on%20a%20shared%20medium"><strong>promiscuous
+                    mode</strong></a>,
                 allowing it to receive Ethernet frames regardless of their destination MAC address. SoftEther's
                 <a href="https://github.com/SoftEtherVPN/SoftEtherVPN/blob/master/src/SeLow/SeLow.c">SeLow driver</a>
                 takes advantage of this mode to receive traffic intended for its VPN clients. As a result, Windows can process
@@ -504,7 +509,8 @@ sudo ip link set dev br0 up</code></pre>
             <h4>So where does my VPN client get its IP address?</h4>
             <p>Since <code>br0</code> forwards Ethernet broadcasts between its interfaces, DHCP requests originating
                 from my VPN client can reach the DHCP server running on my router. My router then
-                <a href="https://www.softether.org/4-docs/1-manual/A/10.4#:~:text=If%20the%20remote%20LAN%20already%20has%20a%20DHCP%20server">assigns the VPN adapter an address</a>
+                <a href="https://www.softether.org/4-docs/1-manual/A/10.4#:~:text=If%20the%20remote%20LAN%20already%20has%20a%20DHCP%20server">assigns the VPN adapter an
+                    address</a>
                 on <code>192.168.2.0/24</code>, just as it would for any other device connected to my LAN.
                 Disabling DHCP on <code>enp7s0</code> only prevents Ubuntu from requesting an IP address for the interface itself.</p>
 
@@ -515,7 +521,8 @@ sudo ip link set dev br0 up</code></pre>
 
             <p>So how can Ubuntu answer an ARP request for <code>enp5s0</code> when it arrives through <code>br0</code>?
                 By default, Linux considers IP addresses to belong to the host as a whole, allowing it to
-                <a href="https://docs.kernel.org/networking/ip-sysctl.html#:~:text=reply%20for%20any%20local%20target%20IP%20address">respond to ARP requests for addresses assigned to other interfaces</a>.</p>
+                <a href="https://docs.kernel.org/networking/ip-sysctl.html#:~:text=reply%20for%20any%20local%20target%20IP%20address">respond to ARP requests for addresses assigned
+                    to other interfaces</a>.</p>
 
             <p>Interestingly enough, the file I'm downloading from Samba doesn't necessarily follow the same path
                 as the ARP reply. Ubuntu consults its routing table to determine how to reach my VPN client.
@@ -537,7 +544,10 @@ sudo ip link set dev br0 up</code></pre>
                 <summary>My Netplan configuration</summary>
                 <div class="config-note">
                     <p>I saved this <a href="https://netplan.readthedocs.io/en/stable/netplan-yaml/">configuration</a>
-                        in <code>/etc/netplan/<wbr>netplan_softether.yaml</code>.</p>
+                        in <code>/etc/netplan/
+                            <wbr>
+                            netplan_softether.yaml</code>.
+                    </p>
                     <pre tabindex="0" aria-label="Complete Netplan configuration for the primary NIC and SoftEther bridge"><code>network:
   version: 2
   renderer: NetworkManager
@@ -584,9 +594,7 @@ sudo ip link set dev br0 up</code></pre>
                 my laptop, which is a huge W.</p>
 
 
-            <h2 id="services">Overview of all Services</h2>
-            <p>Most days I get to SD_NAS through RustDesk. If everything I ran on Ubuntu showed up in one window, it’d look something like this.</p>
-
+            <h2 id="services">Overview of Services</h2>
             <a id="service-map" data-guide-table="services" href="services/services.html">View the services running on SD_NAS</a>
 
             <details class="config" id="docker-storage">
@@ -608,50 +616,18 @@ sudo ip link set dev br0 up</code></pre>
             </details>
 
             <h2 id="startup">My Boot Script</h2>
-            <p>This is one of the most useful things I have written for SD_NAS. There are enough moving parts now that “reboot, then remember which commands to run” would get old
-                very quickly. A custom systemd service launches <code>boot_script.sh</code> at every boot, so I do not have to bring the whole homelab back by hand.</p>
-            <p>The script lives beside the Compose files in <code>SD_NAS-Resources</code>. It checks its prerequisites, prepares the VPN and shared networks, validates every
-                selected Compose file and then works through the services in order.</p>
+            <p>Starting all those services by hand every time I rebooted my server would get old pretty quickly,
+                so I needed a way for SD_NAS to go from a cold boot to a fully functioning homelab without anyone logging in.</p>
 
-            <ol class="boot-sequence" aria-label="What my boot script does">
-                <li><strong>Find the 10G route.</strong>
-                    <p>Wait up to 60 seconds for the IPv4 route to <code>1.1.1.1</code> to use <code>enp5s0</code>. This checks the chosen route, not internet reachability. If the
-                        route is wrong, stop before launching the stacks.</p></li>
-                <li><strong>Wait for Docker.</strong>
-                    <p>Give the daemon up to 30 seconds to answer <code>docker info</code>. If it never becomes ready, exit with an error.</p></li>
-                <li id="startup-vpn"><strong>Bring the VPN bridge online.</strong>
-                    <p>Netplan creates <code>br0</code> and connects <code>enp7s0</code> to it. My script starts
-                        <code>vpnserver</code>, waits up to 30 seconds for <code>tap_vpnserver</code> to appear
-                        and attaches it to <code>br0</code> if needed. It then brings up the TAP, enables
-                        promiscuous mode
-                        on it and brings up <code>br0</code>. If the VPN setup fails, the script logs a warning
-                        and carries on with my Docker stacks.</p></li>
-                <li><strong>Prepare and validate.</strong>
-                    <p>Create the shared <code>localai</code> network and internal <code>sdnas_code</code> network if missing. Check that every selected Compose file and the
-                        Nextcloud helper exist, then run <code>docker compose config --quiet</code> for all nine projects before starting the first.</p></li>
-                <li><strong>Start the services in order.</strong>
-                    <p>Bonsai → MCP tools → LiteLLM → Code Interpreter → LibreChat → Jellyfin → Nextcloud → Penpot → Kept. The tools and Code Interpreter each get up to 240 seconds
-                        with Compose’s <code>--wait</code> option.</p></li>
-                <li><strong>Report what happened.</strong>
-                    <p>Log each step with a timestamp. If a stack fails to launch, record it and try the remaining stacks. Finish with a failure list and a nonzero exit status if
-                        anything failed.</p></li>
-            </ol>
+            <h3>Creating a custom startup service</h3>
+            <p>I wrote a Bash script called <code>boot_script.sh</code> and used <a href="https://www.nano-editor.org/">Nano</a>
+                to create a <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html">systemd service</a>
+                that runs it whenever Ubuntu boots.</p>
+            <pre tabindex="0" aria-label="Open the systemd service file in Nano"><code>sudo nano /etc/systemd/system/boot_services.service</code></pre>
 
-            <h3>Some services need their own rules</h3>
-            <p>Nextcloud AIO goes through my <code>compose-nextcloud</code> lifecycle helper. The boot script does not pull a new master image or try to take over its child
-                containers; AIO manages their coordinated updates.</p>
-            <p>With <code>PULL_ON_BOOT=true</code>, the script explicitly tries to refresh LibreChat’s API and admin-panel images, plus Jellyfin, Penpot and Kept. Failed pulls fall
-                back to locally available images. The other AI services use their Compose image policies and start without rebuilding. The AI stacks keep their declared restart
-                policies; the script sets the ordinary non-AIO app containers to <code>restart=no</code>, keeping their startup under its control.</p>
-            <p>That last distinction matters: this script coordinates its own launches. Docker can independently restart containers according to their existing policies. It is not
-                a guarantee that every container waits for the script.</p>
-
-            <details class="config">
-                <summary>How <code>boot_services.service</code> runs my script at boot</summary>
-                <div class="config-note">
-                    <p>My systemd unit follows this pattern at <code>/etc/systemd/system/boot_services.service</code>. The script’s route and Docker checks handle readiness after
-                        the service starts.</p>
-                    <pre tabindex="0"><code>[Unit]
+            <p>The <code>ExecStart</code> line tells systemd to run my script with Bash. I set <code>User=root</code>
+                so the script has permission to configure the network interfaces.</p>
+            <pre tabindex="0" aria-label="Contents of boot_services.service"><code>[Unit]
 Description=Run Custom Script on Boot
 Wants=network-online.target
 After=network.target
@@ -663,12 +639,83 @@ User=root
 
 [Install]
 WantedBy=multi-user.target</code></pre>
-                    <p>I enable it for future boots and use systemd’s status and journal to check what happened:</p>
-                    <pre tabindex="0"><code>sudo systemctl enable boot_services
-systemctl status boot_services
-journalctl -u boot_services -b</code></pre>
-                </div>
-            </details>
+
+            <p>After saving the file, I enabled the service with <code>systemctl</code>.</p>
+            <pre tabindex="0" aria-label="Enable the boot service"><code>sudo systemctl enable boot_services</code></pre>
+
+            <h3>How the script brings my services online</h3>
+            <ol class="boot-sequence" aria-label="What my boot script does">
+                <li>
+                    <strong>Check the 10G route and Docker daemon</strong>
+                    <p>Ubuntu may still be configuring my network interfaces when the script starts. To see which one it
+                        would use to reach <code>1.1.1.1</code>, I run
+                        <a href="https://man7.org/linux/man-pages/man8/ip-route.8.html"><code>ip -4 route get 1.1.1.1</code></a>.
+                        The kernel then consults its local routing table, so it doesn't send any packets to that address.</p>
+                    <p>If the result doesn't show my 10G NIC, <code>enp5s0</code>, the script repeats the lookup once a second
+                        for up to 60 seconds. If the route still isn't in place, the script stops. Otherwise, it runs
+                        <code>docker info</code> up to 30 times, waiting one second after each failed attempt. It then
+                        checks once more and stops if the Docker daemon still isn't ready.</p>
+                </li>
+                <li id="startup-vpn">
+                    <strong>Attach SoftEther's TAP interface to the Linux bridge</strong>
+                    <p>At boot, Netplan attaches my secondary NIC, <code>enp7s0</code>, to <code>br0</code>. To connect
+                        VPN clients to my LAN, I also need SoftEther's TAP interface on the same bridge. My script starts
+                        <code>vpnserver</code> and waits up to 30 seconds for the interface to appear.</p>
+                    <p>Once SoftEther creates <code>tap_vpnserver</code>, the script checks its <code>master</code> symlink
+                        and attaches the interface to <code>br0</code> only if it isn't already on that bridge. This avoids
+                        interrupting active VPN connections if I rerun the script. The script then brings up the TAP interface,
+                        enables promiscuous mode on it, and brings up <code>br0</code>. If the VPN setup fails, the script
+                        logs a warning and continues with Docker.</p>
+                </li>
+                <li>
+                    <strong>Validate all Docker Compose projects</strong>
+                    <p>After creating any missing shared Docker networks, my boot script checks for all the Compose files
+                        and the separate script I use to start Nextcloud.
+                        For each project, it runs
+                        <a href="https://docs.docker.com/reference/cli/docker/compose/config/"><code>docker compose config --quiet</code></a>
+                        to parse the YAML, substitute environment variables, and validate the resulting configuration.
+                        With <code>--quiet</code>, Compose still reports errors but keeps the full configuration out of
+                        the boot log. I validate every project before starting any containers so a configuration
+                        error can't interrupt startup halfway through.</p>
+                </li>
+                <li>
+                    <strong>Start the containers</strong>
+                    <p>Once all the Compose files pass validation, my script starts the projects one at a time in this order.</p>
+                    <p>Bonsai → MCP&nbsp;servers → LiteLLM → Code&nbsp;Interpreter → LibreChat → Jellyfin → Nextcloud&nbsp;AIO → Penpot → Kept</p>
+                </li>
+            </ol>
+
+            <h4>Why Nextcloud AIO needs its own script</h4>
+            <p>In my Nextcloud All-in-One (AIO) setup,
+                <a href="https://docs.docker.com/reference/cli/docker/compose/up/"><code>sudo docker compose -f compose-nextcloud.yml up -d</code></a>
+                only starts the <strong>master container</strong>. It hosts the AIO web interface and manages the
+                separate containers for the Nextcloud app, Apache, Redis, and the database. Together, these four
+                services let me access and sync my files. I then wrote a Bash script called <code>compose-nextcloud</code>
+                so I wouldn't have to log into AIO and start them manually after every reboot. My boot script runs
+                it with <code>bash compose-nextcloud up</code> to check for maintenance, ask AIO to
+                <a href="https://github.com/nextcloud/all-in-one/blob/main/readme.md#how-to-stopstartupdate-containers-or-trigger-the-daily-backup-from-a-script-externally">start the services</a>
+                if needed, and wait for all four to be ready.</p>
+
+            <h3>How I handle a failed launch</h3>
+            <p>A valid Compose file doesn't guarantee that the application will start. To keep one failed launch from
+                blocking the remaining projects, my script records the affected Compose filename and moves on.
+                At the end, it prints the list of failures and exits with status <code>1</code> if the list isn't empty.
+                I can then check the service's exit status and read the logs from the current boot.</p>
+            <pre tabindex="0" aria-label="Check the boot service and read its logs for this boot"><code>sudo systemctl status boot_services
+sudo journalctl -u boot_services -b</code></pre>
+
+            <h2 id="next-steps">Next Steps</h2>
+            <p>I'm sure I'll continue finding new things to host on SD_NAS, but one thing I'd really like to
+                improve is the security of my homelab. Considering how many services I have running and how many
+                of them are accessible over the internet, I don't think I've spent nearly enough time making sure
+                everything is properly secured. That's becoming even more important now that attackers are
+                increasingly <a href="https://www.cyber.gc.ca/en/guidance/national-cyber-threat-assessment-2027-2028">using AI to find vulnerable systems</a>.</p>
+
+            <p>Something else that's been on my mind for a while is how to back up SD_NAS itself. It's a little
+                ironic that the computer I originally built to back up my files has become the only place where
+                many of them exist. The thought of losing years of work if something happened to that one
+                computer is honestly terrifying. Ideally, I'd keep a copy of everything off-site, but with hard
+                drive prices where they are right now, I'm not sure when I'll be able to afford the extra storage.</p>
         </article>
     </main>
 </div>
