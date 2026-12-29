@@ -45,7 +45,7 @@
                         <div class="results diagram-scroll" role="region" aria-label="Service descriptions" tabindex="0">
                             <table id="service-map" aria-label="Services on SD_NAS">
                                 <thead><tr><th scope="col">Service</th><th scope="col">Purpose</th></tr></thead>
-                                <tbody>
+                                <tbody data-view="docker">
                                     <tr><th scope="rowgroup" colspan="2"><img src="/guides/documentation/sd-nas/services/logos/docker-apps.svg" alt=""><h3>Docker Apps</h3></th></tr>
                                     <tr>
                                         <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/docker-apps/jellyfin.svg" alt=""><h4>Jellyfin</h4></th>
@@ -59,21 +59,21 @@
                                     </tr>
                                     <tr>
                                         <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/docker-apps/nextcloud-aio.svg" alt=""><h4>Nextcloud AIO</h4></th>
-                                        <td>Gives me Google Drive–style access to my files from a browser or phone. The app connects directly over HTTPS, which is way faster accessing Samba through a VPN.</td>
+                                        <td>Gives me Google Drive–style access to my files from a browser or phone. The app connects directly over HTTPS, which is way faster than accessing Samba through a VPN.</td>
                                     </tr>
                                     <tr>
                                         <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/docker-apps/penpot.svg" alt=""><h4>Penpot</h4></th>
-                                        <td>A free & self-hosted alternative to Figma that lets me design website layouts and click through prototypes before writing any code.</td>
+                                        <td>A free, self-hosted alternative to Figma that lets me design website layouts and click through prototypes before writing any code.</td>
                                     </tr>
                                 </tbody>
-                                <tbody>
+                                <tbody data-view="games">
                                     <tr><th scope="rowgroup" colspan="2"><img src="/guides/documentation/sd-nas/services/logos/game-servers.svg" alt=""><h3>Game Servers</h3></th></tr>
                                     <tr>
                                         <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/game-servers/minecraft.png" alt=""><h4>Minecraft</h4></th>
                                         <td>Since my homelab runs 24/7, that means my Minecraft servers also have 24/7 uptime!</td>
                                     </tr>
                                 </tbody>
-                                <tbody>
+                                <tbody data-view="host">
                                     <tr><th scope="rowgroup" colspan="2"><img src="/guides/documentation/sd-nas/services/logos/host-services.svg" alt=""><h3>Host Services</h3></th></tr>
                                     <tr>
                                         <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/host-services/apache2.png" alt=""><h4>Apache2</h4></th>
@@ -93,10 +93,10 @@
                                     </tr>
                                     <tr>
                                         <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/host-services/unattended-upgrades.png" alt=""><h4>unattended-upgrades</h4></th>
-                                        <td>Installs Ubuntu security patches & updates automatically. The <a href="/guides/documentation/sd-nas/#startup">boot script</a> handles image updates separately for all my Docker apps.</td>
+                                        <td>Installs Ubuntu security patches and updates automatically. The <a href="/guides/documentation/sd-nas/#boot-script">boot script</a> handles image updates separately for most of my Docker apps.</td>
                                     </tr>
                                 </tbody>
-                                <tbody>
+                                <tbody data-view="nas">
                                     <tr><th scope="rowgroup" colspan="2"><img src="/guides/documentation/sd-nas/services/logos/nas.svg" alt=""><h3>NAS</h3></th></tr>
                                     <tr>
                                         <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/nas/samba.svg" alt=""><h4>Samba</h4></th>
@@ -107,7 +107,7 @@
                                         <td>ZFS is a file system that can combine multiple drives into a single storage pool. It uses checksums to detect corruption and can automatically repair damaged data when a healthy copy is available.</td>
                                     </tr>
                                 </tbody>
-                                <tbody>
+                                <tbody data-view="remote-access">
                                     <tr><th scope="rowgroup" colspan="2"><img src="/guides/documentation/sd-nas/services/logos/remote-access.svg" alt=""><h3>Remote Access</h3></th></tr>
                                     <tr>
                                         <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/remote-access/rustdesk.svg" alt=""><h4>RustDesk</h4></th>
@@ -123,7 +123,7 @@
                                         <td>SSH gives me remote access to my server’s command line over an encrypted connection.</td>
                                     </tr>
                                 </tbody>
-                                <tbody>
+                                <tbody data-view="testing">
                                     <tr><th scope="rowgroup" colspan="2"><img src="/guides/documentation/sd-nas/services/logos/testing.svg" alt=""><h3>Testing</h3></th></tr>
                                     <tr>
                                         <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/testing/vmware-workstation.png" alt=""><h4>Windows 11 VM</h4></th>

@@ -1,11 +1,12 @@
 import {capacityLabel, costOf, describe, modelKey, parseParts, summarize} from './pcpartpicker-data.js';
+import {linkDiagram} from '../diagram-links.js';
 
 const categories = [
-    {label: 'Storage', short: 'Storage', icon: 'drive', colour: 'cyan', kinds: ['hdd', 'ssd', 'sata', 'optical', 'storage']},
-    {label: 'Processing & memory', short: 'Compute', icon: 'cpu', colour: 'violet', kinds: ['cpu', 'board', 'ram', 'gpu']},
-    {label: 'Case, cooling & power', short: 'Case & power', icon: 'case', colour: 'gold', kinds: ['case', 'cooler', 'psu']},
-    {label: 'Networking', short: 'Networking', icon: 'network', colour: 'pink', kinds: ['nic', 'switch']},
-    {label: 'Other hardware', short: 'Other', icon: 'case', colour: 'muted', kinds: ['other']},
+    {key: 'storage', label: 'Storage', short: 'Storage', icon: 'drive', colour: 'cyan', kinds: ['hdd', 'ssd', 'sata', 'optical', 'storage']},
+    {key: 'compute', label: 'Processing & memory', short: 'Compute', icon: 'cpu', colour: 'violet', kinds: ['cpu', 'board', 'ram', 'gpu']},
+    {key: 'case', label: 'Case, cooling & power', short: 'Case & power', icon: 'case', colour: 'gold', kinds: ['case', 'cooler', 'psu']},
+    {key: 'network', label: 'Networking', short: 'Networking', icon: 'network', colour: 'pink', kinds: ['nic', 'switch']},
+    {key: 'other', label: 'Other hardware', short: 'Other', icon: 'case', colour: 'muted', kinds: ['other']},
 ];
 
 const paths = {
@@ -127,6 +128,7 @@ function breakdown(parent, info) {
     const toggle = add(heading, 'button', '', 'Expand all');
     const groups = info.groups.map(group => {
         const details = add(parent, 'details', 'diagram-notes ' + group.colour);
+        details.dataset.group = group.key;
         const summary = add(details, 'summary');
         icon(summary, group.icon);
         const text = add(summary, 'span', 'parts-name', group.label);
@@ -159,7 +161,7 @@ function buildPanel(panel, source, original) {
     add(total, 'small', '', original ? 'Original build cost' : 'Total paid');
     const amount = add(total, 'strong', '', money(info.total));
     if (info.total !== null) add(amount, 'span', 'parts-currency', ' CAD');
-    add(price, 'small', '', 'All prices in CAD, before shipping and taxes.');
+    add(price, 'small', '', 'Prices in CAD before shipping and taxes unless noted.');
     if (warning) add(panel, 'p', 'parts-note', warning);
     chart(panel, info);
     breakdown(panel, info);
@@ -189,7 +191,7 @@ function comparisonTable(parent, title, originalLabel, costs = false) {
 
 function compare(panel, original, current, date) {
     const [before, after] = [original, current].map(build => buildInfo(build.parts.filter(p => p.kind !== 'switch')));
-    add(panel, 'p', 'parts-caption', 'Both server totals are in CAD and exclude shipping, taxes and external switches.');
+    add(panel, 'p', 'parts-caption', 'Both totals exclude external switches. Prices in CAD before shipping and taxes unless noted.');
     const totals = add(panel, 'div', 'parts-pair');
     for (const [label, info] of [['Original build', before], ['Current server', after]]) {
         const card = add(totals, 'div');
@@ -254,13 +256,16 @@ export function showHardware(target, currentTable, originalTable) {
     const controls = add(content, 'div', 'parts-views');
     controls.setAttribute('role', 'group');
     controls.setAttribute('aria-label', 'Build history');
-    const views = [...labels, 'Compare builds'].map(label => {
+    const views = [...labels, 'Compare builds'].map((label, index) => {
         const button = add(controls, 'button', '', label);
         const panel = add(content, 'div', 'parts-panel');
         panel.setAttribute('role', 'region');
         panel.setAttribute('aria-label', label);
-        button.addEventListener('click', () => select(panel));
-        return {button, panel};
+        button.addEventListener('click', () => {
+            select(panel);
+            publish();
+        });
+        return {button, panel, key: ['current', 'original', 'compare'][index]};
     });
     function select(active) {
         for (const {button, panel} of views) {
@@ -273,8 +278,28 @@ export function showHardware(target, currentTable, originalTable) {
     if (note) archive.append(note);
     buildPanel(archive, original, true);
     compare(comparison, original, current, date);
+    for (const panel of [today, comparison]) {
+        add(panel, 'p', 'parts-caption', 'I bought the ARCTIC Liquid Freezer III Pro in the US, so the price shown for the CPU cooler includes sales tax and shipping.');
+    }
     select(today);
     sources.replaceWith(controls);
     target.append(content);
+    const publish = linkDiagram(target, 'hardware', () => {
+        const {key, panel} = views.find(view => !view.panel.hidden);
+        const groups = [...panel.querySelectorAll('details[data-group]')];
+        const open = groups.filter(group => group.open);
+        if (!open.length) return {build: key};
+        return {build: key, open: open.length === groups.length ? 'all' : open.map(group => group.dataset.group).join(' ')};
+    }, ({build, open = ''}) => {
+        const panel = views.find(view => view.key === build)?.panel ?? today;
+        select(panel);
+        const names = open.split(' ');
+        for (const group of panel.querySelectorAll('details[data-group]')) {
+            group.open = open === 'all' || names.includes(group.dataset.group);
+        }
+    });
+    target.addEventListener('toggle', event => {
+        if (event.target.matches('details[data-group]')) publish();
+    }, true);
     return true;
 }

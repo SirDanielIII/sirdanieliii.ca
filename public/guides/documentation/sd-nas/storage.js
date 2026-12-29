@@ -73,13 +73,5 @@ export function showStorage(main, table) {
         mirrors.style.gridTemplateColumns = pairs.map(pair => 'minmax(38%, ' + pair.tb + 'fr)').join(' ');
     }
 
-    const capacity = pairs.reduce((sum, pair) => sum + pair.tb, 0);
-    const format = tb => tb.toLocaleString('en-CA', {maximumFractionDigits: 3}) + ' TB';
-    const usable = format(capacity);
-    const raw = format(capacity * 2);
-    figure.querySelector('figcaption strong span').textContent = '≈ ' + usable;
-    figure.querySelector('.pool-summary').textContent = raw + ' of raw storage capacity across ' + pairs.length * 2 +
-        ' physical hard drives, providing approximately ' + usable + ' of mirrored storage before filesystem overhead.';
-    main.querySelector('[data-pool-total]').textContent = ' (≈ ' + usable + ')';
     figure.hidden = false;
 }

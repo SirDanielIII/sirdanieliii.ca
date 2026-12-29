@@ -294,7 +294,8 @@
         justify-content: center;
         gap: .35em;
         min-height: 2.5rem;
-        padding-block: .2rem;
+        /* Centre the visible label above the progress line. */
+        padding-block: 0 .25rem;
         position: relative;
         overflow: hidden;
         font-size: .84rem;
@@ -359,6 +360,7 @@
         flex-direction: column;
         gap: .02em;
         min-height: 2.85rem;
+        padding-block: .125rem .25rem;
         line-height: 1.25;
         font-size: .76rem;
         background: linear-gradient(to right, color-mix(in srgb, var(--tint) 14%, var(--field)) var(--filled), var(--field) var(--filled));

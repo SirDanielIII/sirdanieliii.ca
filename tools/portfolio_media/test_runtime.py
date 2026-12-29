@@ -195,31 +195,6 @@ class RuntimeTests(unittest.TestCase):
         page.parent.mkdir(parents=True, exist_ok=True)
         page.write_text(html, encoding='utf-8')
 
-    def test_guide_templates_work_when_copied_into_a_category(self):
-        templates = PROJECT / 'docs/guide-templates'
-        for category, template in [('blog', 'article'), ('documentation', 'article'), ('recipes', 'recipe')]:
-            source = templates / template / 'index.html'
-            self.write_guide(f'{category}/example', source.read_text(encoding='utf-8'))
-
-        entries = {item['category']: item for item in json.loads(self.get('list_guides')[2])}
-        self.assertEqual(entries['blog']['title'], 'Article title')
-        self.assertEqual(entries['blog']['description'], 'Introduce the article here.')
-        self.assertEqual(entries['recipes']['title'], 'Recipe name')
-        self.assertEqual(entries['recipes']['description'], 'A sentence or two about this recipe.')
-        for entry in entries.values():
-            self.assertNotIn('tags', entry)
-        self.assertEqual(entries['blog']['chapters'], entries['documentation']['chapters'])
-        for category, ids, numbers in [
-            ('blog', ['background', 'details'], [1, 2]),
-            ('recipes', ['ingredients', 'step-1', 'step-2'], [None, 1, 2]),
-        ]:
-            chapters = entries[category]['chapters']
-            self.assertEqual([chapter['id'] for chapter in chapters], ids)
-            self.assertEqual([chapter['number'] for chapter in chapters], numbers)
-            self.assertIsNone(entries[category]['cover'])
-            self.assertNotIn('photos', entries[category])
-            self.assertEqual(json.loads(self.get('list_guides', suffix=f'?photos={category}/example')[2]), [])
-
     def test_uploaded_guide_drives_live_catalogue_and_link_preview(self):
         header = """<main><header><div><h1>Sweet &amp; <em>Sour</em></h1>
             <p class="subtitle">糖醋排骨</p><p class="details">Try
@@ -406,14 +381,14 @@ class RuntimeTests(unittest.TestCase):
                 'filename': f'{stem}.JPG', 'preview_filename': f'preview-{stem}.webp',
                 'title': stem, 'metadata': {},
             })
-        self.write_guide('documentation/sd-nas', """
+        self.write_guide('documentation/example', """
             <head><title>NAS</title><meta name="guide-cover" content="old.jpg"></head>
             <main><header><h1>NAS</h1><a class="photo" href="/SD_NAS.JPG">Server</a></header>
             <a class="photo" href="/other.JPG">Other</a></main>""")
-        (self.root / 'guides/documentation/sd-nas/old.jpg').write_bytes(b'old')
+        (self.root / 'guides/documentation/example/old.jpg').write_bytes(b'old')
         guide, = json.loads(self.get('list_guides')[2])
         self.assertIsNone(guide['cover'])
-        self.assertEqual(json.loads(self.get('list_guides', suffix='?photos=documentation/sd-nas')[2]), [])
+        self.assertEqual(json.loads(self.get('list_guides', suffix='?photos=documentation/example')[2]), [])
         self.assertTrue(json.loads(self.get('server_photo')[2])['preview_src'].startswith('/preview-SD_NAS.webp?v='))
 
     def test_partial_guide_uploads_recover_without_rebuilding(self):

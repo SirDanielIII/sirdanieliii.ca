@@ -1,4 +1,5 @@
 import {createFlow} from './flow.js';
+import {linkDiagram} from '../diagram-links.js';
 
 // The reader's speed selection multiplies this pace for all three walkthroughs.
 const BASE_SPEED = 1.5;
@@ -110,6 +111,7 @@ export function enableVpnTabs(figure) {
     function selectStep(i) {
         pause();
         show(i === index ? overview : i);
+        publish();
     }
 
     function tick(time) {
@@ -122,6 +124,7 @@ export function enableVpnTabs(figure) {
         if (fraction === 1) {
             if (index === panel.steps.length - 1) return pause();
             show(index + 1);
+            publish('playback');
         }
         animation = requestAnimationFrame(tick);
     }
@@ -129,6 +132,7 @@ export function enableVpnTabs(figure) {
     play.addEventListener('click', () => {
         if (animation !== null) return pause();
         if (index === overview || fraction === 1) show(0);
+        publish();
         lastTime = performance.now();
         animation = requestAnimationFrame(tick);
         document.addEventListener('visibilitychange', pause);
@@ -142,7 +146,7 @@ export function enableVpnTabs(figure) {
     tabs.setAttribute('role', 'tablist');
     tabs.setAttribute('aria-label', 'SoftEther Local Bridge setup');
 
-    function selectTab(selected) {
+    function selectTab(selected, step = overview) {
         if (panel && panel !== panels[selected]) panel.show(overview);
         panel = panels[selected];
         pause();
@@ -156,19 +160,24 @@ export function enableVpnTabs(figure) {
         progress.replaceChildren(...panel.steps.map(({label, title, phase}, i) => {
             const segment = button(label, () => selectStep(i));
             const number = document.createElement('span');
-            number.textContent = i + 1;
+            number.textContent = `[${i + 1}]`;
             segment.prepend(number);
             segment.dataset.phase = phase;
             segment.title = title;
             segment.setAttribute('aria-label', `${i + 1} ${label}. ${title}`);
             return segment;
         }));
-        show(overview);
+        show(step);
+    }
+
+    function openTab(i) {
+        selectTab(i);
+        publish();
     }
 
     panels.forEach(({row}, i) => {
         const heading = row.querySelector('.arp-notes > h4');
-        const tab = button(heading.querySelector('span').textContent, () => selectTab(i));
+        const tab = button(heading.querySelector('span').textContent, () => openTab(i));
         tab.id = row.id + '-tab';
         tab.setAttribute('role', 'tab');
         tab.setAttribute('aria-controls', row.id);
@@ -178,7 +187,7 @@ export function enableVpnTabs(figure) {
             const target = {Home: 0, End: size - 1, ArrowLeft: (i + size - 1) % size, ArrowRight: (i + 1) % size}[event.key];
             if (target === undefined) return;
             event.preventDefault();
-            selectTab(target);
+            openTab(target);
             tabs.children[target].focus();
         });
         tabs.append(tab);
@@ -188,5 +197,19 @@ export function enableVpnTabs(figure) {
 
     figure.querySelector('figcaption').append(tabs);
     figure.classList.add('arp-ready');
-    selectTab(0);
+    const key = panel => panel.row.id.slice('vpn-'.length);
+    const initial = panels.findIndex(({row}) => location.hash === '#' + row.id);
+    selectTab(Math.max(0, initial));
+    const publish = linkDiagram(figure, 'vpn', () => {
+        const view = {setup: key(panel)};
+        if (index !== overview) view.step = index + 1;
+        if (speed.value !== '1') view.speed = speed.value;
+        return view;
+    }, ({setup, step, speed: rate}) => {
+        const tab = Math.max(0, panels.findIndex(item => key(item) === setup));
+        const i = Number(step) - 1;
+        speed.value = [...speed.options].some(option => option.value === rate) ? rate : '1';
+        selectTab(tab, panels[tab].steps[i] ? i : overview);
+    });
+    speed.addEventListener('change', () => publish());
 }

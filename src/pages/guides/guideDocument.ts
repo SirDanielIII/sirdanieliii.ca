@@ -111,18 +111,20 @@ export function retryGuide(path: string) {
     pages.delete(path);
 }
 
+// Switch just above the middle of the available window, while the heading is still in view.
+const readingLine = (header: number, height: number) => header + (height - header) * .4;
+
 // Heading positions are relative to the viewport, measured at the text rather than the divider.
 export function activeChapter(tops: number[], header: number, height: number, scroll: number, maxScroll: number) {
     if (!tops.length || scroll <= 1 || maxScroll <= 0) return -1;
     const visible = height - header;
-    // Switch just above the middle of the available window, while the heading is still in view.
-    const readingLine = header + visible * .4;
+    const reading = readingLine(header, height);
     const remaining = Math.max(0, maxScroll - scroll);
     // On short pages the last few headings can never reach the reading line.
     // Move it towards the final heading over the remaining scroll range.
     const lastAtBottom = tops[tops.length - 1] - remaining;
     const progress = Math.max(0, 1 - remaining / Math.min(maxScroll, visible * .7));
-    const line = readingLine + progress * Math.max(0, lastAtBottom + 24 - readingLine);
+    const line = reading + progress * Math.max(0, lastAtBottom + 24 - reading);
     for (let i = tops.length - 1; i >= 0; i--) {
         if (tops[i] <= line) return i;
     }
@@ -142,21 +144,65 @@ function useChapterUrl(guide: GuideDocument | null) {
         if (!headings.length) return;
         const header = document.querySelector('.site-shell > header');
         const menu = document.querySelector('.guide-layout > nav .toggle');
+        // Old diagram links jump to the figure while the URL shows its parent chapter.
+        const fragment = hash.slice(1);
+        const target = !guideScroll && hash ? document.getElementById(fragment.replace('?diagram=', '/')) : null;
+        const requested = target?.closest('h2');
+        const chapter = requested?.id ?? target?.id.split('/')[0];
+        if (target && chapter && chapter !== fragment && guide.main.contains(target) && headings.some(h => h.id === chapter)) {
+            // Wait for BrowserRouter to subscribe before replacing an initial bookmark.
+            const frame = requestAnimationFrame(() => {
+                void navigate({pathname, search, hash: '#' + encodeURIComponent(chapter)}, {
+                    replace: true, state: {guideSection: requested?.id ?? target.id},
+                });
+            });
+            return () => { cancelAnimationFrame(frame); };
+        }
+        const requestedTop = requested ? parseFloat(getComputedStyle(requested).scrollMarginTop) : 0;
+        // The live collection also picks up diagrams that finish loading after the article.
+        const views = guide.main.getElementsByClassName('guide-view');
+        const separator = hash.search(/[?/]/);
+        if (separator > 1) {
+            const prefix = hash.slice(1, separator) + '?';
+            for (const view of views) {
+                const path = view.getAttribute('data-guide-view');
+                if (path?.startsWith(prefix) && hash !== '#' + path) view.dispatchEvent(new Event('guide:restore'));
+            }
+        }
+        const replaceHash = (next: string) => {
+            if (next === window.location.hash) return;
+            void navigate({pathname, search, hash: next}, {
+                replace: true, preventScrollReset: true, state: {guideScroll: true},
+            });
+        };
+        const selectView = (event: Event) => {
+            event.preventDefault();
+            replaceHash('#' + (event as CustomEvent<string>).detail);
+        };
         let frame = 0;
         const update = () => {
             frame = 0;
             if (window.location.pathname !== pathname || window.location.hash !== hash) return;
             const height = document.documentElement.clientHeight;
             const top = Math.max(header?.getBoundingClientRect().bottom ?? 0, menu?.getBoundingClientRect().bottom ?? 0);
-            const index = activeChapter(headings.map(({label}) => label.getBoundingClientRect().top),
-                top, height, window.scrollY,
-                document.documentElement.scrollHeight - height);
-            const next = index < 0 ? '' : '#' + encodeURIComponent(headings[index].id);
-            if (next !== hash) {
-                void navigate({pathname, search, hash: next}, {
-                    replace: true, preventScrollReset: true, state: {guideScroll: true},
-                });
+            // Keep an explicit chapter link while its heading is aligned with the toolbar.
+            if (requested && Math.abs(requested.getBoundingClientRect().top - requestedTop) < 1) return;
+            const tops = headings.map(({label}) => label.getBoundingClientRect().top);
+            const index = activeChapter(tops, top, height, window.scrollY, document.documentElement.scrollHeight - height);
+            const chapter = index < 0 ? '' : '#' + encodeURIComponent(headings[index].id);
+            const line = readingLine(top, height);
+            for (const view of views) {
+                const path = '#' + (view.getAttribute('data-guide-view') ?? view.id);
+                if (!path.startsWith(chapter + '?')) continue;
+                const bounds = view.getBoundingClientRect();
+                // On tall screens a linked diagram can fit entirely above the reading line.
+                if (path === hash && bounds.top < height && bounds.bottom > top) return;
+                if (tops[index] < top && bounds.top <= line && bounds.bottom > line) {
+                    replaceHash(path);
+                    return;
+                }
             }
+            replaceHash(chapter);
         };
 
         // An explicit jump owns its URL until the animation finishes or the reader interrupts it.
@@ -173,6 +219,7 @@ function useChapterUrl(guide: GuideDocument | null) {
         };
         const controller = new AbortController();
         const options = {signal: controller.signal, passive: true};
+        guide.main.addEventListener('guide:view', selectView, {signal: controller.signal});
         window.addEventListener('scroll', schedule, options);
         if (jumping) {
             for (const event of ['scrollend', 'wheel', 'touchmove', 'keydown', 'pointerdown']) {

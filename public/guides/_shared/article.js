@@ -85,12 +85,12 @@ async function enhanceVpn(target, base, prepareLinks) {
         import('../documentation/sd-nas/vpn/vpn.js'),
     ]);
     if (!figure) return;
-    enableVpnTabs(figure);
     if (file) {
         prepareLinks(figure);
         target.replaceWith(figure);
-        if (location.hash === '#' + figure.id) figure.scrollIntoView();
     }
+    enableVpnTabs(figure);
+    if (file && location.hash === '#' + figure.id) figure.scrollIntoView();
 }
 
 export async function enhanceArticle(main, base, prepareLinks) {

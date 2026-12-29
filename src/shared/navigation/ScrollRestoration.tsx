@@ -83,7 +83,9 @@ export default function ScrollRestoration() {
         // On a fresh visit the fragment is more reliable than an old pixel offset.
         const sharedLink = guide && !last && hash
             && (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'navigate';
-        if (!anchor && hash && (!target || sharedLink)) {
+        // Native fragment jumps can reuse a history key even after another view changed the page height.
+        const viewLink = guide && newAnchor && /[?/]/.test(hash);
+        if (!anchor && hash && (!target || sharedLink || viewLink)) {
             try { anchor = decodeURIComponent(hash.slice(1)); }
             catch { /* Ignore malformed anchors. */ }
         }
@@ -110,8 +112,12 @@ export default function ScrollRestoration() {
             frame = 0;
             if (!restoring) return;
             if (anchor) {
-                const element = document.getElementById(anchor);
-                if (!element) return;
+                // A diagram can expose many fragments on the same element after it loads.
+                const element = document.getElementById(anchor) ?? (viewLink
+                    ? document.querySelector<HTMLElement>(`main [data-guide-view="${CSS.escape(hash.slice(1))}"]`)
+                        ?? document.querySelector<HTMLElement>(`main [data-guide-view^="${CSS.escape(hash.slice(1).split(/[?/]/, 1)[0])}?"]`)
+                    : null);
+                if (!element || element.hidden) return;
                 element.scrollIntoView({block: 'start', behavior: openingGuide || chapterClick ? 'auto' : 'instant'});
                 finish();
                 return;
@@ -147,7 +153,7 @@ export default function ScrollRestoration() {
             // Reselecting the current guide returns to the top in the same history entry.
             finish();
             window.scrollTo({top: 0, behavior: 'auto'});
-        } else if (guide && samePage && newAnchor && !chapterClick && !target) {
+        } else if (guide && samePage && newAnchor && !chapterClick && !target && !viewLink) {
             // Native links and scroll-driven URL updates already have the right position.
             finish();
         } else attempt();

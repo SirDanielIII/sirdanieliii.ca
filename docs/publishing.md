@@ -26,6 +26,12 @@ The templates load [guide.css](../public/guides/_shared/guide.css) for the layou
 
 Guides sort alphabetically by title. The list crops covers to 3:2. Use `guide-cover-position` (e.g. `50% 25%`) to adjust the crop or `guide-thumbnail` to choose a separate image.
 
+### Link to an SD_NAS diagram
+
+Select a view and copy the URL from the address bar. For example, `#hardware?build=original&open=storage` opens the original build with Storage expanded, `#vpn?setup=tap&step=3` opens step 3 of the TAP walkthrough, and `#services?category=nas` shows the NAS services. Keep each service category’s `data-view` value stable when renaming or reordering categories.
+
+Only interactive diagrams add parameters to the chapter URL. Static diagrams keep the chapter URL unchanged.
+
 ### Update the SD_NAS hardware
 
 Copy the **HTML** export from Canadian PCPartPicker. In [sd-nas/pcpartpicker](../public/guides/documentation/sd-nas/pcpartpicker/), replace the entire contents of [pcpartpicker-current-build.html](../public/guides/documentation/sd-nas/pcpartpicker/pcpartpicker-current-build.html) or [pcpartpicker-original-build.html](../public/guides/documentation/sd-nas/pcpartpicker/pcpartpicker-original-build.html). Paste the whole export, including its link, table, total and footer. Save and refresh section 2. For future parts updates, upload only the file you changed.

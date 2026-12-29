@@ -23,7 +23,7 @@ function readBranches(): GuideBranches {
 }
 
 function chapterId(hash: string) {
-    try { return decodeURIComponent(hash.slice(1)); }
+    try { return decodeURIComponent(hash.slice(1).split(/[?/]/, 1)[0]); }
     catch { return ''; }
 }
 

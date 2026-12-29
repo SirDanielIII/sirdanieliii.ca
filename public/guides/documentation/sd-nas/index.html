@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <meta name="author" content="Daniel Zhuo">
-    <meta name="guide-time" content="10 min read">
+    <meta name="guide-time" content="22 min read">
     <meta name="guide-colour" content="#f50057">
     <meta name="description"
           content="Inside SD_NAS, my Ubuntu homelab: a photographer's storage problem that grew into ZFS mirrors, self-hosted apps, a SoftEther VPN and an automated boot routine.">
@@ -31,11 +31,11 @@
     <main class="technical technical-sidebar nas-guide">
         <header class="nas-cover">
             <div>
-                <p class="byline">Updated 28 December 2026</p>
+                <p class="byline">Updated 29 December 2026</p>
                 <h1>SD_NAS, My 24/7 Homelab</h1>
-                <p class="details">What originally was just a Network-Attached-Storage (NAS) solution to fix my storage problems has turned into something much more complex and
+                <p class="details">What originally was just a Network-Attached Storage (NAS) solution to fix my storage problems has turned into something much more complex and
                     useful.</p>
-                <p class="details">I call my server SD_NAS, which technically stands for "Sir Daniel NAS" (super creative, I know). On my LAN network, it's also known as
+                <p class="details">I call my server SD_NAS, which technically stands for "Sir Daniel NAS" (super creative, I know). On my LAN, it's also known as
                     DANIEL-SERVER.</p>
             </div>
             <a class="photo" href="photos/PXL_20261105_232434980.jpg">
@@ -45,7 +45,7 @@
         </header>
 
         <article class="prose disclosures">
-            <h2 id="origin">Introduction</h2>
+            <h2 id="introduction"><span id="origin">Introduction</span></h2>
             <p>One of the first decisions I had to make was whether to buy a pre-built NAS or build one myself.
                 While the former would've been much more convenient, I wanted the freedom to upgrade individual
                 components, increase my network speed and install whatever software I wanted.</p>
@@ -59,8 +59,8 @@
                 a production server, the last thing I wanted was for a routine update to break something.</p>
 
             <h2 id="hardware">What’s inside SD_NAS?</h2>
-            <p>When I first built my homelab, I opted to use consumer parts because it was simply easier to do. Enterprise grade hardware is expensive,
-                and building a regular consumer PC was more portable, which is super important to me because I move around quite a lot due to University.</p>
+            <p>When I first built my homelab, I opted to use consumer parts because it was simply easier to do. Enterprise-grade hardware is expensive,
+                and a regular consumer PC was more portable, which is super important to me because I move around quite a lot for university.</p>
             <a data-diagram="hardware" href="pcpartpicker/pcpartpicker-diagram.html">View the current and original SD_NAS builds</a>
 
             <h2 id="remote-access">How I Access My Homelab</h2>
@@ -73,13 +73,13 @@
                 I can open apps, browse files and use the server
                 as if I were sitting in front of it, without switching the monitor over. Since I prefer a GUI, this is how I usually work on SD_NAS.</p>
             <p>I originally used the <a href="https://c-nergy.be/blog/?p=17994">c-nergy XRDP installation scripts</a>, but that remote access software became
-                increasingly buggy as my Ubuntu installation moved toward Wayland. RustDesk on the other hand, has worked much more reliably for me.</p>
+                increasingly buggy as my Ubuntu installation moved toward Wayland. RustDesk, on the other hand, has worked much more reliably for me.</p>
 
             <h3>SSH for a terminal from anywhere</h3>
             <p>For smaller jobs, like checking logs, restarting a service or managing containers, I can use
                 <a href="https://www.ssh.com/academy/ssh"><strong>SSH (Secure Shell)</strong></a>
-                to open a terminal session on my homelab. The commands I type run on the server, so I can make those changes from my own computer
-                without opening the Ubuntu desktop, or needing remote access software.</p>
+                to open a terminal session on my homelab. The commands I type on my own computer run directly on
+                the server, so I don't need to open a remote desktop session or use the server's monitor, mouse and keyboard.</p>
             <p>I use an <a href="https://www.ssh.com/academy/ssh/public-key-authentication"><strong>SSH key pair</strong></a> to log in,
                 with one key on each side of the connection:</p>
             <ul>
@@ -111,7 +111,7 @@
                 <p>I'm lazy.</p>
             </aside>
 
-            <h2 id="storage">ZFS &amp; SAMBA</h2>
+            <h2 id="storage">ZFS &amp; Samba</h2>
 
             <h3>Multiple hard drives, one drive letter</h3>
             <p>I could give each hard drive its own drive letter, but then I'd have to start moving files around whenever one filled up,
@@ -170,7 +170,7 @@
                 </tbody>
             </table>
 
-            <figure class="raid-example" hidden>
+            <figure id="storage/raid" class="raid-example" hidden>
                 <p>With <span data-drives>4</span> identical <span data-tb>10</span> TB hard drives, the available storage would look like this.
                     The more capacity I put toward redundancy, the less room I have for my files.</p>
                 <div class="raid-bars"></div>
@@ -198,15 +198,15 @@
                 <a href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Pool%20Structure/VDEVs.html">virtual device (vdev)</a>,
                 and both vdevs contribute storage to the same pool.</p>
             <p>This layout is similar to
-                <a href="https://www.ibm.com/docs/en/power10/0000-REF?topic=POWER10_REF%2Fp10ebj%2Fsasraidlevel10.html">RAID 10</a> (RAID 1+0):
-                it combines RAID 1 mirroring within each pair with RAID 0 striping across the pairs. In other words, the two pairs hold different
-                portions of my data, while the two drives within each pair hold matching copies.</p>
+                <a href="https://www.ibm.com/docs/en/power10/0000-REF?topic=POWER10_REF%2Fp10ebj%2Fsasraidlevel10.html">RAID 10</a> (RAID 1+0).
+                ZFS dynamically distributes data across the two mirrored vdevs. Each pair holds a different
+                portion of my data, and both drives in the pair store a copy of that portion.</p>
             <!-- Pair each ZFS mirror name with the product ID from the current PCPartPicker export. -->
             <div class="pool-members" hidden>
                 <span data-product="xtvqqs" data-mirror="mirror-2"></span>
                 <span data-product="WsH7YJ" data-mirror="mirror-3"></span>
             </div>
-            <figure class="pool" hidden>
+            <figure id="storage/pool" class="pool" hidden>
                 <svg width="0" height="0" aria-hidden="true" style="position: absolute">
                     <symbol id="nas-hdd" viewBox="0 0 108 144" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
                         <rect x="3" y="3" width="102" height="138" rx="9" fill="currentColor" fill-opacity=".055"/>
@@ -249,10 +249,6 @@
                     </div>
                 </template>
                 <div class="mirrors"></div>
-                <figcaption>
-                    <strong>SD_NAS <span></span></strong>
-                    <span class="pool-summary"></span>
-                </figcaption>
             </figure>
 
             <h4>Why mirrors?</h4>
@@ -276,7 +272,7 @@
                 server. On Ubuntu, I use <a href="https://www.samba.org/samba/what_is_samba.html">Samba</a> to make that possible.</p>
 
             <h4>Samba and Windows network drives</h4>
-            <p><a href="https://www.samba.org/samba/what_is_samba.html">Samba</a> is an open-source implementation of the <a
+            <p>Samba is an open-source implementation of the <a
                     href="https://learn.microsoft.com/en-us/windows-server/storage/file-server/file-server-smb-overview">Server Message
                 Block (SMB) protocol</a>, the same protocol Windows uses for network file sharing. It lets me share directories from my ZFS pool
                 and decide who can access each one, including whether they can change the files or only read them.</p>
@@ -302,22 +298,10 @@
             <h4>Scrubs</h4>
             <p>A <a href="https://openzfs.github.io/openzfs-docs/man/8/zpool-scrub.8.html">ZFS scrub</a> reads through the data stored in the pool,
                 verifies its checksums and repairs any corruption it can using the available redundancy. Then, I can check the pool's health and the
-                results of its latest scrub with
-                <a href="https://openzfs.github.io/openzfs-docs/man/8/zpool-status.8.html"><code>zpool status</code></a>.</p>
-            <details class="config">
-                <summary>Abbreviated <code>zpool status</code> output from my server</summary>
-                <pre tabindex="0"><code>$ zpool status
-  pool: SD_NAS
- state: ONLINE
-  scan: scrub repaired 0B in 2 days 22:14:48 with 0 errors on Tue Dec 15 22:38:50 2026
-config:
-        ...
-
-errors: No known data errors</code></pre>
-            </details>
+                results of its latest scrub with <a href="https://openzfs.github.io/openzfs-docs/man/8/zpool-status.8.html"><code>zpool status</code></a>.</p>
 
             <h4>Replacing a failed drive</h4>
-            <p>Hard drives won't last forever, however well I look after them. If one fails, its mirror can keep working from the surviving
+            <p>Hard drives don't last forever, no matter how well I look after them. If one fails, its mirror can keep working from the surviving
                 drive, but the pair temporarily loses its redundancy. Once I install a replacement, ZFS brings it up to date through a process called
                 <a href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Operations/Scrub%20and%20Resilver.html">resilvering</a>.
                 It reconstructs the data that needs restoring without blindly copying every unused sector of the disk. When that's finished,
@@ -334,7 +318,7 @@ errors: No known data errors</code></pre>
                     Gbps</strong>.</p>
 
             <p>I bought an <a href="https://www.amazon.ca/dp/B0CSYP67DQ">eight-port YuanLey 10G RJ45 switch</a> and connected it to the Bell Giga Hub's existing 10G Ethernet port.
-                My desktop and SD_NAS then both plug into that switch using standard copper Ethernet cables with
+                I then plugged both my desktop and SD_NAS into that switch using standard copper Ethernet cables with
                 <a href="https://www.te.com/en/products/connectors/modular-jacks-plugs/rj45-connectors.html">RJ45 connectors</a>.
                 For the actual link, SD_NAS now uses a new 10G Ethernet PCIe card built around a
                 <a href="https://www.marvell.com/products/ethernet-adapters-and-controllers.html">Marvell AQC113C</a> controller.
@@ -354,7 +338,7 @@ errors: No known data errors</code></pre>
             <p>Network speeds are usually given in gigabits per second (<strong>Gbps</strong>), but when I'm copying files, the rate is often shown
                 in megabytes per second (<strong>MB/s</strong>) or gigabytes per second (<strong>GB/s</strong>).</p>
 
-            <figure class="network-speed" aria-labelledby="bits-and-bytes">
+            <figure id="networking/speed" class="network-speed" aria-labelledby="bits-and-bytes">
                 <div class="network-byte" role="img" aria-label="Eight bits, written with a lowercase b, equal one byte, written with an uppercase B.">
                     <div>
                         <div class="network-bits" aria-hidden="true">
@@ -395,7 +379,7 @@ errors: No known data errors</code></pre>
 
             <h2 id="vpn">Setting up SoftEther VPN</h2>
             <p>I can do a lot of the maintenance on SD_NAS over SSH, but for things like configuring Nextcloud AIO,
-                I prefer to pull up the Ubuntu desktop with remote software. A VPN would let me do that
+                I prefer to pull up the Ubuntu desktop with remote desktop software. A VPN would let me do that
                 from anywhere and open my Samba shares directly in File Explorer.
                 If the connection was fast enough, I could even stream games from my desktop PC to my laptop.</p>
 
@@ -494,8 +478,12 @@ errors: No known data errors</code></pre>
                 and let <code>enp5s0</code> handle my server's internet connection.</p>
 
             <details class="config">
-                <summary>Setting up the Linux bridge by hand</summary>
-                <pre tabindex="0" aria-label="Create the Linux bridge and connect both ports"><code>sudo ip link add name br0 type bridge stp_state 0
+                <summary>Manual Linux Bridge Setup</summary>
+                <div class="config-note">
+                    <p>This example uses my current Netplan settings to show how to set up the bridge until the next
+                        reboot. It assumes that <code>br0</code> doesn't exist yet, DHCP is already disabled on
+                        <code>enp7s0</code> and SoftEther has already created <code>tap_vpnserver</code>.</p>
+                    <pre tabindex="0" aria-label="Create the Linux bridge and connect both ports"><code>sudo ip link add name br0 type bridge stp_state 0
 sudo ip link set dev enp7s0 master br0
 sudo ip link set dev tap_vpnserver master br0
 sudo ip address replace 192.168.3.100/24 dev br0
@@ -503,6 +491,7 @@ sudo ip link set dev enp7s0 up
 sudo ip link set dev tap_vpnserver up
 sudo ip link set dev tap_vpnserver promisc on
 sudo ip link set dev br0 up</code></pre>
+                </div>
             </details>
 
             <h4>So where does my VPN client get its IP address?</h4>
@@ -540,7 +529,7 @@ sudo ip link set dev br0 up</code></pre>
                 attaching it to <code>br0</code>.</p>
 
             <details class="config">
-                <summary>My Netplan configuration</summary>
+                <summary>My Netplan Configuration</summary>
                 <div class="config-note">
                     <p>I saved this <a href="https://netplan.readthedocs.io/en/stable/netplan-yaml/">configuration</a>
                         in <code>/etc/netplan/netplan_softether.yaml</code>.
@@ -585,7 +574,7 @@ sudo ip link set dev br0 up</code></pre>
                     But... if it ain't broke, don't fix it.</p>
             </aside>
 
-            <p>With this configuration in place, I finally had a fully functioning VPN that ran at full speed.
+            <p>With this configuration in place, I could finally get my full internet speed over the VPN.
                 I could access my network drives through File Explorer, perform maintenance on SD_NAS through RustDesk
                 and even print documents on my home network. Best of all, I could stream games from my desktop PC to
                 my laptop, which is a huge W.</p>
@@ -612,7 +601,7 @@ sudo ip link set dev br0 up</code></pre>
                 </div>
             </details>
 
-            <h2 id="startup">My Boot Script</h2>
+            <h2 id="boot-script"><span id="startup">My Boot Script</span></h2>
             <p>Starting all those services by hand every time I rebooted my server would get old pretty quickly,
                 so I needed a way for SD_NAS to go from a cold boot to a fully functioning homelab without anyone logging in.</p>
 
@@ -641,7 +630,7 @@ WantedBy=multi-user.target</code></pre>
             <pre tabindex="0" aria-label="Enable the boot service"><code>sudo systemctl enable boot_services</code></pre>
 
             <h3>How the script brings my services online</h3>
-            <ol class="boot-sequence" aria-label="What my boot script does">
+            <ol id="boot-script/steps" class="boot-sequence" aria-label="What my boot script does">
                 <li>
                     <strong>Check the 10G route and Docker daemon</strong>
                     <p>Ubuntu may still be configuring my network interfaces when the script starts. To see which one it
@@ -668,8 +657,8 @@ WantedBy=multi-user.target</code></pre>
                     <strong>Validate all Docker Compose projects</strong>
                     <p>After creating any missing shared Docker networks, my boot script checks for all the Compose files
                         and the separate script I use to start Nextcloud.
-                        For each project, it runs
-                        <a href="https://docs.docker.com/reference/cli/docker/compose/config/"><code>docker compose config --quiet</code></a>
+                        For each project, it stores the Compose filename in <code>$service</code> and runs
+                        <a href="https://docs.docker.com/reference/cli/docker/compose/config/"><code>docker compose -f "$service" config --quiet</code></a>
                         to parse the YAML, substitute environment variables, and validate the resulting configuration.
                         With <code>--quiet</code>, Compose still reports errors but keeps the full configuration out of
                         the boot log. I validate every project before starting any containers so a configuration

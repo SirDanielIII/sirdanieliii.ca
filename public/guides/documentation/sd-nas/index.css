@@ -1,4 +1,5 @@
 .technical p code { font-size: .91em; }
+.nas-guide .guide-view { scroll-margin-top: calc(var(--header-height) + 1rem); }
 
 /* A short tour at the top, with the technical detail kept in the article. */
 .nas-cover .details { max-width: 38rem; }
@@ -208,14 +209,6 @@
     font-weight: 650;
     border-top: 3px solid currentColor;
     background: color-mix(in srgb, var(--drive) 11%, var(--paper));
-}
-.pool figcaption { color: var(--muted); font-size: .95rem; }
-.pool figcaption strong {
-    display: flex;
-    justify-content: space-between;
-    gap: .5rem;
-    margin: .85rem 0 .35rem;
-    font-size: 1.2rem;
 }
 @container (max-width: 28rem) {
     .mirror strong { font-size: .9rem; }

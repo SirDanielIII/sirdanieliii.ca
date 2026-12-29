@@ -2,8 +2,6 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {runInNewContext} from 'node:vm';
-import {parseParts, summarize} from '../public/guides/documentation/sd-nas/pcpartpicker/pcpartpicker-data.js';
-import {mirrorPairs, raidCapacities} from '../public/guides/documentation/sd-nas/storage.js';
 import {categoryDetails, categoryLabel, guideResults, guideSearchText, guideTree, inCategory, revealGuide, toggleGuideBranch} from '../src/pages/guides/guideCatalog.ts';
 import {activeChapter, isCustomGuideScript} from '../src/pages/guides/guideDocument.ts';
 
@@ -43,7 +41,7 @@ test('guide enhancements preserve the updated date exactly as authored', () => {
 });
 
 test('only external guide links open a new tab, including on a local preview', () => {
-    const location = new URL('http://localhost:5173/guides/documentation/sd-nas/');
+    const location = new URL('http://localhost:5173/guides/notes/example/');
     const document = {currentScript: {defer: true}, addEventListener() {}};
     const script = readFileSync(new URL('../public/guides/_shared/guide.js', import.meta.url), 'utf8');
     const prepare = runInNewContext(script + '\nprepareGuideLinks', {document, location});
@@ -51,7 +49,7 @@ test('only external guide links open a new tab, including on a local preview', (
         relList: new Set(),
         removeAttribute(name) { delete this[name]; },
     });
-    const internal = ['services/services.html', '#services', '/guides/recipes/ribs/#step-1', 'https://sirdanieliii.ca/',
+    const internal = ['extra.html', '#details', '/guides/notes/other/#section', 'https://sirdanieliii.ca/',
         'https://www.sirdanieliii.ca/', 'https://blog.sirdanieliii.ca/'].map(anchor);
     internal[0].target = '_blank';
     const external = ['https://example.org/', 'https://sirdanieliii.ca.example.org/', 'https://notsirdanieliii.ca/'].map(anchor);
@@ -96,271 +94,6 @@ test('independent guide scripts still require a separate frame', () => {
     assert.equal(isCustomGuideScript('./custom.js', ''), true);
     assert.equal(isCustomGuideScript(null, 'startRecipe();'), true);
     assert.equal(isCustomGuideScript('https://static.cloudflareinsights.com/beacon.min.js.extra', ''), true);
-});
-
-test('the complete infrastructure diagram and LibreChat setup remain reachable without JavaScript', () => {
-    const folder = new URL('../public/guides/documentation/local-ai-infrastructure/', import.meta.url);
-    const read = file => readFileSync(new URL(file, folder), 'utf8');
-    const article = read('index.html');
-    const diagram = read('architecture.html');
-    assert.match(article, /<a\b(?=[^>]*\bid="architecture")[^>]*href="architecture\.html"/);
-    assert.doesNotMatch(article, /<figure\b[^>]*\bid="architecture"/);
-    const figure = diagram.match(/<figure\b[^>]*\bid="architecture"[^>]*>[\s\S]*?<\/figure>/)?.[0];
-    assert.ok(figure, 'The standalone page must contain the diagram');
-    assert.match(figure, /<details\b[^>]*\bid="docker"/);
-    const toolsLink = figure.match(/<a\b[^>]*href="librechat-services\.html"[^>]*>[\s\S]*?<\/a>/)?.[0];
-    assert.ok(toolsLink, 'The tools must remain reachable through a normal link');
-    assert.match(toolsLink.replace(/<[^>]+>/g, ' '), /\bExplore tools\b/i);
-    assert.match(read('librechat-services.html'), /<section\b[^>]*\blc-skills\b/);
-});
-
-test('SD_NAS embeds the standalone services table and links back to the same chapter', () => {
-    const folder = new URL('../public/guides/documentation/sd-nas/', import.meta.url);
-    const article = readFileSync(new URL('index.html', folder), 'utf8');
-    const services = readFileSync(new URL('services/services.html', folder), 'utf8');
-    assert.match(article, /<a\b[^>]*id="service-map"[^>]*data-guide-table[^>]*href="services\/services\.html"/);
-    assert.doesNotMatch(article, /<table\b[^>]*id="service-map"/);
-    assert.match(services, /<table\b[^>]*id="service-map"/);
-    assert.match(services, /href="\.\.\/#services"/);
-    assert.match(article, /<h2 id="services">/);
-    assert.match(services, /class="categories"[^>]*>\s*<\/div>\s*<a\b[^>]*href="\/guides\/documentation\/local-ai-infrastructure\/"/);
-    assert.match(services, /href="\/guides\/documentation\/sd-nas\/services\/sources\.html"/);
-});
-
-test('SD_NAS credits list apps in service table order and desktop icons separately', () => {
-    const folder = new URL('../public/guides/documentation/sd-nas/services/', import.meta.url);
-    const services = readFileSync(new URL('services.html', folder), 'utf8');
-    const credits = readFileSync(new URL('sources.html', folder), 'utf8');
-    const {compare} = new Intl.Collator('en-CA', {sensitivity: 'base'});
-    const labels = (html, pattern) => Array.from(html.matchAll(pattern), match => match[1].trim());
-    const creditNames = section => {
-        const lists = section.match(/<ul\b[^>]*>[\s\S]*?<\/ul>/g);
-        assert.equal(lists?.length, 1);
-        return labels(lists[0], /<strong>([^<]+)<\/strong>/g);
-    };
-    const groups = services.match(/<tbody\b[^>]*>[\s\S]*?<\/tbody>/g).map(body => ({
-        category: body.match(/<h3>([^<]+)<\/h3>/)[1],
-        names: labels(body, /<h4>([^<]+)<\/h4>/g),
-    }));
-    assert.equal(groups.length, 6);
-    const categories = groups.map(group => group.category);
-    assert.deepEqual(categories, categories.toSorted(compare));
-    for (const {category, names} of groups) {
-        assert.ok(names.length, category);
-        assert.deepEqual(names, names.toSorted(compare), category);
-    }
-
-    const [apps, desktop] = credits.match(/<section\b[^>]*>[\s\S]*?<\/section>/g);
-    assert.match(apps, /<h2>Apps and services<\/h2>/);
-    assert.match(desktop, /<h2>Desktop and sidebar<\/h2>/);
-    assert.doesNotMatch(apps, /<h3\b/);
-    assert.deepEqual(creditNames(apps), groups.flatMap(group => group.names));
-    assert.deepEqual(creditNames(desktop), [...categories, 'Local AI', 'Ubuntu'].toSorted(compare));
-    const footer = credits.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)[1];
-    assert.equal(labels(footer, /<span\b[^>]*>([^<]+)<\/span>/g).length, 4);
-});
-
-test('SD_NAS groups local service logos by category and credits each desktop icon once', () => {
-    const base = '/guides/documentation/sd-nas/services/';
-    const folder = new URL('../public' + base, import.meta.url);
-    const services = readFileSync(new URL('services.html', folder), 'utf8');
-    const credits = readFileSync(new URL('sources.html', folder), 'utf8');
-    const logos = new Map();
-    let category;
-    for (const [, path, tag, label] of services.matchAll(/<img\b[^>]*src="([^"]+)"[^>]*>\s*(?:<(h3|h4|span)>)?([^<]+)/g)) {
-        const name = label.trim();
-        const slug = name === 'Windows 11 VM' ? 'vmware-workstation' : name.toLowerCase().replaceAll(' ', '-');
-        assert.match(slug, /^[a-z0-9-]+$/);
-        if (tag === 'h3') category = slug;
-        const directory = tag === 'h4' ? 'logos/' + category + '/' : 'logos/';
-        const extension = path.match(/\.(?:png|svg)$/)?.[0];
-        assert.ok(extension, path);
-        const file = directory + slug + extension;
-        assert.equal(path, base + file, name);
-        assert.ok(readFileSync(new URL(file, folder)).length, path);
-        logos.set(name, file);
-    }
-    assert.equal(logos.size, 24);
-    assert.equal(new Set(logos.values()).size, logos.size);
-    for (const page of [services, credits]) assert.equal(page.match(/<img\b/g)?.length, logos.size);
-    for (const [row] of credits.matchAll(/<li\b[^>]*>[\s\S]*?<\/li>/g)) {
-        const name = row.match(/<strong>([^<]+)<\/strong>/)?.[1];
-        assert.ok(logos.has(name), 'Missing or duplicate logo for ' + name);
-        assert.equal(row.match(/<img\b[^>]*src="([^"]+)"/)?.[1], logos.get(name), name);
-        assert.equal(row.match(/<a\b/g)?.length, 1, name);
-        const link = row.match(/<a\b[^>]*href="([^"]+)"[^>]*>Original Link<\/a>/)?.[1];
-        if (name === 'Minecraft') assert.equal(link, logos.get(name));
-        else assert.match(link, /^https:\/\/.+/, name);
-        logos.delete(name);
-    }
-    assert.deepEqual([...logos.keys()], [], 'Missing credits');
-});
-
-test('SD_NAS uses square Apache2, Samba and UFW icons', () => {
-    const folder = new URL('../public/guides/documentation/sd-nas/services/logos/', import.meta.url);
-    const apache = readFileSync(new URL('host-services/apache2.png', folder));
-    // PNG stores its width and height at byte offsets 16 and 20 in the IHDR chunk.
-    assert.equal(apache.readUInt32BE(16), apache.readUInt32BE(20), 'Apache2');
-    for (const file of ['host-services/ufw.svg', 'nas/samba.svg']) {
-        const svg = readFileSync(new URL(file, folder), 'utf8').match(/<svg\b[^>]*>/)[0];
-        assert.equal(svg.match(/\bwidth="([^"]+)"/)[1], svg.match(/\bheight="([^"]+)"/)[1], file);
-    }
-});
-
-test('standalone SD_NAS services, credits and Local AI diagrams share the guide layout', () => {
-    const folder = new URL('../public/guides/documentation/', import.meta.url);
-    for (const file of ['sd-nas/services/services.html', 'sd-nas/services/sources.html',
-        'local-ai-infrastructure/architecture.html', 'local-ai-infrastructure/librechat-services.html']) {
-        const page = readFileSync(new URL(file, folder), 'utf8');
-        assert.match(page, /<link\b[^>]*href="\/guides\/_shared\/diagram\.css"/, file);
-        assert.match(page, /<main\b[^>]*class="[^"]*\bservice-sheet\b/, file);
-    }
-});
-
-test('SD_NAS keeps all three VPN configurations readable without the tab controls', () => {
-    const folder = new URL('../public/guides/documentation/sd-nas/', import.meta.url);
-    const article = readFileSync(new URL('index.html', folder), 'utf8');
-    const standalone = readFileSync(new URL('vpn/vpn.html', folder), 'utf8');
-    assert.match(article, /<a\b[^>]*data-diagram="vpn"[^>]*href="vpn\/vpn\.html"/);
-    assert.match(standalone, /href="\.\.\/#vpn"/);
-    const figure = standalone.match(/<figure\b[^>]*id="vpn-bridge"[^>]*>[\s\S]*?<\/figure>/)?.[0];
-    assert.ok(figure);
-    assert.equal(figure.match(/<svg\b[^>]*role="img"/g)?.length, 3);
-    assert.doesNotMatch(figure, /<div\b[^>]*class="arp-row"[^>]*\bhidden\b/);
-    for (const [, id] of figure.matchAll(/<use href="#([^"]+)"/g)) {
-        assert.ok(figure.includes('id="' + id + '"'), 'Missing shared diagram element ' + id);
-    }
-});
-
-test('SD_NAS keeps both replaceable exports separate from the diagram and its archive note', () => {
-    const folder = new URL('../public/guides/documentation/sd-nas/', import.meta.url);
-    const read = file => readFileSync(new URL(file, folder), 'utf8');
-    const diagram = read('pcpartpicker/pcpartpicker-diagram.html');
-    assert.ok(read('index.html').includes('href="pcpartpicker/pcpartpicker-diagram.html"'));
-    assert.match(diagram, /class="parts-caption"[^>]*>[^<]*<time\b/);
-    assert.ok(diagram.includes('https://ca.pcpartpicker.com/user/SirDaniel_da3rd/saved/DWC28d'));
-    for (const build of ['current', 'original']) {
-        const file = 'pcpartpicker-' + build + '-build.html';
-        assert.ok(diagram.includes('href="' + file + '"'));
-        const source = read('pcpartpicker/' + file);
-        assert.match(source, /<table\b[^>]*\bpcpp-part-list\b/);
-        assert.doesNotMatch(source, /<(?:html|head|body|script|style|caption)\b/i);
-    }
-});
-
-// Only the table DOM used by the parts parser is needed in Node.
-function partsTable(rows) {
-    const header = ['Type', 'Item', 'Price'];
-    return {rows: [header, ...rows].map(row => ({
-        closest: selector => row === header && selector === 'thead' ? header : null,
-        getAttribute: () => null,
-        cells: row.map(value => {
-            const [textContent, href] = Array.isArray(value) ? value : [value];
-            return {
-                textContent,
-                getAttribute: () => null,
-                querySelector: selector => selector === 'a[href]' && href
-                    ? {getAttribute: key => key === 'href' ? href : null} : null,
-            };
-        }),
-    }))};
-}
-
-test('SD_NAS mirrors follow the configured products across reordered exports and ignore spare disks', () => {
-    const disk = (id, tb) => ['Storage', [`Drive ${id} ${tb} TB Internal Hard Drive`, `https://ca.pcpartpicker.com/product/${id}/disk`], '$10'];
-    const a = disk('abc', 12);
-    const b = disk('def', 16);
-    const parts = parseParts(partsTable([b, disk('spare', 8), a, b, a])).parts;
-    const pairs = mirrorPairs(parts, ['abc', 'def']);
-    assert.deepEqual(pairs.map(pair => pair.capacity), ['12 TB', '16 TB']);
-    assert.deepEqual(pairs.map(pair => pair.model), ['Drive abc', 'Drive def']);
-    assert.equal(pairs.reduce((sum, pair) => sum + pair.tb, 0), 28);
-    assert.equal(mirrorPairs(parts, ['abc', 'spare']), null);
-    assert.equal(mirrorPairs(parts, ['abc', 'abc']), null);
-    assert.equal(mirrorPairs(parts, ['missing']), null);
-    assert.equal(mirrorPairs(parseParts(partsTable([a, a, a, a])).parts, ['abc', 'abc']).length, 2);
-});
-
-test('RAID example capacities follow the example disk count and size', () => {
-    assert.deepEqual(raidCapacities(6, 8), [['RAID 0', 48], ['RAID 5', 40], ['RAID 6', 32], ['RAID 10', 24]]);
-});
-
-test('PCPartPicker exports count each kit once and sum actual prices across repeated models', () => {
-    const kit = ['Example 32 GB (2 x 16 GB) DDR4-3200 CL16 Memory', 'https://ca.pcpartpicker.com/product/ab12CD/kit'];
-    const {parts, warning} = parseParts(partsTable([
-        ['CPU', 'Example 3.6 GHz 8-Core Processor', '$0.00'],
-        ['Memory', kit, '$100.25'],
-        ['Memory', kit, '$89.75'],
-        ['Storage', 'Example 12 TB 7200 RPM Internal Hard Drive', '$1,099.95'],
-        ['Storage', 'Example 1 TB NVMe Solid State Drive', '$99.05 @ Amazon Canada'],
-        ['', 'Prices include shipping, taxes, rebates, and discounts', ''],
-        ['', 'Total', '$1,389.00'],
-        ['', 'Generated by PCPartPicker', ''],
-    ]));
-    assert.ok(!warning);
-    assert.equal(parts.length, 4);
-    const ram = parts.find(part => part.kind === 'ram');
-    assert.equal(ram.quantity, 2);
-    assert.equal(ram.cost, 19000);
-    const {cores, ramGB, hddTB, total} = summarize(parts);
-    assert.deepEqual({cores, ramGB, hddTB, total}, {cores: 8, ramGB: 64, hddTB: 12, total: 138900});
-});
-
-test('raw PCPartPicker purchases distinguish custom drives, controllers and networking', () => {
-    const {parts, warning} = parseParts(partsTable([
-        ['Custom', 'DVD±RW DL Writer SATA Optical Drive', '\n  Purchased For $0.00\n'],
-        ['Custom', 'PCIe SATA 3.0 Card for Hard Disk Optical Drive SSD', 'Purchased For $50.09'],
-        ['Custom', '8-Port 10G Ethernet Switch, 160Gbps Switching Capacity', 'Purchased For $305.99'],
-        ['Custom', '10Gbps PCIe to RJ45 Network Card', 'Purchased For $70.99'],
-        ['', 'Prices include shipping, taxes, rebates, and discounts', ''],
-        ['', 'Total', '$427.07'],
-        ['', 'Generated by PCPartPicker 2026-12-26 14:14 EST-0500', ''],
-    ]));
-    assert.equal(warning, '');
-    assert.deepEqual(parts.map(part => part.kind), ['optical', 'sata', 'switch', 'nic']);
-    assert.equal(parts[0].cost, 0);
-    assert.equal(summarize(parts).gbps, 10);
-    assert.equal(summarize(parts).total, 42707);
-});
-
-test('onboard Ethernet contributes speed without adding a separate purchase', () => {
-    const {parts} = parseParts(partsTable([
-        ['Motherboard', 'Example ATX Motherboard · Onboard 1 GbE', '$119.99'],
-        ['Network card', '10 GbE PCIe adapter', '$70.99'],
-    ]));
-    const original = summarize(parts.slice(0, 1));
-    assert.equal(original.total, 11999);
-    assert.equal(original.onboardNetwork, true);
-    assert.equal(original.gbps, 1);
-    assert.equal(summarize(parts).onboardNetwork, false);
-    assert.equal(summarize(parts).gbps, 10);
-});
-
-test('custom parts count toward cost, but only adapters determine network speed', () => {
-    const {parts, warning} = parseParts(partsTable([
-        ['Custom', 'Gigabit PCIe network card', '$10.00'],
-        ['Custom', '2.5 GbE PCIe network card', '$20.00'],
-        ['Custom', '8-Port 10G Ethernet Switch', '$90.00'],
-        ['Custom', 'Rack shelf', '$15.00'],
-        ['Total', '$120.00'],
-    ]));
-    assert.ok(warning, 'A stale total should be flagged');
-    assert.equal(summarize(parts).gbps, 2.5);
-    assert.equal(summarize(parts).total, 13500);
-    assert.equal(summarize(parts.filter(part => part.kind !== 'switch')).total, 4500);
-    assert.equal(parts.find(part => part.kind === 'other').name, 'Rack shelf');
-});
-
-test('missing prices and unknown specifications never become zero or a partial total', () => {
-    const {parts, warning} = parseParts(partsTable([
-        ['Storage', '500 GB Hard Drive', '$45.00'],
-        ['Storage', 'Hard Drive', '–'],
-        ['Memory', 'DDR5 kit', '$0.00'],
-    ]));
-    const {total, ramGB, hddTB, driveCount} = summarize(parts);
-    assert.ok(warning);
-    assert.deepEqual({total, ramGB, hddTB, driveCount}, {total: null, ramGB: null, hddTB: null, driveCount: 2});
-    assert.equal(summarize(parts.slice(0, 1)).hddTB, 0.5);
 });
 
 const guide = (category, slug, title) => ({

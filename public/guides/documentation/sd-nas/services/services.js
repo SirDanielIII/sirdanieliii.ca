@@ -1,3 +1,5 @@
+import {linkDiagram} from '../diagram-links.js';
+
 const {compare} = new Intl.Collator('en-CA', {sensitivity: 'base'});
 
 // Build the alphabetical index on the first search. Keep the original groups intact for printing.
@@ -33,7 +35,8 @@ export function enableServices(desktop) {
         button.type = 'button';
         button.append(heading.querySelector('img').cloneNode(), name);
         categories.append(button);
-        return {body, button, name};
+        const key = body.dataset.view || name.toLowerCase().replace(/\s+/g, '-');
+        return {body, button, name, key};
     });
 
     let current = groups[0];
@@ -70,14 +73,25 @@ export function enableServices(desktop) {
         results.scrollTop = 0;
     }
 
+    const publish = linkDiagram(desktop, 'services', () => {
+        return lastTerm ? {search: search.value.trim()} : {category: current.key};
+    }, ({category, search: query = ''}) => {
+        current = groups.find(group => group.key === category) ?? groups[0];
+        search.value = query;
+        display();
+    });
     for (const group of groups) {
         group.button.addEventListener('click', () => {
             current = group;
             search.value = '';
             display();
+            publish();
         });
     }
-    search.addEventListener('input', display);
+    search.addEventListener('input', () => {
+        display();
+        publish();
+    });
     results.setAttribute('aria-live', 'polite');
     bar.hidden = false;
     desktop.classList.add('interactive');
