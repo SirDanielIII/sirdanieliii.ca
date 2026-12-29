@@ -3,6 +3,7 @@ import GuideSidebar from './GuideSidebar';
 import {Link, useLocation, useSearchParams} from 'react-router';
 import {GuidePhotos, StandaloneGuide} from './GuideSite';
 import {retryGuide, useArticle, useGuideDocument} from './guideDocument';
+import {useRecipeMethods} from './recipeMethods';
 import {categoryDetails, categoryLabel, guideResults, guideSearchText, guideTree, inCategory, type Guide} from './guideCatalog';
 import {useGuides} from './guides';
 import {
@@ -95,6 +96,7 @@ const GuidesPage = () => {
     const result = useGuideDocument(path);
     const guide = typeof result === 'object' ? result : null;
     const layout = useArticle(guide);
+    useRecipeMethods(guide?.main);
     const [, refresh] = useState(0);
     const [params, setParams] = useSearchParams();
     const query = params.get('q') ?? '';

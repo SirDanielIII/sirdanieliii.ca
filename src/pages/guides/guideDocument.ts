@@ -182,7 +182,7 @@ function useChapterUrl(guide: GuideDocument | null) {
         let frame = 0;
         const update = () => {
             frame = 0;
-            if (window.location.pathname !== pathname || window.location.hash !== hash) return;
+            if (window.location.pathname !== pathname || window.location.search !== search || window.location.hash !== hash) return;
             const height = document.documentElement.clientHeight;
             const top = Math.max(header?.getBoundingClientRect().bottom ?? 0, menu?.getBoundingClientRect().bottom ?? 0);
             // Keep an explicit chapter link while its heading is aligned with the toolbar.

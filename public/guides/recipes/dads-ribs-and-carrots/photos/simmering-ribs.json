@@ -1,0 +1,30 @@
+{
+  "filename": "simmering-ribs.jpg",
+  "preview_filename": "previews/preview-simmering-ribs.webp",
+  "title": "Cooking Down the Sauce",
+  "description": "Keep stirring as the last of the water cooks off.",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 7195133
+    },
+    "image": {
+      "width": 6144,
+      "height": 8160
+    },
+    "capture": {
+      "date_taken": "2026-09-11T18:38:04-04:00",
+      "camera": "Google Pixel 10 Pro XL",
+      "f_stop": 1.68,
+      "exposure_time_seconds": 0.008338,
+      "iso_speed": 236,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 6.9,
+      "max_aperture_apex": 1.5,
+      "metering_mode": "Other",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 24.0
+    }
+  }
+}

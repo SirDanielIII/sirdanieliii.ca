@@ -71,6 +71,38 @@ main:has(> .recipe) header .details { max-width: 60ch; margin-top: .7rem; }
 .recipe article h3 { margin-top: 1.5rem; }
 .recipe article ul { padding-left: 1.8rem; }
 
+/* All methods remain readable until the guide reader enables the tabs. */
+@media screen {
+    [data-recipe-methods]:has([role="tablist"]:not([hidden])) {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+    }
+    [data-recipe-methods] [role="tablist"]:not([hidden]) {
+        display: grid;
+        grid-template-columns: 1fr 1.35fr 1fr;
+        gap: .3rem;
+        padding: .4rem;
+        border-bottom: 1px solid var(--line);
+    }
+    [data-recipe-methods] [role="tab"] {
+        min-height: 44px;
+        padding: .55rem .2rem;
+        border: 1px solid transparent;
+        background: transparent;
+        font: clamp(1rem, 3cqi, 1.2rem)/1.25 BRLNSR, sans-serif;
+    }
+    [data-recipe-methods] [role="tab"]:hover { border-color: var(--accent); }
+    [data-recipe-methods] [aria-selected="true"] { background: var(--accent); color: var(--paper); }
+    [data-recipe-methods] [role="tabpanel"] { padding: clamp(1rem, 3cqi, 1.5rem); border-radius: 0 0 1rem 1rem; }
+    [data-recipe-methods] [role="tabpanel"] h3 { margin-top: 0; }
+    [data-recipe-methods] [role="tabpanel"] > :last-child { margin-bottom: 0; }
+}
+@media print {
+    [data-recipe-methods] [role="tablist"] { display: none; }
+    [data-recipe-methods] [role="tabpanel"][hidden] { display: block; }
+}
+
 @media screen and (min-width: 761px) {
     .recipe .prep-step {
         display: grid;

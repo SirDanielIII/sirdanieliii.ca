@@ -4,6 +4,25 @@ import test from 'node:test';
 import {runInNewContext} from 'node:vm';
 import {categoryDetails, categoryLabel, guideResults, guideSearchText, guideTree, inCategory, revealGuide, toggleGuideBranch} from '../src/pages/guides/guideCatalog.ts';
 import {activeChapter, isCustomGuideScript} from '../src/pages/guides/guideDocument.ts';
+import {recipeMethodIndex} from '../src/pages/guides/recipeMethods.ts';
+
+test('ginger tabs follow the query across chapters and fall back to the photographed method', () => {
+    const html = readFileSync(new URL('../public/guides/recipes/moms-dumplings/index.html', import.meta.url), 'utf8');
+    const tabs = [...html.matchAll(/<button [^>]*role="tab"[^>]*>/g)].map(([tag]) => ({
+        value: tag.match(/value="([^"]+)"/)[1],
+        getAttribute: name => tag.match(new RegExp(name + '="([^"]+)"'))[1],
+    }));
+    assert.deepEqual(tabs.map(tab => tab.value), ['raw', 'water', 'sauteed']);
+    for (const value of [null, 'unknown', 'raw']) {
+        assert.deepEqual(recipeMethodIndex(tabs, value, '#mix-the-filling'), {index: 0, panelLink: false});
+    }
+    for (const [index, tab] of tabs.entries()) {
+        const id = tab.getAttribute('aria-controls');
+        assert.ok(html.includes('id="' + id + '"'));
+        assert.deepEqual(recipeMethodIndex(tabs, tab.value, '#fill-and-fold-the-dumplings'), {index, panelLink: false});
+        assert.deepEqual(recipeMethodIndex(tabs, 'raw', '#' + id), {index, panelLink: true});
+    }
+});
 
 test('only reloading a standalone guide enables native restoration before the reader mounts', () => {
     const script = readFileSync(new URL('../public/guides/_shared/guide.js', import.meta.url), 'utf8');

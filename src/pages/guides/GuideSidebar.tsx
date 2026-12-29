@@ -163,7 +163,7 @@ export default function GuideSidebar({library, page, category = '', sections, on
         const entry = guide ? (
             <PageRow $colour={guide.colour}>
                 {toggle}
-                <Link to={guide.url} replace={current} state={current ? {guideTop: true} : undefined}
+                <Link to={{pathname: guide.url, search: current ? search : ''}} replace={current} state={current ? {guideTop: true} : undefined}
                     aria-current={current ? 'page' : undefined}>{guide.title}</Link>
             </PageRow>
         ) : (
