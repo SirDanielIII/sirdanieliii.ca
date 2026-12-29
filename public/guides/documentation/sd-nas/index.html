@@ -301,10 +301,9 @@
 
             <h4>Scrubs</h4>
             <p>A <a href="https://openzfs.github.io/openzfs-docs/man/8/zpool-scrub.8.html">ZFS scrub</a> reads through the data stored in the pool,
-                verifies its checksums and repairs any corruption it can using the available redundancy. I can check the pool's health and the
+                verifies its checksums and repairs any corruption it can using the available redundancy. Then, I can check the pool's health and the
                 results of its latest scrub with
-                <a href="https://openzfs.github.io/openzfs-docs/man/8/zpool-status.8.html"><code>zpool status</code></a>; here's an abbreviated report
-                from my server:</p>
+                <a href="https://openzfs.github.io/openzfs-docs/man/8/zpool-status.8.html"><code>zpool status</code></a>.</p>
             <details class="config">
                 <summary>Abbreviated <code>zpool status</code> output from my server</summary>
                 <pre tabindex="0"><code>$ zpool status
@@ -544,9 +543,7 @@ sudo ip link set dev br0 up</code></pre>
                 <summary>My Netplan configuration</summary>
                 <div class="config-note">
                     <p>I saved this <a href="https://netplan.readthedocs.io/en/stable/netplan-yaml/">configuration</a>
-                        in <code>/etc/netplan/
-                            <wbr>
-                            netplan_softether.yaml</code>.
+                        in <code>/etc/netplan/netplan_softether.yaml</code>.
                     </p>
                     <pre tabindex="0" aria-label="Complete Netplan configuration for the primary NIC and SoftEther bridge"><code>network:
   version: 2
