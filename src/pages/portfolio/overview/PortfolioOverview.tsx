@@ -18,7 +18,7 @@ const PortfolioOverview = () => {
                     <br/>cause <em>it's fun!</em>
                 </h1>
                 <div className="about-copy">
-                    <h2>Hallo, I’m Daniel.</h2>
+                    <h2>Hallo, I'm Daniel.</h2>
                     <p>{portfolio.about[0]}</p>
                     <p>{portfolio.about[1]}</p>
                 </div>

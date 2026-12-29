@@ -1,8 +1,9 @@
 import styled from 'styled-components';
 import {Link} from 'react-router';
+import {guideAccent} from '../theme';
 import type {categoryDetails} from '../../pages/guides/guideCatalog';
 
-export const Page = styled.main<{$category?: ReturnType<typeof categoryDetails>['accent']}>`
+export const Page = styled.main<{ $category?: ReturnType<typeof categoryDetails>['accent'] }>`
     --accent: ${({theme, $category}) => theme.colors[$category ?? 'gold']};
     --paper: ${({theme}) => theme.colors.background1};
     --muted: ${({theme}) => theme.colors.muted};
@@ -44,7 +45,7 @@ export const LibraryTools = styled.div`
     @media print { display: none; }
 `;
 
-export const SearchToggle = styled.button<{$filtered: boolean}>`
+export const SearchToggle = styled.button<{ $filtered: boolean }>`
     display: none;
     @container (max-width: 40rem) { display: grid; }
     place-items: center;
@@ -60,7 +61,7 @@ export const SearchToggle = styled.button<{$filtered: boolean}>`
     &:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 `;
 
-export const Search = styled.label<{$open: boolean}>`
+export const Search = styled.label<{ $open: boolean }>`
     display: flex;
     align-items: center;
     gap: .75rem;
@@ -74,7 +75,7 @@ export const Search = styled.label<{$open: boolean}>`
         min-height: 40px;
         margin-bottom: .65rem;
     }
-    border: 1px solid ${({theme}) => theme.mode === 'dark' ? '#4a4438' : '#c8baa3'};
+    border: 1px solid ${({theme}) => theme.colors.guideSearchBorder};
     border-radius: 9px;
     background: ${({theme}) => theme.colors.background2};
     input {
@@ -90,7 +91,7 @@ export const Search = styled.label<{$open: boolean}>`
     &:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 `;
 
-export const CategoryTabs = styled.nav<{$searching: boolean}>`
+export const CategoryTabs = styled.nav<{ $searching: boolean }>`
     display: flex;
     align-self: stretch;
     flex: 1 1 0%;
@@ -143,8 +144,8 @@ export const GuideList = styled.ul`
     li { border-bottom: 1px solid var(--line); }
 `;
 
-export const GuideLink = styled(Link)<{$colour: string}>`
-    --thumbnail-accent: color-mix(in srgb, ${({$colour}) => $colour} ${({theme}) => theme.mode === 'dark' ? '76%, white' : '54%, black'});
+export const GuideLink = styled(Link)<{ $colour: string }>`
+    --thumbnail-accent: color-mix(in srgb, ${({$colour}) => guideAccent($colour)} ${({theme}) => theme.mode === 'dark' ? '76%, var(--guide-white)' : '54%, var(--guide-black)'});
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) clamp(8rem, 19%, 10.5rem);
     align-items: center;

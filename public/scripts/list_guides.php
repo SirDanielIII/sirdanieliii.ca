@@ -85,8 +85,8 @@ function guideCard(string $category, string $slug, string $directory, string $ht
         'chapters' => guideChapters($xpath),
         'description' => $header['intro'],
         'author' => $meta['author'] ?? '',
-        'time' => $meta['guide-time'] ?? '',
-        'colour' => preg_match('/^#[0-9a-f]{6}$/iD', $meta['guide-colour'] ?? '') ? $meta['guide-colour'] : '#e9c683',
+        'time' => $header['time'],
+        'colour' => $meta['guide-colour'] ?? 'gold',
         'cover' => Guides\coverImage($directory, $url, $header, listing: true)['src'],
         'coverPosition' => preg_match('/^(?:100|[0-9]{1,2})% (?:100|[0-9]{1,2})%$/D', $position)
             ? $position : '50% 50%',

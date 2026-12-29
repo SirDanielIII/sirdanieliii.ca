@@ -27,8 +27,8 @@ export function inCategory(guide: Guide, path: string) {
     return !path || guide.category === path || guide.category.startsWith(path + '/');
 }
 
-const categories = new Map<string, {emoji: string; accent: 'blue' | 'violet' | 'peach'; intro: string}>([
-    ['documentation', {emoji: '📚', accent: 'blue', intro: 'My homelab, software and the things I’ve figured out along the way.'}],
+const categories = new Map<string, { emoji: string; accent: 'blue' | 'violet' | 'peach'; intro: string }>([
+    ['documentation', {emoji: '📚', accent: 'blue', intro: 'My homelab, software and the things I\'ve figured out along the way.'}],
     ['blog', {emoji: '✍️', accent: 'violet', intro: 'Personal stories, memories and whatever else is on my mind.'}],
     ['recipes', {emoji: '🍳', accent: 'peach', intro: 'A collection of 爸爸妈妈\'s best dishes, and some of my mine.'}],
 ]);
@@ -45,22 +45,27 @@ export interface GuideNode {
     count: number;
 }
 
-// Folders default to open and documents to closed. The two lists store exceptions.
+// Only the last page in this path shows chapters. A guide can itself contain subpages.
 export interface GuideBranches {
     expandedDocs: string[];
     collapsedFolders: string[];
 }
 
-export function toggleGuideBranch(state: GuideBranches, node: GuideNode): GuideBranches {
-    const key = node.guide ? 'expandedDocs' : 'collapsedFolders';
-    const paths = state[key];
-    return {...state, [key]: paths.includes(node.path)
-        ? paths.filter(path => path !== node.path) : [...paths, node.path]};
+export function toggleGuideBranch(state: GuideBranches, {path, guide}: GuideNode): GuideBranches {
+    if (guide) {
+        const ancestors = state.expandedDocs.filter(parent => path.startsWith(parent + '/'));
+        if (!state.expandedDocs.includes(path)) ancestors.push(path);
+        return {...state, expandedDocs: ancestors};
+    }
+    const folders = state.collapsedFolders;
+    return {
+        ...state, collapsedFolders: folders.includes(path)
+            ? folders.filter(folder => folder !== path) : [...folders, path]
+    };
 }
 
-// Selecting a page opens its path without disturbing siblings or hidden descendants.
-export function revealGuide(state: GuideBranches, root: GuideNode, path: string): GuideBranches {
-    const expanded = new Set(state.expandedDocs);
+export function revealGuide(state: GuideBranches, root: GuideNode, path: string, reselected = false): GuideBranches {
+    const expandedDocs: string[] = [];
     const collapsed = new Set(state.collapsedFolders);
     collapsed.delete(root.path);
     let node = root;
@@ -68,11 +73,11 @@ export function revealGuide(state: GuideBranches, root: GuideNode, path: string)
         const child = node.children.get(part);
         if (!child) return state;
         node = child;
-        if (node.guide) expanded.add(node.path);
+        if (node.guide) expandedDocs.push(node.path);
         else collapsed.delete(node.path);
     }
-    if (expanded.size === state.expandedDocs.length && collapsed.size === state.collapsedFolders.length) return state;
-    return {expandedDocs: [...expanded], collapsedFolders: [...collapsed]};
+    if (reselected && state.expandedDocs[state.expandedDocs.length - 1] === path) expandedDocs.pop();
+    return {expandedDocs, collapsedFolders: [...collapsed]};
 }
 
 const byTitle = new Intl.Collator('en-CA', {numeric: true, sensitivity: 'base'});

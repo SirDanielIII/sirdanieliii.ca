@@ -62,6 +62,8 @@ function headerFields(\DOMXPath $xpath): array
 
     return [
         'meta' => $meta,
+        // An undated draft can use its visible status in place of a duration.
+        'time' => $meta['guide-time'] ?? $text("$header//p[" . $byClass('byline') . ' and not(time)]'),
         'heading' => $text("$header//h1"),
         'intro' => $text("$header//*[" . $byClass('details') . ']') ?: ($meta['description'] ?? ''),
         'cover' => preg_replace('~^\./~', '', trim($xpath->evaluate("string($photo/@href)"))),

@@ -42,6 +42,7 @@ export function enableServices(desktop) {
     let current = groups[0];
     let index;
     let lastTerm = '';
+
     function display() {
         const term = search.value.toLowerCase().trim();
         if (term && term === lastTerm) return;

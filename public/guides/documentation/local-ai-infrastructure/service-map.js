@@ -1,5 +1,7 @@
+import {enableToggle, loadCompanion} from '../../_shared/article.js';
+
 // The article, standalone setup and overview dialog share the same panels.
-export function setupPanels(setup, hash = location.hash.slice(1)) {
+function setupPanels(setup, hash = location.hash.slice(1)) {
     const source = setup.querySelector('.ai-features');
     const columns = setup.querySelector('.lc-columns');
     const template = setup.querySelector('.lc-detail');
@@ -39,10 +41,12 @@ export function setupPanels(setup, hash = location.hash.slice(1)) {
             const back = page.querySelector('button');
             back.setAttribute('aria-label', 'Back');
             back.setAttribute('aria-describedby', title.id);
+
             function showDetail() {
                 menu.inert = true;
                 page.hidden = false;
             }
+
             button.addEventListener('click', () => {
                 showDetail();
                 back.focus();
@@ -73,7 +77,7 @@ export function setupPanels(setup, hash = location.hash.slice(1)) {
     return setup;
 }
 
-export function enableTools(figure, setup) {
+function enableTools(figure, setup) {
     const dialog = figure.querySelector('.ai-tools-dialog');
     if (!dialog.showModal) return;
 
@@ -112,6 +116,35 @@ export function enableTools(figure, setup) {
         makeButton(category, index);
     });
     makeButton(figure.querySelector('a.ai-explore'));
+}
+
+async function embedDiagram(link, base) {
+    const figure = await loadCompanion(link.getAttribute('href'), base, 'figure.ai-map');
+    const flow = figure?.querySelector('.ai-flow');
+    if (!flow) return;
+    link.replaceWith(figure);
+    link.removeAttribute('id');
+    flow.append(link);
+    if (location.hash === '#docker') figure.querySelector('#docker')?.scrollIntoView();
+    return figure;
+}
+
+export async function enhanceArchitecture(main, target, base) {
+    const inline = main.querySelector('a#features');
+    const link = inline ?? main.querySelector('a.ai-explore');
+    const standalone = target.matches('figure');
+    if (standalone) {
+        const groups = [...target.querySelectorAll('.ai-flow > details')];
+        for (const group of groups) group.open = true;
+        enableToggle(main.querySelector('nav button'), groups);
+    }
+    const [figure, source] = await Promise.all([
+        standalone ? target : embedDiagram(target, base),
+        link && loadCompanion(link.getAttribute('href'), base, '.lc-setup'),
+    ]);
+    if (!source) return;
+    if (inline) inline.replaceWith(setupPanels(source.cloneNode(true)));
+    if (figure) enableTools(figure, source);
 }
 
 const standalone = document.querySelector('.service-sheet > .lc-setup');

@@ -25,7 +25,7 @@ import {
 } from '../../css/projects/ProjectsPage.styles';
 
 function searchText(value: string) {
-    return value.toLocaleLowerCase().replace(/['’]/g, '');
+    return value.toLocaleLowerCase().replace(/['\u2019]/g, '');
 }
 
 function ProjectsPage() {

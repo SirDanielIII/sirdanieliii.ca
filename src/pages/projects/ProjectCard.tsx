@@ -6,7 +6,7 @@ import {formatDate, formatVersion, projectAssetUrl, projectWindowSearch} from '.
 import type {ProjectData} from './types';
 import downloadBlack from '../../assets/icons/download-black.svg';
 import downloadWhite from '../../assets/icons/download-white.svg';
-import githubBlack from '../../assets/icons/github-black.svg';
+import githubBlack from '../../assets/icons/github.svg';
 import githubWhite from '../../assets/icons/github-white.svg';
 import linkBlack from '../../assets/icons/link-black.svg';
 import linkWhite from '../../assets/icons/link-white.svg';

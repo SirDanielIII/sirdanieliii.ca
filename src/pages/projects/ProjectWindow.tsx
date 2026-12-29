@@ -1,7 +1,7 @@
 import {useRef} from 'react';
 import {useLocation, useNavigate} from 'react-router';
 import downloadIcon from '../../assets/icons/download-black.svg';
-import githubIcon from '../../assets/icons/github-black.svg';
+import githubIcon from '../../assets/icons/github.svg';
 import linkIcon from '../../assets/icons/link-black.svg';
 import type {CardPalette} from '../../css/projects/ProjectCard.styles';
 import {ProjectDialog} from '../../css/projects/ProjectWindow.styles';

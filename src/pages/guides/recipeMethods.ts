@@ -2,7 +2,7 @@ import {useLayoutEffect} from 'react';
 import {useLocation, useNavigate} from 'react-router';
 
 // The first method is the photographed recipe. Older links point straight to a panel.
-export function recipeMethodIndex(tabs: HTMLButtonElement[], value: string | null, hash: string) {
+function recipeMethodIndex(tabs: HTMLButtonElement[], value: string | null, hash: string) {
     const linked = tabs.findIndex(tab => tab.getAttribute('aria-controls') === hash.slice(1));
     const selected = tabs.findIndex(tab => tab.value === value);
     return {index: linked >= 0 ? linked : Math.max(0, selected), panelLink: linked >= 0};
@@ -41,15 +41,26 @@ export function useRecipeMethods(main: HTMLElement | undefined) {
             panel.setAttribute('aria-labelledby', tab.id);
             panel.tabIndex = 0;
             panel.hidden = !active;
-            tab.addEventListener('click', () => { select(tab); }, {signal: controller.signal});
+            tab.addEventListener('click', () => {
+                select(tab);
+            }, {signal: controller.signal});
             tab.addEventListener('keydown', event => {
                 let next;
                 switch (event.key) {
-                    case 'ArrowLeft': next = (i + tabs.length - 1) % tabs.length; break;
-                    case 'ArrowRight': next = (i + 1) % tabs.length; break;
-                    case 'Home': next = 0; break;
-                    case 'End': next = tabs.length - 1; break;
-                    default: return;
+                    case 'ArrowLeft':
+                        next = (i + tabs.length - 1) % tabs.length;
+                        break;
+                    case 'ArrowRight':
+                        next = (i + 1) % tabs.length;
+                        break;
+                    case 'Home':
+                        next = 0;
+                        break;
+                    case 'End':
+                        next = tabs.length - 1;
+                        break;
+                    default:
+                        return;
                 }
                 event.preventDefault();
                 tabs[next].focus({preventScroll: true});
@@ -59,7 +70,9 @@ export function useRecipeMethods(main: HTMLElement | undefined) {
         list.hidden = false;
 
         // Keep the choice when scrolling replaces an old panel fragment with the chapter.
-        const frame = panelLink ? requestAnimationFrame(() => { select(tabs[index]); }) : 0;
+        const frame = panelLink ? requestAnimationFrame(() => {
+            select(tabs[index]);
+        }) : 0;
         return () => {
             cancelAnimationFrame(frame);
             controller.abort();

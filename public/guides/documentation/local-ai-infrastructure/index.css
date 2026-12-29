@@ -1,22 +1,30 @@
 @media screen {
-    .disclosures p a code { color: inherit; }
-}
-@media print {
-    .guide-layout:has(.technical-sidebar), .technical {
-        --ink: inherit;
-        --accent: inherit;
-        --line: inherit;
-        --panel: inherit;
+    .disclosures p a code {
+        color: inherit;
     }
-    .technical-sidebar .byline { color: var(--accent); }
-    .disclosures p code, .disclosures thead th { color: inherit; }
-    .disclosures pre { border-left: 0; }
 }
-.disclosures pre { line-height: 1.55; }
-.disclosures .ai-tree { white-space: pre; line-height: 1.4; }
-.ai-tree strong { color: var(--cyan); }
-.comparison { line-height: 1.45; }
-.comparison th { color: var(--ink); font-weight: 600; }
+
+.disclosures pre {
+    line-height: 1.55;
+}
+
+.disclosures .ai-tree {
+    white-space: pre;
+    line-height: 1.4;
+}
+
+.ai-tree strong {
+    color: var(--cyan);
+}
+
+.comparison {
+    line-height: 1.45;
+}
+
+.comparison th {
+    color: var(--ink);
+    font-weight: 600;
+}
 
 @media (max-width: 540px) {
     .disclosures table {
@@ -45,35 +53,35 @@
 }
 
 .ai-voice {
-    --service: light-dark(#22674e, #65d6ac);
+    --service: var(--guide-voice);
 }
 
 .ai-pdfs {
-    --service: light-dark(#235ea1, #82b8ff);
+    --service: var(--guide-pdf);
 }
 
 .ai-downloads {
-    --service: light-dark(#484eaa, #a1abff);
+    --service: var(--guide-download);
 }
 
 .ai-projects {
-    --service: light-dark(#006c68, #55d2cb);
+    --service: var(--guide-projects);
 }
 
 .ai-memories {
-    --service: light-dark(#106397, #66c4ff);
+    --service: var(--guide-memory);
 }
 
 .ai-playwright {
-    --service: light-dark(#933c84, #e69ad9);
+    --service: var(--guide-playwright);
 }
 
 .ai-latex {
-    --service: light-dark(#794499, #d0a5f5);
+    --service: var(--guide-latex);
 }
 
 .ai-blender {
-    --service: light-dark(#a24320, #ff996f);
+    --service: var(--guide-blender);
 }
 
 .ai-context7 {
@@ -125,7 +133,7 @@
     gap: .7rem;
     min-height: 3.5rem;
     padding: .6rem .75rem;
-    background: light-dark(#fff, #1b1b1e);
+    background: var(--guide-service);
     border: 1px solid var(--line);
     border-radius: .6rem;
     color: var(--ink);
@@ -446,12 +454,12 @@
 }
 
 .ai-flow {
-    --green: light-dark(#386910, #a1df68);
-    --blue: light-dark(#00669c, #66c4ff);
-    --teal: light-dark(#006957, #5cdac1);
-    --canvas: light-dark(#fff, #17181b);
-    --surface: light-dark(#f5f6f8, #202125);
-    --edge: light-dark(#d4d7df, #3c3e45);
+    --green: var(--guide-flow-green);
+    --blue: var(--guide-flow-blue);
+    --teal: var(--guide-flow-teal);
+    --canvas: var(--guide-flow-canvas);
+    --surface: var(--guide-flow-surface);
+    --edge: var(--guide-flow-edge);
     --tip-gap: clamp(6px, .65cqi + 2px, 9px);
     --inset: clamp(.55rem, 2.2cqi, 1.65rem);
     padding: var(--inset);
@@ -561,7 +569,7 @@
     font-size: .9em;
 }
 
-/* Connections are bidirectional except for the status site’s health query. */
+/* Connections are bidirectional except for the status site's health query. */
 .ai-wire {
     position: relative;
     display: grid;
@@ -866,7 +874,7 @@ html:has(.ai-tools-dialog[open]) {
 }
 
 .ai-tools-dialog::backdrop {
-    background: #000a;
+    background: var(--guide-backdrop);
 }
 
 .ai-tools-dialog form {
@@ -1004,12 +1012,12 @@ html:has(.ai-tools-dialog[open]) {
 }
 
 .ai-models span {
-    color: light-dark(#555, #bdbdbd);
+    color: var(--guide-flow-muted);
     font-size: max(.72rem, .88em);
     font-weight: 500;
 }
 
-/* Paired arrows land at 15% and 33%, then 67% and 85%, flanking each machine’s centre. */
+/* Paired arrows land at 15% and 33%, then 67% and 85%, flanking each machine's centre. */
 .ai-connections {
     display: grid;
     grid-template-columns: 30% 40% 30%;
@@ -1231,7 +1239,7 @@ html:has(.ai-tools-dialog[open]) {
 
 .lc-group {
     --tone: var(--cyan);
-    --surface: light-dark(#fff, #1b1b1e);
+    --surface: var(--guide-service);
     --inset: clamp(.7rem, 2cqi, 1.1rem);
     border-radius: .85rem;
     border: 1px solid color-mix(in srgb, var(--tone) 35%, var(--line));

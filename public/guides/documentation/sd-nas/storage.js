@@ -1,7 +1,7 @@
-import {capacityLabel, describe, parseParts, summarize} from './pcpartpicker/pcpartpicker-data.js';
+import {capacityGB, capacityLabel, describe} from './pcpartpicker/pcpartpicker-data.js';
 
 // PCPartPicker lists purchases, not ZFS membership. Only count the pairs named in the guide.
-export function mirrorPairs(parts, products) {
+function mirrorPairs(parts, products) {
     const drives = new Map();
     for (const part of parts) {
         if (part.kind !== 'hdd' || !part.url) continue;
@@ -13,7 +13,7 @@ export function mirrorPairs(parts, products) {
     for (const product of products) {
         const drive = drives.get(product);
         if (!drive || drive.quantity < 2) return null;
-        const tb = summarize([{...drive, quantity: 1}]).hddTB;
+        const tb = capacityGB(drive.name) / 1000;
         if (!tb) return null;
         const model = describe(drive).model.replace(/ NAS$/i, '');
         pairs.push({model, capacity: capacityLabel(drive), tb});
@@ -23,7 +23,7 @@ export function mirrorPairs(parts, products) {
 }
 
 // The comparison uses equal-sized example disks, independent of the mixed sizes in SD_NAS.
-export function raidCapacities(count, tb) {
+function raidCapacities(count, tb) {
     return [
         ['RAID 0', count * tb],
         ['RAID 5', (count - 1) * tb],
@@ -50,12 +50,12 @@ function showExample(example) {
     example.hidden = false;
 }
 
-export function showStorage(main, table) {
+export function showStorage(main, parts) {
     showExample(main.querySelector('.raid-example'));
-    if (!table) return;
+    if (!parts) return;
     const members = main.querySelector('.pool-members');
     const items = [...members.querySelectorAll('[data-product]')];
-    const pairs = mirrorPairs(parseParts(table).parts, items.map(item => item.dataset.product));
+    const pairs = mirrorPairs(parts, items.map(item => item.dataset.product));
     if (!pairs?.length) return;
 
     const figure = main.querySelector('.pool');

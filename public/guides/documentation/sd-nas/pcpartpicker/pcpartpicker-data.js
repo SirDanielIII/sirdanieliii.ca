@@ -71,7 +71,7 @@ export function costOf(parts) {
     return parts.reduce((sum, part) => sum + part.cost, 0);
 }
 
-function capacityGB(name) {
+export function capacityGB(name) {
     const match = name.match(/(\d+(?:\.\d+)?)\s*(TB|GB)\b/i);
     if (!match) return null;
     return Number(match[1]) * (match[2].toLowerCase() === 'tb' ? 1000 : 1);

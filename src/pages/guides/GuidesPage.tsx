@@ -17,16 +17,18 @@ function categoryIcon(guide: Guide) {
     return 'M5 3h9l5 5v13H5zM14 3v5h5M9 12h6M9 16h5';
 }
 
-const GuideThumbnail = ({guide}: {guide: Guide}) => {
+const GuideThumbnail = ({guide}: { guide: Guide }) => {
     const [failed, setFailed] = useState<string | null>(null);
     return (
         <Thumbnail aria-hidden="true">
             {guide.cover && guide.cover !== failed ? (
                 <img src={guide.cover} alt="" loading="lazy" style={{objectPosition: guide.coverPosition}}
-                    onError={() => { setFailed(guide.cover); }}/>
+                     onError={() => {
+                         setFailed(guide.cover);
+                     }}/>
             ) : (
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"
-                    strokeLinecap="round" strokeLinejoin="round">
+                     strokeLinecap="round" strokeLinejoin="round">
                     <path d={categoryIcon(guide)}/>
                 </svg>
             )}
@@ -34,7 +36,7 @@ const GuideThumbnail = ({guide}: {guide: Guide}) => {
     );
 };
 
-const GuideRow = ({guide}: {guide: Guide}) => (
+const GuideRow = ({guide}: { guide: Guide }) => (
     <GuideLink to={guide.url} $colour={guide.colour} aria-label={guide.title}>
         <GuideThumbnail guide={guide}/>
         <div>
@@ -47,11 +49,12 @@ const GuideRow = ({guide}: {guide: Guide}) => (
 
 const SearchIcon = () => (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-        <circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>
+        <circle cx="10" cy="10" r="6"/>
+        <path d="m15 15 5 5"/>
     </svg>
 );
 
-function GuideSearch({query, onChange}: {query: string; onChange: (value: string) => void}) {
+function GuideSearch({query, onChange}: { query: string; onChange: (value: string) => void }) {
     const input = useRef<HTMLInputElement>(null);
     const toggle = useRef<HTMLButtonElement>(null);
     // Expose a restored filter without opening the phone keyboard on Back or a shared link.
@@ -69,8 +72,10 @@ function GuideSearch({query, onChange}: {query: string; onChange: (value: string
 
     return <>
         <SearchToggle ref={toggle} type="button" aria-controls="guide-search" aria-expanded={open}
-            aria-label={open ? 'Close search' : query ? `Search guides, filtered by ${query}` : 'Search guides'}
-            $filtered={!!query.trim()} onClick={() => { setVisibility(open ? 'closed' : 'opened'); }}>
+                      aria-label={open ? 'Close search' : query ? `Search guides, filtered by ${query}` : 'Search guides'}
+                      $filtered={!!query.trim()} onClick={() => {
+            setVisibility(open ? 'closed' : 'opened');
+        }}>
             {open ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                 <path d="m6 6 12 12M18 6 6 18"/>
             </svg> : <SearchIcon/>}
@@ -78,14 +83,16 @@ function GuideSearch({query, onChange}: {query: string; onChange: (value: string
         <Search $open={open}>
             <SearchIcon/>
             <input id="guide-search" ref={input} type="search" aria-label="Search guides" placeholder="Search guides…"
-                defaultValue={query} onChange={event => { onChange(event.target.value); }}
-                onKeyDown={event => {
-                    if (event.key === 'Escape' && open && toggle.current?.offsetWidth) {
-                        event.preventDefault();
-                        setVisibility('closed');
-                        toggle.current.focus();
-                    }
-                }}/>
+                   defaultValue={query} onChange={event => {
+                onChange(event.target.value);
+            }}
+                   onKeyDown={event => {
+                       if (event.key === 'Escape' && open && toggle.current?.offsetWidth) {
+                           event.preventDefault();
+                           setVisibility('closed');
+                           toggle.current.focus();
+                       }
+                   }}/>
         </Search>
     </>;
 }
@@ -109,8 +116,8 @@ const GuidesPage = () => {
     const searching = normalizedQuery !== '';
     const searchText = useMemo(() => searching ? guides.map(guideSearchText) : [], [guides, searching]);
     const {tabs, category, filtered} = useMemo(() =>
-        guideResults(guides, library.children, requested, normalizedQuery, searchText),
-    [guides, library, requested, normalizedQuery, searchText]);
+            guideResults(guides, library.children, requested, normalizedQuery, searchText),
+        [guides, library, requested, normalizedQuery, searchText]);
     const active = category.split('/')[0];
     const details = categoryDetails(category);
 
@@ -124,19 +131,21 @@ const GuidesPage = () => {
     return (
         <div className="guide-layout" ref={layout}>
             <GuideSidebar library={library} category={category} page={path || undefined}
-                sections={guide?.sections}
-                retry={status === 'error' ? retry : undefined}
-                onCategory={path ? undefined : value => {
-                    setParams(filterParams('category', value), {replace: true, state: {guideTop: true}});
-                }}/>
+                          sections={guide?.sections}
+                          retry={status === 'error' ? retry : undefined}
+                          onCategory={path ? undefined : value => {
+                              setParams(filterParams('category', value), {replace: true, state: {guideTop: true}});
+                          }}/>
             {guide && guide.photoLinks.length > 0 && <GuidePhotos key={path} guide={guide}/>}
             {result === 'standalone' && <StandaloneGuide key={path} path={path}/>}
             {result === 'error' && <Page>
                 <EmptyState role="alert">
-                    <h1>Couldn’t load this guide.</h1>
+                    <h1>Couldn't load this guide.</h1>
                     <ActionButton type="button" onClick={() => {
                         retryGuide(path);
-                        startTransition(() => { refresh(value => value + 1); });
+                        startTransition(() => {
+                            refresh(value => value + 1);
+                        });
                     }}>Try again</ActionButton>
                 </EmptyState>
             </Page>}
@@ -145,7 +154,7 @@ const GuidesPage = () => {
                 {status === 'loading' && <Intro role="status">Loading guides…</Intro>}
                 {status === 'error' && (
                     <EmptyState role="alert">
-                        <p>Couldn’t load the guide library.</p>
+                        <p>Couldn't load the guide library.</p>
                         <ActionButton type="button" onClick={retry}>Try again</ActionButton>
                     </EmptyState>
                 )}
@@ -154,7 +163,7 @@ const GuidesPage = () => {
                         <CategoryTabs aria-label="Guide categories" $searching={searching}>
                             {tabs.map(tab => (
                                 <Link key={tab.path} to={{search: filterParams('category', tab.path).toString()}}
-                                    replace state={{guideTop: true}} aria-current={tab.path === active ? 'page' : undefined}>
+                                      replace state={{guideTop: true}} aria-current={tab.path === active ? 'page' : undefined}>
                                     <span aria-hidden="true">{categoryDetails(tab.path).emoji}</span>
                                     <span>{tab.label} <small>{tab.count}</small></span>
                                 </Link>
@@ -179,7 +188,9 @@ const GuidesPage = () => {
                             <h2>{query.trim() ? 'Nothing matched that search.' : 'More things to share soon.'}</h2>
                             {searching && <>
                                 <p>{tabs.some(tab => tab.count) ? 'Choose another category above to see its matches.' : 'Try a word from the title or description.'}</p>
-                                <ActionButton type="button" onClick={() => { setParams(filterParams('q', ''), {replace: true}); }}>Clear search</ActionButton>
+                                <ActionButton type="button" onClick={() => {
+                                    setParams(filterParams('q', ''), {replace: true});
+                                }}>Clear search</ActionButton>
                             </>}
                         </EmptyState>
                     )}

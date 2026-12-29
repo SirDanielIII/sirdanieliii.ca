@@ -1,5 +1,6 @@
 import {capacityLabel, costOf, describe, modelKey, parseParts, summarize} from './pcpartpicker-data.js';
 import {linkDiagram} from '../diagram-links.js';
+import {enableToggle, loadCompanion} from '../../../_shared/article.js';
 
 const categories = [
     {key: 'storage', label: 'Storage', short: 'Storage', icon: 'drive', colour: 'cyan', kinds: ['hdd', 'ssd', 'sata', 'optical', 'storage']},
@@ -141,15 +142,7 @@ function breakdown(parent, info) {
         for (const part of group.members) lineItem(body, part);
         return details;
     });
-    const allOpen = () => groups.every(group => group.open);
-    const update = () => { toggle.textContent = allOpen() ? 'Collapse all' : 'Expand all'; };
-    for (const group of groups) group.addEventListener('toggle', update);
-    toggle.addEventListener('click', () => {
-        const open = !allOpen();
-        for (const group of groups) group.open = open;
-        update();
-    });
-    update();
+    enableToggle(toggle, groups);
 }
 
 function buildPanel(panel, source, original) {
@@ -244,10 +237,7 @@ function compare(panel, original, current, date) {
     note.append(' than those in my original build.');
 }
 
-export function showHardware(target, currentTable, originalTable) {
-    const current = parseParts(currentTable);
-    const original = parseParts(originalTable);
-    if (!current.parts.length || !original.parts.length) return false;
+function showHardware(target, current, original) {
     const sources = target.querySelector('.parts-sources');
     const labels = Array.from(sources.querySelectorAll('a'), link => link.textContent.trim());
     const note = target.querySelector('.parts-caption');
@@ -267,12 +257,14 @@ export function showHardware(target, currentTable, originalTable) {
         });
         return {button, panel, key: ['current', 'original', 'compare'][index]};
     });
+
     function select(active) {
         for (const {button, panel} of views) {
             button.setAttribute('aria-pressed', String(panel === active));
             panel.hidden = panel !== active;
         }
     }
+
     const [today, archive, comparison] = views.map(view => view.panel);
     buildPanel(today, current, false);
     if (note) archive.append(note);
@@ -301,5 +293,26 @@ export function showHardware(target, currentTable, originalTable) {
     target.addEventListener('toggle', event => {
         if (event.target.matches('details[data-group]')) publish();
     }, true);
-    return true;
+}
+
+// Both the article and the standalone diagram read exports beside the diagram.
+export async function enhanceHardware(main, target, base, prepareLinks) {
+    const file = target.getAttribute('href');
+    const diagram = file ? await loadCompanion(file, base, '.parts') : target;
+    if (!diagram) return;
+    const page = file ? new URL(file, base) : base;
+    const sources = diagram.querySelectorAll('.parts-sources a');
+    const [current, original] = await Promise.all(Array.from(sources, async link => {
+        const table = await loadCompanion(link.getAttribute('href'), page, 'table.pcpp-part-list');
+        if (table) return parseParts(table);
+    }));
+    if (current?.parts.length && original?.parts.length) {
+        showHardware(diagram, current, original);
+        if (file) target.replaceWith(diagram);
+        prepareLinks(diagram);
+    }
+    if (main.querySelector('.pool-members')) {
+        const {showStorage} = await import('../storage.js');
+        showStorage(main, current?.parts);
+    }
 }

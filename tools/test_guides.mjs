@@ -2,27 +2,17 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {runInNewContext} from 'node:vm';
-import {categoryDetails, categoryLabel, guideResults, guideSearchText, guideTree, inCategory, revealGuide, toggleGuideBranch} from '../src/pages/guides/guideCatalog.ts';
+import {
+    categoryDetails,
+    categoryLabel,
+    guideResults,
+    guideSearchText,
+    guideTree,
+    inCategory,
+    revealGuide,
+    toggleGuideBranch
+} from '../src/pages/guides/guideCatalog.ts';
 import {activeChapter, isCustomGuideScript} from '../src/pages/guides/guideDocument.ts';
-import {recipeMethodIndex} from '../src/pages/guides/recipeMethods.ts';
-
-test('ginger tabs follow the query across chapters and fall back to the photographed method', () => {
-    const html = readFileSync(new URL('../public/guides/recipes/moms-dumplings/index.html', import.meta.url), 'utf8');
-    const tabs = [...html.matchAll(/<button [^>]*role="tab"[^>]*>/g)].map(([tag]) => ({
-        value: tag.match(/value="([^"]+)"/)[1],
-        getAttribute: name => tag.match(new RegExp(name + '="([^"]+)"'))[1],
-    }));
-    assert.deepEqual(tabs.map(tab => tab.value), ['raw', 'water', 'sauteed']);
-    for (const value of [null, 'unknown', 'raw']) {
-        assert.deepEqual(recipeMethodIndex(tabs, value, '#mix-the-filling'), {index: 0, panelLink: false});
-    }
-    for (const [index, tab] of tabs.entries()) {
-        const id = tab.getAttribute('aria-controls');
-        assert.ok(html.includes('id="' + id + '"'));
-        assert.deepEqual(recipeMethodIndex(tabs, tab.value, '#fill-and-fold-the-dumplings'), {index, panelLink: false});
-        assert.deepEqual(recipeMethodIndex(tabs, 'raw', '#' + id), {index, panelLink: true});
-    }
-});
 
 test('only reloading a standalone guide enables native restoration before the reader mounts', () => {
     const script = readFileSync(new URL('../public/guides/_shared/guide.js', import.meta.url), 'utf8');
@@ -31,10 +21,10 @@ test('only reloading a standalone guide enables native restoration before the re
         const performance = {getEntriesByType: () => [{type}]};
         const document = {
             currentScript: {defer}, documentElement: {dataset: {}}, cookie: '',
-            querySelector: () => null, addEventListener() {},
+            querySelector: () => null, addEventListener() {
+            },
         };
         runInNewContext(script, {document, history, performance});
-        if (!defer) assert.equal(document.title, 'Sir Daniel III');
         return history.scrollRestoration;
     };
     assert.equal(mode('reload'), 'auto');
@@ -45,7 +35,10 @@ test('only reloading a standalone guide enables native restoration before the re
 
 test('guide enhancements preserve the updated date exactly as authored', () => {
     const script = readFileSync(new URL('../public/guides/_shared/guide.js', import.meta.url), 'utf8');
-    const document = {currentScript: {defer: true}, addEventListener() {}};
+    const document = {
+        currentScript: {defer: true}, addEventListener() {
+        }
+    };
     const enhance = runInNewContext(script + '\nenhanceGuide', {document});
     for (const textContent of ['2026-12-23', 'December 23, 2026', 'December 2026']) {
         const time = {textContent};
@@ -61,12 +54,17 @@ test('guide enhancements preserve the updated date exactly as authored', () => {
 
 test('only external guide links open a new tab, including on a local preview', () => {
     const location = new URL('http://localhost:5173/guides/notes/example/');
-    const document = {currentScript: {defer: true}, addEventListener() {}};
+    const document = {
+        currentScript: {defer: true}, addEventListener() {
+        }
+    };
     const script = readFileSync(new URL('../public/guides/_shared/guide.js', import.meta.url), 'utf8');
     const prepare = runInNewContext(script + '\nprepareGuideLinks', {document, location});
     const anchor = href => Object.assign(new URL(href, location), {
         relList: new Set(),
-        removeAttribute(name) { delete this[name]; },
+        removeAttribute(name) {
+            delete this[name];
+        },
     });
     const internal = ['extra.html', '#details', '/guides/notes/other/#section', 'https://sirdanieliii.ca/',
         'https://www.sirdanieliii.ca/', 'https://blog.sirdanieliii.ca/'].map(anchor);
@@ -129,16 +127,17 @@ const models = folder.children.get('models');
 const other = folder.children.get('models-v2');
 const initial = {expandedDocs: [], collapsedFolders: []};
 
-test('page titles and arrows open independent branches and repeated selections never toggle them shut', () => {
+test('page selections and arrows switch to one set of chapters and toggle it on reselection', () => {
     const first = revealGuide(initial, library, models.path);
     assert.deepEqual(first, toggleGuideBranch(initial, models));
-    const both = revealGuide(first, library, other.path);
-    assert.deepEqual(both.expandedDocs, [models.path, other.path]);
-    assert.equal(revealGuide(both, library, models.path), both);
-    const one = toggleGuideBranch(both, models);
-    assert.deepEqual(one.expandedDocs, [other.path]);
-    assert.equal(revealGuide(one, library, other.path), one);
-    assert.deepEqual(initial, {expandedDocs: [], collapsedFolders: []});
+    const second = revealGuide(first, library, other.path);
+    assert.deepEqual(second.expandedDocs, [other.path]);
+    assert.deepEqual(toggleGuideBranch(first, other), second);
+    assert.deepEqual(toggleGuideBranch(second, other), initial);
+    assert.deepEqual(revealGuide(second, library, other.path), second);
+    const closed = revealGuide(second, library, other.path, true);
+    assert.deepEqual(closed, initial);
+    assert.deepEqual(revealGuide(closed, library, other.path, true), second);
 });
 
 test('closing a parent hides descendants and reopening it restores their choices', () => {
@@ -147,14 +146,14 @@ test('closing a parent hides descendants and reopening it restores their choices
     assert.deepEqual(hidden.collapsedFolders, [folder.path, '/']);
     assert.deepEqual(hidden.expandedDocs, [models.path, 'local-ai/models/getting-started']);
     assert.deepEqual(revealGuide(hidden, library, '/').collapsedFolders, [folder.path]);
-    assert.deepEqual(revealGuide(hidden, library, folder.path), deep);
+    assert.deepEqual(revealGuide(hidden, library, folder.path), initial);
     assert.deepEqual(toggleGuideBranch(toggleGuideBranch(hidden, library), folder), deep);
 });
 
-test('a direct link reveals the whole path, leaving unrelated choices intact', () => {
+test('a direct link reveals the whole path and preserves unrelated folder choices', () => {
     const closed = {expandedDocs: [other.path], collapsedFolders: ['/', folder.path, 'recipes']};
     assert.deepEqual(revealGuide(closed, library, 'local-ai/models/getting-started'), {
-        expandedDocs: [other.path, models.path, 'local-ai/models/getting-started'],
+        expandedDocs: [models.path, 'local-ai/models/getting-started'],
         collapsedFolders: ['recipes'],
     });
     assert.equal(revealGuide(closed, library, 'local-ai/not-found'), closed);

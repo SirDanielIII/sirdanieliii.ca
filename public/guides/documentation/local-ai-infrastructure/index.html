@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="en-CA" xmlns="http://www.w3.org/1999/html">
+<html lang="en-CA">
 <head>
     <meta charset="utf-8">
-    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <title>Sir Daniel III</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <meta content="Daniel Zhuo" name="author">
-    <meta content="15 min read" name="guide-time">
-    <meta content="#f50057" name="guide-colour">
-    <link href="/favicon.png" rel="icon" type="image/png">
+    <meta name="author" content="Daniel Zhuo">
+    <meta name="guide-time" content="15 min read">
+    <meta name="guide-colour" content="pink">
 
-    <link as="font" crossorigin href="/fonts/BRLNSR.TTF" rel="preload" type="font/ttf">
-    <link as="fetch" crossorigin href="/scripts/list_guides.php" rel="preload">
-    <link href="/guides/_shared/guide.css" rel="stylesheet">
+    <link rel="preload" href="/fonts/BRLNSR.TTF" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="/scripts/list_guides.php" as="fetch" crossorigin>
+    <link rel="stylesheet" href="/guides/_shared/guide.css">
     <link rel="stylesheet" href="/guides/_shared/article.css">
-    <link href="/guides/documentation/local-ai-infrastructure/index.css" rel="stylesheet">
+    <link rel="stylesheet" href="/guides/documentation/local-ai-infrastructure/index.css">
     <script src="/guides/_shared/guide.js"></script>
-    <script src="/guides/_shared/site.js" type="module"></script>
+    <script type="module" src="/guides/_shared/site.js"></script>
 </head>
 <body>
 <div id="site-header"></div>
@@ -26,15 +26,17 @@
     <main class="technical technical-sidebar">
         <header>
             <div>
-                <p class="byline">Updated 26 DECEMBER 2026</p>
+                <p class="byline">Updated
+                    <time datetime="2026-12-26">26 December 2026</time>
+                </p>
                 <h1>How I Built My Local AI Infrastructure</h1>
                 <p class="details">Getting into local AI was a bit intimidating, but one long rabbit hole later, I think I've finally built myself
                     an alternative to ChatGPT that I can be proud of. 😁</p>
                 <p class="jump"><a href="#architecture">Check out the full infrastructure diagram ↓</a></p>
             </div>
             <a class="photo" href="photos/rtx-5090.jpg">
-                <img alt="An ASUS ROG Astral GeForce RTX 5090 held above its box with three cooling fans facing the camera." height="320"
-                     src="photos/previews/preview-rtx-5090.webp" width="425">
+                <img alt="An ASUS ROG Astral GeForce RTX 5090 held above its box with three cooling fans facing the camera." height="1446"
+                     src="photos/previews/preview-rtx-5090.webp" width="1920">
             </a>
         </header>
 
@@ -48,7 +50,8 @@
                 uploading a pay stub or tax document to ask about a deduction could also mean sharing my income, home address and Social Insurance Number (SIN).
                 As much as I love using ChatGPT, I don't think we should be feeding it everything. Running locally gives me the option to keep that work on my own hardware.</p>
 
-            <p>Then there's the freedom to use my models <strong>without subscription usage caps!</strong> I constantly run into the limits on my ChatGPT Plus plan, which made me
+            <p>Then there's the freedom to use my models
+                <strong>without subscription usage caps!</strong> I constantly run into the limits on my ChatGPT Plus plan, which made me
                 angry enough to impulse purchase
                 ChatGPT Pro while working on updates to my website. However, I can't stomach paying CAD $136 a month for it long term, so I'll probably cancel it next month.
                 With local inference, there's no monthly token allowance or per-token API bill. I can keep sending requests for as long as I'm willing to run the hardware
@@ -76,15 +79,18 @@
                 GeForce RTX™ 5090 so...
                 LET'S START COOKING UP SOME LOCAL AI. 🔥</p>
 
-            <p>A big thank you to my friend, <a href="https://gilcx.ca/">Christopher Gil</a>, by the way, for teaching me much of what I know about running AI models locally.
+            <p>A big thank you to my friend, <a
+                    href="https://gilcx.ca/">Christopher Gil</a>, by the way, for teaching me much of what I know about running AI models locally.
                 He built his own inference server using four RTX 3060s, and I'd highly recommend checking out
-                <a href="https://gilcx.ca/projects/kari-ai/">his write-up on Kari AI</a>, particularly the section on how he got all four GPUs to talk to each other.</p>
+                <a href="https://gilcx.ca/projects/kari-ai/">his write-up on Kari AI</a>, particularly the section on how he got all four GPUs to talk to each other.
+            </p>
 
             <h2 id="models-and-inference-engines">My AI Models & Inference Engines</h2>
 
             <p>The RTX 5090 was the obvious choice for inference, but there was one problem:
                 It's in my desktop, which, unlike my homelab, <a href="/guides/documentation/sd-nas/">SD_NAS</a>, doesn't run 24/7.
-                I also don't want to take the whole thing offline every time I shut down my computer because my brother and my friends also need to use my local AI.</p>
+                I also don't want to take the whole thing offline every time I shut down my computer because my brother and my friends also need to use my local AI.
+            </p>
 
             <p>Fortunately, SD_NAS has a dedicated GPU of its own, an Intel Arc B580.
                 While considerably slower than the RTX 5090, I figured it would make for a great fallback whenever my desktop was offline.
@@ -93,18 +99,19 @@
             <figure>
                 <div class="photos">
                     <a class="photo" href="photos/arc-b580-front.jpg">
-                        <img alt="The two cooling fans on the matte black front of my Intel Arc B580 Limited Edition." decoding="async" height="3072"
-                             loading="lazy" src="photos/previews/preview-arc-b580-front.webp" width="4080">
+                        <img alt="The two cooling fans on the matte black front of my Intel Arc B580 Limited Edition." decoding="async" height="1446"
+                             loading="lazy" src="photos/previews/preview-arc-b580-front.webp" width="1920">
                     </a>
                     <a class="photo" href="photos/arc-b580-back.jpg">
-                        <img alt="The B580's black backplate with the silver Intel Arc logo and a cutout exposing the heatsink." decoding="async" height="3072"
-                             loading="lazy" src="photos/previews/preview-arc-b580-back.webp" width="4080">
+                        <img alt="The B580's black backplate with the silver Intel Arc logo and a cutout exposing the heatsink." decoding="async" height="1446"
+                             loading="lazy" src="photos/previews/preview-arc-b580-back.webp" width="1920">
                     </a>
                 </div>
                 <figcaption>I think the Intel Arc B580 Limited Edition is a really pretty card. I originally picked it out for Jellyfin, as
                     <a href="https://jellyfin.org/docs/general/administration/hardware-selection/#hardware-encoder-quality">Intel Quick Sync</a>
                     is reported to produce better results than AMD's encoder/decoders.
-                    Furthermore, Intel also <a href="https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/intel/#acceleration-methods">doesn't cap the
+                    Furthermore, Intel also <a
+                            href="https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/intel/#acceleration-methods">doesn't cap the
                         number of simultaneous encodes</a>
                     the way NVIDIA does on GeForce cards.
                 </figcaption>
@@ -114,7 +121,8 @@
 
             <p>
                 The table below compares the hardware, models and inference settings I use on each machine.
-                One setting worth explaining is the <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows"><strong>context window</strong></a>: how much information a model can work with
+                One setting worth explaining is the <a
+                    href="https://platform.claude.com/docs/en/build-with-claude/context-windows"><strong>context window</strong></a>: how much information a model can work with
                 in a single request. Instructions, messages, text from files and the model's reply all share that space.
                 It's measured in <strong>tokens</strong>, which can be as small as part of a word.
                 A larger window lets you work with longer conversations and reference more material at once.
@@ -178,7 +186,8 @@
                 I used to run Qwen3.8-27B on my RTX 5090 with
                 <a href="https://github.com/syv-ai/HyperQwen">HyperQwen</a>,
                 which uses a patched version of vLLM to speed up inference.
-                When <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B">Qwen4-35B-A3B</a> came out, everybody was talking about how amazing it was for local AI, so I switched over
+                When <a
+                    href="https://huggingface.co/Qwen/Qwen4-35B-A3B">Qwen4-35B-A3B</a> came out, everybody was talking about how amazing it was for local AI, so I switched over
                 almost immediately.
                 That's also when I started using
                 <a href="https://basaltllm.com/">Basalt</a>, an inference engine
@@ -209,7 +218,8 @@
 
             <details class="config">
                 <summary><code>run.bat</code></summary>
-                <pre tabindex="0"><code class="language-batch">basalt.exe serve --config basalt_config.json --api-key-file "C:\Tools\basalt\basalt_api_key.txt"</code></pre>
+                <pre tabindex="0"><code
+                        class="language-batch">basalt.exe serve --config basalt_config.json --api-key-file "C:\Tools\basalt\basalt_api_key.txt"</code></pre>
             </details>
 
             <details class="config">
@@ -756,7 +766,7 @@ include:
             <p>
                 In the case of web searches, I can connect my chat application to an MCP server
                 that offers a web search tool. The AI model can then make a <strong>tool call</strong>,
-                asking the server to search the web for <em>“Intel Arc B580 latest driver”</em>.
+                asking the server to search the web for <em>"Intel Arc B580 latest driver"</em>.
                 Once the server retrieves the results, they're passed back to my chat application,
                 and then to the AI model, which analyzes them and decides what to do next.
             </p>
@@ -829,7 +839,7 @@ mcpServers:
             <h2 id="single-domain-routing">Serving Local AI on One Domain</h2>
 
             <p>
-                I could’ve given LibreChat, the AI status page and the LiteLLM Gateway
+                I could've given LibreChat, the AI status page and the LiteLLM Gateway
                 their own subdomains, but I was lazy, so I put
                 all three on one domain and let Apache2 tell them apart by the path
                 that follows the domain name.
@@ -873,7 +883,7 @@ mcpServers:
                 Then, I can I use that <code>/v1</code> route (and my API key) to connect an agent (E.G.
                 <a href="https://junie.jetbrains.com/">JetBrains Junie</a>) to LiteLLM
                 right from my IDE. This is where running my AI locally really pays
-                off, since now I can use coding agents in sensitive repos where I’d otherwise
+                off, since now I can use coding agents in sensitive repos where I'd otherwise
                 have to go without a coding agent (or when I run out of ChatGPT Codex usage).
             </p>
 

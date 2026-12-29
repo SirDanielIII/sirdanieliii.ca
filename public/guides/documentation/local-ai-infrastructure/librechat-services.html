@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1" name="viewport">
-    <meta content="#f50057" name="guide-colour">
+    <meta content="pink" name="guide-colour">
     <link href="/favicon.png" rel="icon" type="image/png">
     <title>My LibreChat Setup | Sir Daniel III</title>
     <link href="/guides/_shared/guide.css" rel="stylesheet">
@@ -11,11 +11,11 @@
     <link href="/guides/_shared/diagram.css" rel="stylesheet">
     <link href="index.css" rel="stylesheet">
     <script src="/guides/_shared/guide.js"></script>
-    <script src="/guides/_shared/service-map.js" type="module"></script>
+    <script src="service-map.js" type="module"></script>
 </head>
 <body>
 <main class="disclosures technical service-sheet">
-    <nav><a href="./#features">← Back to guide</a></nav>
+    <nav><a href="index.html#features">← Back to guide</a></nav>
     <h1>My LibreChat Setup</h1>
     <div class="lc-setup">
         <template class="lc-detail">
@@ -67,7 +67,7 @@
                         <p>Searches the web and reads relevant pages so the model can answer questions using information beyond its training data.</p>
                         <b>How I Set It Up</b>
                         <p>I run SearXNG locally to find web pages and configured LibreChat to use Keenable to retrieve their text. Searches go through my SearXNG instance;
-                            fetching page content uses Keenable’s external service.</p>
+                            fetching page content uses Keenable's external service.</p>
                     </div>
 
                     <label class="ai-voice" id="voice">
@@ -84,7 +84,7 @@
                                 <use href="#voice-icon"/>
                             </svg>
                             Voice</strong>
-                        <p>Lets me dictate messages, transcribe supported audio uploads and listen to the model’s replies.</p>
+                        <p>Lets me dictate messages, transcribe supported audio uploads and listen to the model's replies.</p>
                         <b>How I Set It Up</b>
                         <p>I connected LibreChat to a local Speaches service running Faster Whisper for speech recognition and Kokoro for speech generation. Both run on the CPU,
                             leaving GPU capacity for the chat models. Replies play aloud only when I choose to listen.</p>
@@ -165,7 +165,7 @@
                             Memory</strong>
                         <p>Keeps useful details, such as my preferred units of measurement, for later conversations. Each account has its own memories.</p>
                         <b>How I Set It Up</b>
-                        <p>I enabled LibreChat’s memory and personalization features, which store each user’s memories in its existing MongoDB database. Users can review or
+                        <p>I enabled LibreChat's memory and personalization features, which store each user's memories in its existing MongoDB database. Users can review or
                             remove saved details and turn off recall in Settings under Memories.</p>
                     </div>
                 </div>
@@ -188,7 +188,7 @@
                         <p>Gives the model a browser to navigate websites, interact with pages and inspect console and network activity. It can also capture screenshots and save
                             pages as PDFs.</p>
                         <b>How I Set It Up</b>
-                        <p>I run Playwright’s MCP server in Docker with a fresh Chromium profile for each session. I added a script that returns page PDFs and zipped screenshots
+                        <p>I run Playwright's MCP server in Docker with a fresh Chromium profile for each session. I added a script that returns page PDFs and zipped screenshots
                             as chat attachments, so I can download captures directly from LibreChat.</p>
                     </div>
 
@@ -208,7 +208,8 @@
                         <p>Turns LaTeX written by the model into a typeset PDF for reports, study guides and other documents with equations or tables. Compilation errors are
                             returned to the model so it can attempt a correction.</p>
                         <b>How I Set It Up</b>
-                        <p>I run a LaTeX MCP server in Docker behind Nginx. Its <code>render_pdf</code> tool compiles the source, checks that the PDF opens and looks for text
+                        <p>I run a LaTeX MCP server in Docker behind Nginx. Its
+                            <code>render_pdf</code> tool compiles the source, checks that the PDF opens and looks for text
                             outside
                             the page boundaries before attaching it to the chat. I limit each PDF to 200 pages and 8 MiB.</p>
                     </div>
@@ -230,10 +231,10 @@
                             file or a rendered image.</p>
                         <b>How I Set It Up</b>
                         <p>I run Blender in Docker with CPU rendering and added an export tool that packages only the named objects for the current task. The Blender session is
-                            shared across users, so I leave it off by default and enable it from LibreChat’s tools menu when needed.</p>
+                            shared across users, so I leave it off by default and enable it from LibreChat's tools menu when needed.</p>
                     </div>
 
-                    <label class="ai-context7" data-external id="context7">
+                    <label class="ai-context7" id="context7">
                         <input aria-describedby="context7-info" name="ai-service" type="radio">
                         <svg aria-hidden="true" id="context7-icon" viewBox="0 0 24 24">
                             <path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M6 9h2m-2 4h2m8-4h2m-2 4h2"/>
@@ -246,13 +247,13 @@
                                 <use href="#context7-icon"/>
                             </svg>
                             Context7</strong>
-                        <p>Looks up library documentation and code examples so the model can check how an API works for the version I’m using.</p>
+                        <p>Looks up library documentation and code examples so the model can check how an API works for the version I'm using.</p>
                         <b>How I Set It Up</b>
-                        <p>I connected LibreChat to Context7’s hosted MCP server using a shared API key stored on SD_NAS. It appears as Programming Documentation in the tools
+                        <p>I connected LibreChat to Context7's hosted MCP server using a shared API key stored on SD_NAS. It appears as Programming Documentation in the tools
                             menu, and users can enable it without supplying their own key.</p>
                     </div>
 
-                    <label class="ai-github" data-external id="github">
+                    <label class="ai-github" id="github">
                         <input aria-describedby="github-info" name="ai-service" type="radio">
                         <svg aria-hidden="true" id="github-icon" viewBox="0 0 24 24">
                             <circle cx="6" cy="5" r="2.5"/>
@@ -270,7 +271,7 @@
                             GitHub</strong>
                         <p>Lets the model read code, issues and pull requests in public GitHub repositories to investigate bugs and review proposed changes.</p>
                         <b>How I Set It Up</b>
-                        <p>I connected LibreChat to GitHub’s hosted MCP server using a shared fine-grained access token. Everyone using LibreChat can read public repositories,
+                        <p>I connected LibreChat to GitHub's hosted MCP server using a shared fine-grained access token. Everyone using LibreChat can read public repositories,
                             issues and pull requests without setting up their own token. I limited the server to read-only access and gave the token no additional permissions.</p>
                     </div>
                 </div>

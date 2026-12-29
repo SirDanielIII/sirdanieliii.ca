@@ -72,7 +72,7 @@ export type MerchItem = MerchItemDetails & (
 export const merch = {
     title: 'THINGS FOR SALE 🪧',
     tagline: 'Questionable products. Unreasonable prices.',
-    introduction: 'Give me money. I’ll send you a stawberry. 🍓',
+    introduction: 'Give me money. I\'ll send you a stawberry. 🍓',
     collectionTitle: 'THE COLLECTION 📂',
     collectionNote: 'Free shipping on all orders over $67.',
     defaultButtonLabel: 'Click to purchase',

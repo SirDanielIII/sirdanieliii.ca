@@ -1,8 +1,18 @@
 .service-sheet {
+    --header-height: 0px;
     width: min(96rem, 100%);
     margin-inline: auto;
     padding: .6rem clamp(1.1rem, 2vw, 2rem) 3rem;
 }
+
+.service-sheet.parts-page {
+    max-width: 64rem;
+}
+
+.service-sheet.vpn-page {
+    max-width: 72rem;
+}
+
 .service-sheet > nav {
     display: flex;
     flex-wrap: wrap;
@@ -14,21 +24,35 @@
     margin-bottom: clamp(1.25rem, 2vw, 2rem);
     font-size: 1rem;
 }
+
 .service-sheet > nav a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
 }
-.service-sheet > nav a:hover { text-decoration-thickness: 2px; }
+
+.service-sheet > nav a:hover {
+    text-decoration-thickness: 2px;
+}
+
 .service-sheet > h1 {
     font-size: clamp(1.85rem, 4.3vw, 2.75rem);
     text-wrap: balance;
     margin: 0;
 }
-.service-sheet button[hidden] { display: none; }
-@media screen and (min-width: 76rem) {
-    .service-sheet > h1 { text-align: center; }
+
+.service-sheet button[hidden] {
+    display: none;
 }
+
+@media screen and (min-width: 76rem) {
+    .service-sheet > h1 {
+        text-align: center;
+    }
+}
+
 @media print {
-    .service-sheet > nav { display: none; }
+    .service-sheet > nav {
+        display: none;
+    }
 }

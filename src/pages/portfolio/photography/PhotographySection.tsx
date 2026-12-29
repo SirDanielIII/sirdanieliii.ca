@@ -29,7 +29,7 @@ export default function PhotographySection() {
         <CollectionIntro>
             <Eyebrow>01 / Photography</Eyebrow>
             <h1>Point <em>& click.</em> 📸</h1>
-            <p>I initially got into photography during Grade 8 with my Dad's Nikon D70s. Since then, I’ve photographed friends, events, landscapes, client work, and plenty of random things I thought looked cool. Not much has changed, really. I just have better gear now.</p>
+            <p>I initially got into photography during Grade 8 with my Dad's Nikon D70s. Since then, I've photographed friends, events, landscapes, client work, and plenty of random things I thought looked cool. Not much has changed, really. I just have better gear now.</p>
             <p>(I love FujiFilm 💖).</p>
         </CollectionIntro>
         <Filters aria-label="Photography categories">

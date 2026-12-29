@@ -6,10 +6,10 @@
     font-display: swap;
 }
 
-.subtitle { letter-spacing: .06em; color: var(--accent); font: clamp(1.3rem, 2.5vw, 1.75rem)/1.5 BRLNSR, sans-serif; }
-main:has(> .recipe) header .details { max-width: 60ch; margin-top: .7rem; }
+.recipe {
+    container-type: inline-size;
+}
 
-.recipe { container-type: inline-size; }
 .ingredients {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -21,11 +21,30 @@ main:has(> .recipe) header .details { max-width: 60ch; margin-top: .7rem; }
     font-size: 1rem;
     line-height: 1.55;
 }
-.ingredients :is(h2, strong) { color: var(--accent); }
-.ingredients strong { white-space: nowrap; }
-.ingredients h2 { align-self: center; }
-.ingredients h2:has(+ p) { align-self: end; }
-.ingredients p { grid-column: 1; margin: .2rem 0 0; color: var(--muted); font-size: .98rem; }
+
+.ingredients :is(h2, strong) {
+    color: var(--accent);
+}
+
+.ingredients strong {
+    white-space: nowrap;
+}
+
+.ingredients h2 {
+    align-self: center;
+}
+
+.ingredients h2:has(+ p) {
+    align-self: end;
+}
+
+.ingredients p {
+    grid-column: 1;
+    margin: .2rem 0 0;
+    color: var(--muted);
+    font-size: .98rem;
+}
+
 .ingredients .photo {
     grid-area: 1 / 2;
     align-self: center;
@@ -33,12 +52,22 @@ main:has(> .recipe) header .details { max-width: 60ch; margin-top: .7rem; }
     margin-left: 1.2rem;
     border-radius: .6rem;
 }
-.ingredients p + .photo { grid-row: 1 / 3; }
-@container (max-width: 38rem) {
-    .ingredients .photo { width: 5.35rem; margin-left: .85rem; }
+
+.ingredients p + .photo {
+    grid-row: 1 / 3;
 }
 
-.ingredients :is(h3, ul) { grid-column: 1 / -1; }
+@container (max-width: 38rem) {
+    .ingredients .photo {
+        width: 5.35rem;
+        margin-left: .85rem;
+    }
+}
+
+.ingredients :is(h3, ul) {
+    grid-column: 1 / -1;
+}
+
 .ingredients h3 {
     display: flex;
     align-items: center;
@@ -46,7 +75,14 @@ main:has(> .recipe) header .details { max-width: 60ch; margin-top: .7rem; }
     margin: 1.1rem 0 .35rem;
     font-size: 1.35rem;
 }
-.ingredients h3::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+.ingredients h3::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+}
+
 .ingredients ul {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
@@ -55,21 +91,47 @@ main:has(> .recipe) header .details { max-width: 60ch; margin-top: .7rem; }
     padding: 0;
     margin: 0;
 }
+
 .ingredients ul:not(h3 + ul) {
     margin-top: 1.2rem;
     padding-top: 1.2rem;
     border-top: 1px solid var(--line);
 }
-.ingredients li:where(:not(:has(label))), .ingredients label { padding-block: .52rem; }
-.ingredients label { display: block; padding-left: 1.95rem; position: relative; cursor: pointer; }
-.ingredients input { position: absolute; top: .77rem; left: 0; margin: 0; width: 1.15rem; height: 1.15rem; cursor: pointer; }
-.ingredients label:has(:checked) { text-decoration: line-through; opacity: .65; }
 
-.recipe article { border-top: 1px solid var(--line); padding-top: 1.6rem; }
-.recipe article h2 { display: flow-root; }
-.recipe article h2 .section-number, .recipe article h2::before { color: var(--accent); }
-.recipe article h3 { margin-top: 1.5rem; }
-.recipe article ul { padding-left: 1.8rem; }
+.ingredients li:where(:not(:has(label))), .ingredients label {
+    padding-block: .52rem;
+}
+
+.ingredients label {
+    display: block;
+    padding-left: 1.95rem;
+    position: relative;
+    cursor: pointer;
+}
+
+.ingredients input {
+    position: absolute;
+    top: .77rem;
+    left: 0;
+    margin: 0;
+    width: 1.15rem;
+    height: 1.15rem;
+    cursor: pointer;
+}
+
+.ingredients label:has(:checked) {
+    text-decoration: line-through;
+    opacity: .65;
+}
+
+.recipe article {
+    border-top: 1px solid var(--line);
+    padding-top: 1.6rem;
+}
+
+.recipe article h2 {
+    display: flow-root;
+}
 
 /* All methods remain readable until the guide reader enables the tabs. */
 @media screen {
@@ -78,6 +140,7 @@ main:has(> .recipe) header .details { max-width: 60ch; margin-top: .7rem; }
         border: 1px solid var(--line);
         border-radius: 1rem;
     }
+
     [data-recipe-methods] [role="tablist"]:not([hidden]) {
         display: grid;
         grid-template-columns: 1fr 1.35fr 1fr;
@@ -85,6 +148,7 @@ main:has(> .recipe) header .details { max-width: 60ch; margin-top: .7rem; }
         padding: .4rem;
         border-bottom: 1px solid var(--line);
     }
+
     [data-recipe-methods] [role="tab"] {
         min-height: 44px;
         padding: .55rem .2rem;
@@ -92,15 +156,38 @@ main:has(> .recipe) header .details { max-width: 60ch; margin-top: .7rem; }
         background: transparent;
         font: clamp(1rem, 3cqi, 1.2rem)/1.25 BRLNSR, sans-serif;
     }
-    [data-recipe-methods] [role="tab"]:hover { border-color: var(--accent); }
-    [data-recipe-methods] [aria-selected="true"] { background: var(--accent); color: var(--paper); }
-    [data-recipe-methods] [role="tabpanel"] { padding: clamp(1rem, 3cqi, 1.5rem); border-radius: 0 0 1rem 1rem; }
-    [data-recipe-methods] [role="tabpanel"] h3 { margin-top: 0; }
-    [data-recipe-methods] [role="tabpanel"] > :last-child { margin-bottom: 0; }
+
+    [data-recipe-methods] [role="tab"]:hover {
+        border-color: var(--accent);
+    }
+
+    [data-recipe-methods] [aria-selected="true"] {
+        background: var(--accent);
+        color: var(--paper);
+    }
+
+    [data-recipe-methods] [role="tabpanel"] {
+        padding: clamp(1rem, 3cqi, 1.5rem);
+        border-radius: 0 0 1rem 1rem;
+    }
+
+    [data-recipe-methods] [role="tabpanel"] h3 {
+        margin-top: 0;
+    }
+
+    [data-recipe-methods] [role="tabpanel"] > :last-child {
+        margin-bottom: 0;
+    }
 }
+
 @media print {
-    [data-recipe-methods] [role="tablist"] { display: none; }
-    [data-recipe-methods] [role="tabpanel"][hidden] { display: block; }
+    [data-recipe-methods] [role="tablist"] {
+        display: none;
+    }
+
+    [data-recipe-methods] [role="tabpanel"][hidden] {
+        display: block;
+    }
 }
 
 @media screen and (min-width: 761px) {
@@ -111,34 +198,43 @@ main:has(> .recipe) header .details { max-width: 60ch; margin-top: .7rem; }
         gap: clamp(1rem, 2vw, 2rem);
         margin-top: 1rem;
     }
-    .recipe section.prep-step {
-        grid-template-columns: minmax(0, 1fr) 12rem;
-        row-gap: 1rem;
+
+    .prep-step p:first-child {
+        margin-top: 0;
     }
-    section.prep-step > h2 { align-self: end; }
-    section.prep-step > div { align-self: start; }
-    section.prep-step > .photo {
-        grid-column: 2;
-        grid-row: 1 / 3;
+
+    .prep-step p:last-child {
+        margin-bottom: 0;
     }
-    .prep-step p:first-child { margin-top: 0; }
-    .prep-step p:last-child { margin-bottom: 0; }
 }
 
-.prep-step dl, .prep-step dd { margin: 0; }
-.prep-step dt { margin-bottom: .5rem; font: 1.5rem/1.2 BRLNSR, sans-serif; color: var(--ink); }
-.prep-step dd + dt { margin-top: 1rem; }
+.prep-step dl, .prep-step dd {
+    margin: 0;
+}
+
+.prep-step dt {
+    margin-bottom: .5rem;
+    font: 1.5rem/1.2 BRLNSR, sans-serif;
+    color: var(--ink);
+}
+
+.prep-step dd + dt {
+    margin-top: 1rem;
+}
 
 @media screen and (max-width: 760px) {
-    .prep-step:has(> dl) { margin-top: 1rem; }
-    .prep-step dl + .photo { width: min(85%, 20rem); margin: 1rem auto 0; }
-}
-@media (max-width: 760px) {
-    .prep-step > .portrait { width: min(100%, 14rem); margin-inline: auto; }
+    .prep-step:has(> dl) {
+        margin-top: 1rem;
+    }
+
+    .prep-step dl + .photo {
+        width: min(85%, 20rem);
+        margin: 1rem auto 0;
+    }
 }
 
 .references {
-    --flag: #ff0000;
+    --flag: var(--guide-flag);
     margin-top: 2.5rem;
     padding: 1.35rem clamp(1rem, 2vw, 1.75rem);
     background: color-mix(in srgb, var(--flag) 5%, var(--paper));
@@ -147,19 +243,76 @@ main:has(> .recipe) header .details { max-width: 60ch; margin-top: .7rem; }
     font-size: .96rem;
     line-height: 1.6;
 }
-.references h2 { font-family: 'Noto Canada Emoji', BRLNSR, sans-serif; font-size: 1.5rem; color: var(--ink); }
-.references ul { list-style: none; margin: 1rem 0 0; padding: 0; }
-.references li + li { padding-top: .85rem; margin-top: .85rem; border-top: 1px solid color-mix(in srgb, var(--flag) 18%, transparent); }
-.references a { display: block; width: fit-content; margin-top: .3rem; color: light-dark(#a61616, #ff9393); font-weight: 600; }
-.references a[target="_blank"]::after { content: ' ↗'; }
+
+.references h2 {
+    font-family: 'Noto Canada Emoji', BRLNSR, sans-serif;
+    font-size: 1.5rem;
+    color: var(--ink);
+}
+
+.references ul {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+}
+
+.references li + li {
+    padding-top: .85rem;
+    margin-top: .85rem;
+    border-top: 1px solid color-mix(in srgb, var(--flag) 18%, transparent);
+}
+
+.references a {
+    display: block;
+    width: fit-content;
+    margin-top: .3rem;
+    color: var(--guide-reference);
+    font-weight: 600;
+}
+
+.references a[target="_blank"]::after {
+    content: ' ↗';
+}
 
 @media print {
-    .recipe { container-type: normal; }
-    .ingredients { display: block; background: none; padding: .7rem; margin-bottom: 1rem; font-size: inherit; }
-    .ingredients ul { display: block; columns: 2; }
-    .ingredients li { padding: .2rem 0; }
-    .ingredients label, .ingredients label:has(:checked) { margin: 0; padding: 0; opacity: 1; text-decoration: none; }
-    .recipe article { border: 0; padding: 0; }
-    .references a { color: black; }
-    .references { break-inside: avoid; }
+    .recipe {
+        container-type: normal;
+    }
+
+    .ingredients {
+        display: block;
+        background: none;
+        padding: .7rem;
+        margin-bottom: 1rem;
+        font-size: inherit;
+    }
+
+    .ingredients ul {
+        display: block;
+        columns: 2;
+    }
+
+    .ingredients li {
+        padding: .2rem 0;
+    }
+
+    .ingredients label, .ingredients label:has(:checked) {
+        margin: 0;
+        padding: 0;
+        opacity: 1;
+        text-decoration: none;
+    }
+
+    .recipe article {
+        border: 0;
+        padding: 0;
+    }
+
+    .references a {
+        color: var(--ink);
+    }
+
+    .references {
+        break-inside: avoid;
+    }
 }

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "serve:php": "php -S localhost:8000 -t public",
-    "dev": "concurrently \"npm run serve:php\" \"vite\"",
+    "dev": "concurrently --kill-others-on-fail \"npm run serve:php\" \"vite\"",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
     "test": "npm run test:node && npm run test:php && npm run test:python",

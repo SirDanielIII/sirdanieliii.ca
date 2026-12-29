@@ -13,12 +13,14 @@ Remove `project.json` to unlist a project. Files left on the server are still pu
 ## Add a guide
 
 1. Copy the [recipe template](guide-templates/recipe/index.html) for recipes or the [article template](guide-templates/article/index.html) for everything else. Save it as `public/guides/<category>/<slug>/index.html`. Use lowercase letters, digits and hyphens for folders.
-2. Set the author, time and colour in `<head>`. Write the article title in `<h1>`, the introduction in `<p class="details">` and the date in `<time>YYYY-MM-DD</time>`. The sidebar and list use the article title.
+2. Choose a guide colour from [the site theme](../src/css/theme.ts) (gold, blue, pink, teal, violet or peach). Set the author, time and colour in `<head>`. Write the article title in `<h1>`, the introduction in `<p class="details">` and the date in `<time datetime="2026-12-29">29 December 2026</time>`. Repeat the introduction paragraph as needed. Recipes can include a Chinese subtitle below the title. For drafts, remove `guide-time` and replace the byline contents with "Work in Progress". The catalogue will show that status.
 3. Give each `<h2>` a stable ID like `step-2` or `models`. The sidebar, numbering and chapter links are automatic. Use `<main data-unnumbered>` to hide numbers.
-4. Put originals in `photos/` and [generate previews and JSON](previews.md#guide-photos). Set alt text on each `<img>`. For a cover, uncomment the photo in `<header>` and update its paths and dimensions.
+4. Put originals in `photos/` and [generate previews and JSON](previews.md#guide-photos). Set alt text on each `<img>`. For a cover, uncomment the photo in `<header>` and use the preview image's width and height. The header crops it to 4:3 and the viewer shows the full image.
 5. Upload the folder to `guides/<category>/<slug>/` on the server, with `index.html` last. New guides and edits need no build after the [one-time Apache setup](../README.md#guide-link-previews).
 
 Search and link previews use the article title and opening paragraph. Previews show the cover photo or the site avatar if there’s no cover. The browser tab still reads “Sir Daniel III”.
+
+Vite refreshes the standalone colour stylesheet from the global theme on startup and build. Edit the theme to add new colours. Existing colours work without a build.
 
 The templates load [guide.css](../public/guides/_shared/guide.css) for the layout, headings and photos, followed by [recipe.css](../public/guides/_shared/recipe.css) for recipes or [article.css](../public/guides/_shared/article.css) for documentation and blogs. Keep both links in that order. For styles unique to a guide, link its own `index.css` last using an absolute path like `/guides/documentation/<slug>/index.css`.
 

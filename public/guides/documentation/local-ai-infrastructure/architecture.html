@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1" name="viewport">
-    <meta content="#f50057" name="guide-colour">
+    <meta content="pink" name="guide-colour">
     <link href="/favicon.png" rel="icon" type="image/png">
     <title>SD_NAS AI Infrastructure | Sir Daniel III</title>
     <link href="/guides/_shared/guide.css" rel="stylesheet">
@@ -15,7 +15,7 @@
 <body>
 <main class="disclosures technical service-sheet">
     <nav>
-        <a href="./#architecture">← Back to guide</a>
+        <a href="index.html#architecture">← Back to guide</a>
         <button aria-controls="architecture" hidden type="button">Collapse all</button>
     </nav>
     <h1>SD_NAS AI Infrastructure</h1>
@@ -101,7 +101,8 @@
                             <strong>LiteLLM</strong>
                             <span>Model routing</span>
                         </div>
-                        <span aria-label="The PHP script queries LiteLLM for model availability and context lengths" class="ai-call ai-status" role="img"></span>
+                        <span aria-label="The PHP script queries LiteLLM for model availability and context lengths" class="ai-call ai-status"
+                              role="img"></span>
                         <div class="ai-status">
                             <svg aria-hidden="true" viewBox="0 0 24 24">
                                 <path d="M1 12h6l3-7 4 14 3-7h6M3 7V2h18v5M3 17v5h18v-5"/>
@@ -321,7 +322,8 @@
                     </dd>
 
                     <dt><code>sdnas_ai_tools</code></dt>
-                    <dd>Nginx forwards requests for <code>/pdf</code> to PDF Renderer and <code>/blender</code> to Blender. Each runs on its own private network and sends files
+                    <dd>Nginx forwards requests for <code>/pdf</code> to PDF Renderer and
+                        <code>/blender</code> to Blender. Each runs on its own private network and sends files
                         back through Nginx.
                     </dd>
                 </dl>
@@ -342,7 +344,7 @@
             the services hosted on SD_NAS and the two machines responsible for AI inference.
             Web Chat opens LibreChat's web interface, while my command-line scripts call
             custom LibreChat agents through <code>/api/agents/v1</code>.
-            The dotted line indicates Auto’s preferred route to my desktop, with SD_NAS serving as the fallback.
+            The dotted line indicates Auto's preferred route to my desktop, with SD_NAS serving as the fallback.
         </figcaption>
     </figure>
 </main>

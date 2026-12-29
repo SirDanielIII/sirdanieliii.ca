@@ -1,3 +1,6 @@
+@import "./theme.css";
+
+/* Loaded by the site entry point and standalone guides. */
 @font-face {
     font-family: BRLNSR;
     src: url('/fonts/BRLNSR.TTF') format('truetype');
@@ -17,14 +20,27 @@
 }
 
 /* Shared by React routes and standalone guides before the first paint. */
-:root { --site-header-height: 81px; }
-@media (max-width: 720px) { :root { --site-header-height: 73px; } }
+:root {
+    --site-header-height: 81px;
+}
+
+@media (max-width: 720px) {
+    :root {
+        --site-header-height: 73px;
+    }
+}
 
 /* Keep the sticky header in the same flow as the article, even while it loads. */
 @media screen {
-    #site-header:empty { min-height: var(--site-header-height); }
-    #site-header:not(:empty) { display: contents; }
+    #site-header:empty {
+        min-height: var(--site-header-height);
+    }
+
+    #site-header:not(:empty) {
+        display: contents;
+    }
 }
+
 .guide-layout {
     --header-height: var(--site-header-height);
     --guide-toolbar-height: 3.25rem;
@@ -38,28 +54,68 @@
     margin: 0 auto;
     flex: 1;
 }
+
 .guide-layout > main {
     grid-column: 2;
     min-width: 0;
     padding: 0 clamp(1.25rem, 2.5vw, 2.75rem) 4rem clamp(1.1rem, 1.8vw, 1.75rem);
 }
-#guide-nav noscript a { display: inline-block; padding: .5rem 1.1rem; color: var(--accent); }
-.guide-layout > main.standalone-guide { padding: 0; }
-.standalone-guide iframe { display: block; width: 100%; min-height: calc(100dvh - var(--header-height)); border: 0; }
-:root[data-embedded] .guide-layout { display: block; --header-height: 0px; }
-:root[data-embedded] :is(#site-header, #guide-nav) { display: none; }
+
+#guide-nav noscript a {
+    display: inline-block;
+    padding: .5rem 1.1rem;
+    color: var(--accent);
+}
+
+.guide-layout > main.standalone-guide {
+    padding: 0;
+}
+
+.standalone-guide iframe {
+    display: block;
+    width: 100%;
+    min-height: calc(100dvh - var(--header-height));
+    border: 0;
+}
+
+:root[data-embedded] .guide-layout {
+    display: block;
+    --header-height: 0px;
+}
+
+:root[data-embedded] :is(#site-header, #guide-nav) {
+    display: none;
+}
+
 @media (max-width: 960px) {
-    .guide-layout { display: block; --guide-toolbar-height: 2.875rem; }
-    #guide-nav { min-height: var(--guide-toolbar-height); }
-    .guide-layout > main { padding: 0 1.1rem 3rem; }
+    .guide-layout {
+        display: block;
+        --guide-toolbar-height: 2.875rem;
+    }
+
+    #guide-nav {
+        min-height: var(--guide-toolbar-height);
+    }
+
+    .guide-layout > main {
+        padding: 0 1.1rem 3rem;
+    }
+
     /* Chapter links should clear both the site header and the mobile guide menu. */
     :root[data-guide]:not([data-embedded]) .guide-layout > :is(#guide-nav, nav) ~ main {
         --header-height: calc(var(--site-header-height) + var(--guide-toolbar-height));
     }
 }
+
 @media print {
-    .guide-layout { padding: 0; display: block; }
-    .guide-layout > main { padding: 0; }
+    .guide-layout {
+        padding: 0;
+        display: block;
+    }
+
+    .guide-layout > main {
+        padding: 0;
+    }
 }
 
 /* Standalone HTML and the Guides route share these styles. Keep them off other routes. */
@@ -67,12 +123,11 @@
     & {
         color-scheme: dark;
         overflow-y: scroll;
-        --paper: #121212;
-        --ink: #efece6;
-        --text: #d7d3ce;
-        --muted: #bdb4a7;
-        --guide-colour: #e9c683;
-        --accent: color-mix(in srgb, var(--guide-colour) 88%, white);
+        --paper: var(--guide-paper);
+        --ink: var(--guide-ink);
+        --text: var(--guide-text);
+        --muted: var(--guide-muted);
+        --accent: color-mix(in srgb, var(--guide-colour) 88%, var(--guide-white));
         --panel: color-mix(in srgb, var(--guide-colour) 7%, var(--paper));
         --line: color-mix(in srgb, var(--accent) 22%, var(--paper));
         accent-color: var(--accent);
@@ -80,22 +135,22 @@
 
     &[data-theme="light"] {
         color-scheme: light;
-        --paper: #faf9f6;
-        --ink: #201f1b;
-        --text: #37332e;
-        --muted: #686055;
-        --accent: color-mix(in srgb, var(--guide-colour) 54%, black);
+        --accent: color-mix(in srgb, var(--guide-colour) 54%, var(--guide-black));
     }
 
     @media (prefers-reduced-motion: no-preference) {
-        &[data-guide]:has(.site-shell) { scroll-behavior: smooth; }
+        &[data-guide]:has(.site-shell) {
+            scroll-behavior: smooth;
+        }
     }
 
-    * { box-sizing: border-box; }
+    * {
+        box-sizing: border-box;
+    }
+
     body {
         display: flex;
         flex-direction: column;
-        min-height: 100vh;
         min-height: 100dvh;
         margin: 0;
         background: var(--paper);
@@ -105,26 +160,61 @@
     }
 
     /* Keep the site controls independent of article typography. */
+
     :where(.site-shell > header, .guide-layout > nav, .guide-layout > dialog) {
         font: 1rem BRLNSR, sans-serif;
         color: var(--text);
-        * { margin: 0; padding: 0; }
-        a { color: inherit; text-decoration: none; }
-        button { background: none; font: inherit; cursor: pointer; }
+
+        * {
+            margin: 0;
+            padding: 0;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            background: none;
+            font: inherit;
+            cursor: pointer;
+        }
     }
-    .guide-layout > main { max-width: 76rem; margin-inline: auto; width: 100%; }
+
+    .guide-layout > main {
+        max-width: 76rem;
+        margin-inline: auto;
+        width: 100%;
+    }
+
     /* The static article uses the same numbering until the reader adds its spans. */
+
     body > .guide-layout {
-        > main { counter-reset: guide-section; }
+        > main {
+            counter-reset: guide-section;
+        }
+
         :is(main:not(:has(.recipe)), .recipe article) :is(h2[id], [id] > h2):not([data-unnumbered] *)::before {
             counter-increment: guide-section;
             content: counter(guide-section) ". ";
         }
     }
-    main [id] { scroll-margin-top: calc(var(--header-height) + 1rem); }
-    main a { color: var(--accent); text-underline-offset: .25em; }
 
-    :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    main [id] {
+        scroll-margin-top: calc(var(--header-height) + 1rem);
+    }
+
+    main a {
+        color: var(--accent);
+        text-underline-offset: .25em;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 4px;
+    }
+
     main button {
         padding: .45rem .95rem;
         min-height: 42px;
@@ -135,30 +225,57 @@
         cursor: pointer;
         font: inherit;
     }
-    main button:hover { border-color: var(--accent); }
 
-    main header {
+    main button:hover {
+        border-color: var(--accent);
+    }
+
+    /* The same header is rendered in standalone pages and in the reader. */
+
+    main > header {
+        --spacing: clamp(1.1rem, 1.75vw, 1.6rem);
         display: flex;
         gap: 4%;
         align-items: flex-start;
-        justify-content: space-between;
-        padding-block: clamp(1.1rem, 1.75vw, 1.6rem);
-    }
-    main > header {
+        padding-block: var(--spacing);
         border-bottom: 1px solid var(--line);
-        margin-bottom: clamp(1.1rem, 1.75vw, 1.6rem);
+        margin-bottom: var(--spacing);
     }
+
     /* Size the title against the space left beside the cover. */
-    main > header > div { flex: 1; min-width: 0; container-type: inline-size; }
-    main header p { margin: 0; }
-    main header .jump { margin-top: 1rem; }
+
+    main > header > div {
+        flex: 1;
+        min-width: 0;
+        container-type: inline-size;
+    }
+
+    main > header p {
+        margin: 0;
+    }
+
+    main > header p:not(.byline, .subtitle) {
+        margin-top: 1rem;
+        color: var(--muted);
+    }
+
+    main > header .subtitle {
+        letter-spacing: .06em;
+        color: var(--accent);
+        font: clamp(1.3rem, 2.5vw, 1.75rem)/1.5 BRLNSR, sans-serif;
+    }
+
     .byline {
         font: clamp(.75rem, 3.75vw, .9rem)/1.5 BRLNSR, sans-serif;
         letter-spacing: .08em;
         text-transform: uppercase;
-        color: var(--accent);
+        color: var(--byline, var(--accent));
     }
-    .byline time { white-space: nowrap; }
+
+    .byline time {
+        white-space: nowrap;
+    }
+
     .byline::before {
         content: '';
         display: inline-block;
@@ -168,14 +285,39 @@
         vertical-align: middle;
         background: var(--guide-colour);
     }
-    main :is(h1, h2, h3) { margin: 0; font: 400 1.4rem/1.2 BRLNSR, sans-serif; color: var(--ink); }
-    main h1 { font-size: clamp(2.5rem, 4.3vw, 4rem); margin: .25em 0 .18em; line-height: 1.07; }
-    main > header h1 { font-size: clamp(2rem, 10cqi, 4rem); }
-    main h2 { font-size: 2rem; }
-    .details { margin-top: 1rem; color: var(--muted); }
-    main header .photo { flex: none; width: fit-content; max-width: 40%; align-self: center; }
-    main header .photo[hidden] { display: none; }
-    main header .photo img { max-width: 100%; max-height: 320px; }
+
+    main :is(h1, h2, h3) {
+        margin: 0;
+        font: 400 1.4rem/1.2 BRLNSR, sans-serif;
+        color: var(--ink);
+    }
+
+    main h1 {
+        font-size: clamp(2.5rem, 4.3vw, 4rem);
+        margin: .25em 0 .18em;
+        line-height: 1.07;
+    }
+
+    main > header h1 {
+        font-size: clamp(2rem, 9.8cqi, 4rem);
+    }
+
+    main h2 {
+        font-size: 2rem;
+    }
+
+    main > header .photo {
+        flex: none;
+        width: 40%;
+        max-width: 26.667rem;
+        aspect-ratio: 4 / 3;
+        align-self: center;
+    }
+
+    main > header .photo img {
+        height: 100%;
+        object-fit: cover;
+    }
 
     article h2:not(:first-child),
     article > section[id]:has(> h2):not(:first-child) {
@@ -185,65 +327,175 @@
         /* Tuck the section divider behind the sticky header on a chapter jump. */
         scroll-margin-top: calc(var(--header-height) - 1px);
     }
-    article h3 + p { margin-top: .5rem; }
-    article ol { padding-left: 1.8rem; }
-    article li { padding-left: .45rem; margin-bottom: .85rem; }
-    article li::marker { color: var(--accent); font: 1.3rem BRLNSR, sans-serif; }
-    strong { color: var(--ink); font-weight: 650; }
 
-    .photos { display: flex; gap: .65rem; }
-    .photos .photo { flex: 1 1 0; }
+    article h3 {
+        margin-top: 1.5rem;
+    }
+
+    article h3 + p {
+        margin-top: .5rem;
+    }
+
+    article :is(ul, ol) {
+        padding-left: 1.8rem;
+    }
+
+    article li {
+        padding-left: .45rem;
+        margin-bottom: .85rem;
+    }
+
+    article li::marker {
+        color: var(--ink);
+        font: 1.3rem BRLNSR, sans-serif;
+    }
+
+    strong {
+        color: var(--ink);
+        font-weight: 650;
+    }
+
+    article figure:has(> .photo, > .photos) {
+        margin: 1.5rem 0;
+    }
+
+    article :is(.photo, .photos) + figcaption {
+        margin-top: .65rem;
+        color: var(--muted);
+        font-size: .94rem;
+        line-height: 1.5;
+    }
+
+    .photos {
+        display: flex;
+        gap: .65rem;
+    }
+
+    .photos .photo {
+        flex: 1 1 0;
+    }
+
     /* One upright shot alongside two stacked landscape photos. */
+
     .photos:has(.portrait) {
         display: grid;
         grid-template-columns: 1.125fr 1fr;
         grid-template-rows: 1fr 1fr;
     }
-    .photos:has(.portrait:first-child) { grid-template-columns: 1fr 1.125fr; }
-    .photos .portrait { grid-row: span 2; min-height: 0; }
-    .photos .portrait img { height: 100%; object-fit: cover; }
-    .photos .photo:has(> span) { position: relative; }
+
+    .photos:has(.portrait:first-child) {
+        grid-template-columns: 1fr 1.125fr;
+    }
+
+    .photos .portrait {
+        grid-row: span 2;
+        min-height: 0;
+    }
+
+    .photos .portrait img {
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .photos .photo:has(> span) {
+        position: relative;
+    }
+
     .photos .photo > span {
         position: absolute;
         bottom: .5rem;
         left: .5rem;
         padding: .2rem .55rem;
         border-radius: .35rem;
-        color: #fff;
-        background: #191715;
+        color: var(--guide-white);
+        background: var(--guide-label);
         font-size: .875rem;
         font-weight: 600;
     }
-    .photo { display: block; min-width: 0; overflow: hidden; border-radius: .85rem; cursor: pointer; }
-    .photo img { display: block; height: auto; }
-    .photo:not(header .photo) img { width: 100%; }
+
+    .photo[hidden] {
+        display: none;
+    }
+
+    .photo {
+        display: block;
+        min-width: 0;
+        overflow: hidden;
+        border-radius: .85rem;
+        cursor: pointer;
+    }
+
+    .photo img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
     @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-        .photo img { transition: transform .4s; }
-        .photo:not(header .photo):hover img { transform: scale(1.025); }
+        .photo img {
+            transition: transform .4s;
+        }
+
+        .photo:not(header .photo):hover img {
+            transform: scale(1.025);
+        }
     }
 
     @media (max-width: 760px) {
-        main header { display: block; }
-        main header .photo { max-width: 100%; margin: 1.5rem auto 0; }
-        main button { padding-inline: .65rem; }
-        .photos { gap: .4rem; }
+        main > header {
+            display: block;
+        }
+
+        main > header .photo {
+            width: 100%;
+            margin: 1.5rem auto 0;
+        }
+
+        main button {
+            padding-inline: .65rem;
+        }
+
+        .photos {
+            gap: .4rem;
+        }
     }
 
     @media print {
         &, &[data-theme] {
-            --paper: white;
-            --ink: black;
-            --text: black;
-            --accent: black;
-            --line: #aaa;
-            --muted: #333;
+            --paper: var(--guide-white);
+            --ink: var(--guide-black);
+            --text: var(--ink);
+            --accent: var(--ink);
+            --line: var(--guide-print-line);
+            --muted: var(--guide-print-muted);
             color-scheme: light;
         }
-        body { font-size: 11pt; padding: 0; }
-        .site-shell > header, #guide-nav, dialog, .photo, .photos, input, .jump { display: none; }
-        main header { padding-block: 0 .75rem; margin-bottom: .75rem; }
-        main h1 { font-size: 24pt; }
-        main h2 { font-size: 16pt; break-after: avoid; }
-        li { break-inside: avoid; }
+
+        body {
+            font-size: 11pt;
+            padding: 0;
+        }
+
+        .site-shell > header, #guide-nav, dialog, .photo, .photos, input, .jump {
+            display: none;
+        }
+
+        main > header {
+            padding-block: 0 .75rem;
+            margin-bottom: .75rem;
+        }
+
+        main h1, main > header h1 {
+            font-size: 24pt;
+        }
+
+        main h2 {
+            font-size: 16pt;
+            break-after: avoid;
+        }
+
+        li {
+            break-inside: avoid;
+        }
     }
 }

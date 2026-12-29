@@ -3,6 +3,8 @@
 try {
     await import('./site');
 } catch (error) {
-    import.meta.hot?.on('vite:beforeUpdate', () => { location.reload(); });
+    import.meta.hot?.on('vite:beforeUpdate', () => {
+        location.reload();
+    });
     throw error;
 }

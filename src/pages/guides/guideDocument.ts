@@ -47,8 +47,12 @@ export function readGuide(source: Document, path: string) {
     const headerText = (selector: string) => header?.querySelector(selector)?.textContent.replace(/\s+/g, ' ').trim() ?? '';
     const title = headerText('h1') || 'Guides';
     const intro = headerText('.details');
+    // The scanner has already consumed the duration and thumbnail settings.
+    for (const tag of source.head.querySelectorAll('meta[name^="guide-"]:not([name="guide-colour"])')) {
+        tag.remove();
+    }
     const metadata = Array.from(source.head.querySelectorAll<HTMLMetaElement>(
-        'meta[name="description"], meta[name="author"], meta[name^="guide-"], meta[property^="og:"], meta[name^="twitter:"]',
+        'meta[name="description"], meta[name="author"], meta[name="guide-colour"], meta[property^="og:"], meta[name^="twitter:"]',
     ));
     // Keep the same description when reading a static copy without PHP.
     if (intro) {
@@ -67,7 +71,6 @@ export function readGuide(source: Document, path: string) {
     return {
         path, main, sections, headNodes: [...metadata, ...linksAndStyles], title, lang: source.documentElement.lang || 'en',
         photoLinks: Array.from(main.querySelectorAll<HTMLAnchorElement>('a.photo[href]')),
-        colour: metadata.find(tag => tag.name === 'guide-colour')?.content,
     };
 }
 
@@ -135,7 +138,7 @@ function useChapterUrl(guide: GuideDocument | null) {
     const navigate = useNavigate();
     const route = useLocation();
     const {key, pathname, search, hash} = route;
-    const {guideScroll, guideTop} = (route.state ?? {}) as {guideScroll?: boolean; guideTop?: boolean};
+    const {guideScroll, guideTop} = (route.state ?? {}) as { guideScroll?: boolean; guideTop?: boolean };
     useLayoutEffect(() => {
         if (!guide?.sections.length || new URLSearchParams(search).has('photo')) return;
         const headings = guide.sections.map(({id}) => document.getElementById(id))
@@ -156,7 +159,9 @@ function useChapterUrl(guide: GuideDocument | null) {
                     replace: true, state: {guideSection: requested?.id ?? target.id},
                 });
             });
-            return () => { cancelAnimationFrame(frame); };
+            return () => {
+                cancelAnimationFrame(frame);
+            };
         }
         const requestedTop = requested ? parseFloat(getComputedStyle(requested).scrollMarginTop) : 0;
         // The live collection also picks up diagrams that finish loading after the article.
@@ -207,7 +212,9 @@ function useChapterUrl(guide: GuideDocument | null) {
 
         // An explicit jump owns its URL until the animation finishes or the reader interrupts it.
         let jumping = !guideScroll && Boolean(hash || guideTop);
-        const resume = () => { jumping = false; };
+        const resume = () => {
+            jumping = false;
+        };
         let timer = jumping ? window.setTimeout(resume, 150) : undefined;
         const schedule = () => {
             if (jumping) {
@@ -247,11 +254,10 @@ export function useArticle(guide: GuideDocument | null) {
 
     useLayoutEffect(() => {
         if (!guide || !layout.current) return;
-        const {main, headNodes, colour, lang} = guide;
+        const {main, headNodes, lang} = guide;
         const root = document.documentElement;
         root.dataset.guide = '';
         root.lang = lang;
-        if (colour && /^#[0-9a-f]{6}$/i.test(colour)) root.style.setProperty('--guide-colour', colour);
         // Moving an active stylesheet drops its rules until the browser loads it again.
         // A direct visit already has these nodes in the head when we adopt its article.
         for (const tag of headNodes) {
@@ -266,7 +272,6 @@ export function useArticle(guide: GuideDocument | null) {
             root.lang = 'en';
             delete root.dataset.guide;
             delete root.dataset.theme;
-            root.style.removeProperty('--guide-colour');
         };
     }, [guide]);
 
@@ -284,7 +289,9 @@ export function useArticle(guide: GuideDocument | null) {
             void navigate(link.pathname + link.search + link.hash);
         };
         guide.main.addEventListener('click', followLink);
-        return () => { guide.main.removeEventListener('click', followLink); };
+        return () => {
+            guide.main.removeEventListener('click', followLink);
+        };
     }, [guide, navigate]);
 
     return layout;

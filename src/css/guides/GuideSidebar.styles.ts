@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import {guideAccent} from '../theme';
 import type {categoryDetails} from '../../pages/guides/guideCatalog';
 
 export const Sidebar = styled.nav`
@@ -125,9 +126,9 @@ export const Sidebar = styled.nav`
     @media print { display: none; }
 `;
 
-export const PageRow = styled.div<{$colour?: string; $category?: ReturnType<typeof categoryDetails>['accent']}>`
-    --row-colour: ${({$colour, $category, theme}) => $colour ?? theme.colors[$category ?? 'gold']};
-    --row-accent: color-mix(in srgb, var(--row-colour) ${({theme}) => theme.mode === 'dark' ? '68%, white' : '48%, black'});
+export const PageRow = styled.div<{ $colour?: string; $category?: ReturnType<typeof categoryDetails>['accent'] }>`
+    --row-colour: ${({$colour, $category, theme}) => $colour ? guideAccent($colour) : theme.colors[$category ?? 'gold']};
+    --row-accent: color-mix(in srgb, var(--row-colour) ${({theme}) => theme.mode === 'dark' ? '68%, var(--guide-white)' : '48%, var(--guide-black)'});
     display: flex;
     border-radius: 6px;
     margin-block: .125rem;

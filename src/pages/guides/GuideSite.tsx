@@ -13,7 +13,7 @@ function isPhotoList(value: unknown): value is Photo[] {
 
 // Mounted only for guides with photo links. Plain HTML images remain usable
 // while the viewer metadata loads, or if its request fails.
-export function GuidePhotos({guide}: {guide: GuideDocument}) {
+export function GuidePhotos({guide}: { guide: GuideDocument }) {
     const {photoLinks, path, title} = guide;
     const slug = path.slice('/guides/'.length, -1);
     const {data: photos} = useJson<Photo[]>('/scripts/list_guides.php?photos=' + encodeURIComponent(slug), isPhotoList);
@@ -58,19 +58,21 @@ export function GuidePhotos({guide}: {guide: GuideDocument}) {
                 openFromLink(item.id, link);
             }, {signal});
         });
-        return () => { controller.abort(); };
+        return () => {
+            controller.abort();
+        };
     }, [targets, path]);
 
     // An early click can already have opened the plain HTML image.
     const selected = requestedPhoto === null ? null : targets.find(({item}, i) =>
         item.id === requestedPhoto || requestedPhoto === 'guide-' + String(i + 1));
     return !selected ? null : <PhotoViewer items={items} index={items.indexOf(selected.item)}
-        opener={opener} onNavigate={openPhoto} onClose={closePhoto}/>;
+                                           opener={opener} onNavigate={openPhoto} onClose={closePhoto}/>;
 }
 
 // Pages with independent scripts need their own document and load events.
 // Only that content runs in a frame. The ordinary guide templates render inline.
-export function StandaloneGuide({path}: {path: string}) {
+export function StandaloneGuide({path}: { path: string }) {
     const frame = useRef<HTMLIFrameElement>(null);
     useLayoutEffect(() => {
         const el = frame.current;
@@ -80,12 +82,14 @@ export function StandaloneGuide({path}: {path: string}) {
             if (body) el.style.height = String(Math.ceil(body.getBoundingClientRect().height)) + 'px';
         };
         const observer = new ResizeObserver(resize);
+
         function loaded() {
             const doc = el?.contentDocument;
             if (!doc?.body) return;
             observer.disconnect();
             observer.observe(doc.body);
         }
+
         el.addEventListener('load', loaded);
         if (el.contentDocument?.readyState === 'complete') loaded();
         return () => {

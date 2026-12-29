@@ -1,21 +1,20 @@
 /* Blog posts and documentation use the same article layout. */
-@media screen {
-    main:has(> .prose) { --ink: light-dark(#232129, #fff); }
-}
-.prose { margin: 0 0 4rem; }
-@media screen and (min-width: 1200px) {
-    .prose { font-size: clamp(1.0625rem, 1.3vw, 1.1875rem); }
-}
-.prose h3 { margin-top: 1.75rem; }
-.prose figure:has(> .photo, > .photos) { margin: 1.5rem 0; }
-.prose :is(.photo, .photos) + figcaption {
-    margin-top: .65rem;
-    color: var(--muted);
-    font-size: .94rem;
-    line-height: 1.5;
+.prose {
+    margin: 0 0 4rem;
 }
 
-.prose pre { background: var(--panel); padding: 1rem; border-radius: .6rem; overflow-x: auto; }
+@media screen and (min-width: 1200px) {
+    .prose {
+        font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
+    }
+}
+
+.prose pre {
+    background: var(--panel);
+    padding: 1rem;
+    border-radius: .6rem;
+    overflow-x: auto;
+}
 
 /* Line icons in diagrams and notes use the surrounding text colour by default. */
 :where(.prose, .service-sheet) :where(svg[aria-hidden="true"]:not([fill])) {
@@ -28,28 +27,63 @@
 
 /* Technical guides can extend the palette to the sidebar or keep it on the page. */
 .technical, .guide-layout:has(.technical-sidebar) {
-    --pink: light-dark(#b51c54, #ff8ab0);
-    --cyan: light-dark(#11677d, #38c4e7);
-    --violet: light-dark(#705397, #aa9eea);
-    --gold: light-dark(#88601b, #e9c683);
+    --pink: var(--guide-pink);
+    --cyan: var(--guide-cyan);
+    --violet: var(--guide-violet);
+    --gold: var(--guide-gold);
     --accent: var(--cyan);
     --panel: color-mix(in srgb, var(--violet) 7%, var(--paper));
-    --line: light-dark(#dad5df, #343039);
-    --ink: light-dark(#232129, #fff);
-}
-.technical {
-    .byline { color: var(--pink); }
-    p code { color: var(--violet); font-size: .92em; }
-    pre { font-size: .91rem; white-space: pre-wrap; border-left: 3px solid var(--violet); }
-    thead th { color: var(--gold); }
-    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-    caption { text-align: left; color: var(--muted); }
+    --line: var(--guide-border);
 }
 
-.comparison { text-align: right; }
-.comparison :is(th, td) { border-bottom: 1px solid var(--line); padding: .65rem .4rem; text-align: inherit; }
-.comparison th:first-child { text-align: left; padding-left: 0; }
-.comparison :is(th, td):last-child { padding-right: 0; }
+.technical {
+    --byline: var(--pink);
+
+    p code {
+        color: var(--violet);
+        font-size: .92em;
+    }
+
+    pre {
+        font-size: .91rem;
+        white-space: pre-wrap;
+        border-left: 3px solid var(--violet);
+    }
+
+    thead th {
+        color: var(--gold);
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+    }
+
+    caption {
+        text-align: left;
+        color: var(--muted);
+    }
+}
+
+.comparison {
+    text-align: right;
+}
+
+.comparison :is(th, td) {
+    border-bottom: 1px solid var(--line);
+    padding: .65rem .4rem;
+    text-align: inherit;
+}
+
+.comparison th:first-child {
+    text-align: left;
+    padding-left: 0;
+}
+
+.comparison :is(th, td):last-child {
+    padding-right: 0;
+}
 
 /* Shared disclosure panels for configuration examples and diagram notes. */
 .disclosures details {
@@ -59,7 +93,10 @@
     border-radius: var(--corner);
 }
 
-.disclosures details + details { margin-top: .75rem; }
+.disclosures details + details {
+    margin-top: .75rem;
+}
+
 .disclosures summary {
     display: flex;
     align-items: center;
@@ -75,9 +112,19 @@
     cursor: pointer;
 }
 
-.disclosures summary::-webkit-details-marker { display: none; }
-.disclosures summary svg { width: 1.35rem; color: var(--accent); }
-.disclosures summary:hover { background: color-mix(in srgb, var(--accent) 7%, var(--surface, var(--panel))); }
+.disclosures summary::-webkit-details-marker {
+    display: none;
+}
+
+.disclosures summary svg {
+    width: 1.35rem;
+    color: var(--accent);
+}
+
+.disclosures summary:hover {
+    background: color-mix(in srgb, var(--accent) 7%, var(--surface, var(--panel)));
+}
+
 .disclosures summary:focus-visible, .config pre:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
@@ -98,19 +145,30 @@
     background: var(--accent);
     print-color-adjust: exact;
 }
+
 .config summary::before {
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H5v20h14V7l-5-5v5h5M10 12l-2 2 2 2m4-4 2 2-2 2'/%3E%3C/svg%3E");
-}
-:is(.config, .diagram-notes) summary::after {
-    margin-left: auto;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E");
-}
-:is(.config, .diagram-notes)[open] summary::after { transform: rotate(180deg); }
-@media (prefers-reduced-motion: no-preference) {
-    :is(.config, .diagram-notes) summary::after { transition: transform .18s ease; }
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H5v20h14V7l-5-5v5h5M10 12l-2 2 2 2m4-4 2 2-2 2'/%3E%3C/svg%3E");
 }
 
-.config summary code { font-size: clamp(.85rem, 3.8vw, 1rem); }
+:is(.config, .diagram-notes) summary::after {
+    margin-left: auto;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E");
+}
+
+:is(.config, .diagram-notes)[open] summary::after {
+    transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    :is(.config, .diagram-notes) summary::after {
+        transition: transform .18s ease;
+    }
+}
+
+.config summary code {
+    font-size: clamp(.85rem, 3.8vw, 1rem);
+}
+
 .config pre {
     margin: 0;
     padding: 1rem var(--gutter);
@@ -188,14 +246,22 @@ main a.diagram-link {
     text-align: center;
     text-decoration: none;
 }
-main a.diagram-link svg { flex-shrink: 0; }
+
+main a.diagram-link svg {
+    flex-shrink: 0;
+}
+
 main a.diagram-link:is(:hover, :focus-visible) {
     border-color: currentColor;
     background: color-mix(in srgb, var(--accent) 10%, var(--paper));
 }
+
 @container (max-width: 48rem) {
-    main a.diagram-link { font-size: .9rem; }
+    main a.diagram-link {
+        font-size: .9rem;
+    }
 }
+
 @container (max-width: 37rem) {
     main a.diagram-link {
         margin-top: .8rem;
@@ -205,8 +271,35 @@ main a.diagram-link:is(:hover, :focus-visible) {
 }
 
 @media print {
-    main a.diagram-link, :is(.config, .diagram-notes) summary::after { display: none; }
-    .disclosures details::details-content { content-visibility: visible; }
-    .disclosures pre, .disclosures table { break-inside: avoid; }
-    .config pre { break-inside: auto; overflow: visible; }
+    .guide-layout:has(.technical-sidebar), .technical {
+        --byline: inherit;
+        --accent: inherit;
+        --line: inherit;
+        --panel: inherit;
+    }
+
+    .disclosures p code, .disclosures thead th {
+        color: inherit;
+    }
+
+    .disclosures pre {
+        border-left: 0;
+    }
+
+    main a.diagram-link, :is(.config, .diagram-notes) summary::after {
+        display: none;
+    }
+
+    .disclosures details::details-content {
+        content-visibility: visible;
+    }
+
+    .disclosures pre, .disclosures table {
+        break-inside: avoid;
+    }
+
+    .config pre {
+        break-inside: auto;
+        overflow: visible;
+    }
 }

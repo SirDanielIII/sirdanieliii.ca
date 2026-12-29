@@ -2,14 +2,12 @@
 <html lang="en-CA">
 <head>
     <meta charset="utf-8">
+    <title>Sir Daniel III</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <meta name="author" content="Daniel Zhuo">
     <meta name="guide-time" content="22 min read">
-    <meta name="guide-colour" content="#f50057">
-    <meta name="description"
-          content="Inside SD_NAS, my Ubuntu homelab: a photographer's storage problem that grew into ZFS mirrors, self-hosted apps, a SoftEther VPN and an automated boot routine.">
-    <link rel="icon" href="/favicon.png" type="image/png">
+    <meta name="guide-colour" content="pink">
 
     <link rel="preload" href="/fonts/BRLNSR.TTF" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="/scripts/list_guides.php" as="fetch" crossorigin>
@@ -29,9 +27,11 @@
         <noscript><a href="/guides/">Guides</a></noscript>
     </div>
     <main class="technical technical-sidebar nas-guide">
-        <header class="nas-cover">
+        <header>
             <div>
-                <p class="byline">Updated 29 December 2026</p>
+                <p class="byline">Updated
+                    <time datetime="2026-12-29">29 December 2026</time>
+                </p>
                 <h1>SD_NAS, My 24/7 Homelab</h1>
                 <p class="details">What originally was just a Network-Attached Storage (NAS) solution to fix my storage problems has turned into something much more complex and
                     useful.</p>
@@ -39,7 +39,7 @@
                     DANIEL-SERVER.</p>
             </div>
             <a class="photo" href="photos/PXL_20261105_232434980.jpg">
-                <img src="photos/previews/preview-PXL_20261105_232434980.webp" width="425" height="320"
+                <img src="photos/previews/preview-PXL_20261105_232434980.webp" width="1920" height="1446"
                      alt="Inside SD_NAS, with the Intel Arc B580 below the CPU cooler and four hard drives on the right.">
             </a>
         </header>
@@ -58,14 +58,15 @@
                 and maintain than <a href="https://archlinux.org/about/">Arch Linux</a>. Since I was setting up
                 a production server, the last thing I wanted was for a routine update to break something.</p>
 
-            <h2 id="hardware">What’s inside SD_NAS?</h2>
+            <h2 id="hardware">What's inside SD_NAS?</h2>
             <p>When I first built my homelab, I opted to use consumer parts because it was simply easier to do. Enterprise-grade hardware is expensive,
                 and a regular consumer PC was more portable, which is super important to me because I move around quite a lot for university.</p>
             <a data-diagram="hardware" href="pcpartpicker/pcpartpicker-diagram.html">View the current and original SD_NAS builds</a>
 
             <h2 id="remote-access">How I Access My Homelab</h2>
             <p>Since I'm not running the server version of Ubuntu, I have a GUI that I can use, with a separate mouse and keyboard that I've plugged into the computer as well.
-                However, I mainly work on my desktop, and the server shares a monitor with it. <em>I could</em> buy a KVM switch or something like that to make my life
+                However, I mainly work on my desktop, and the server shares a monitor with it.
+                <em>I could</em> buy a KVM switch or something like that to make my life
                 easier, but I'd rather be able to access the server directly from my desktop.</p>
 
             <h3>RustDesk for the full desktop</h3>
@@ -119,7 +120,8 @@
                 which physical drive holds each file. I also wanted to be able to replace a failed drive without losing access to my files.</p>
 
             <h3>What is RAID?</h3>
-            <p>A common way to bring drives together is <a href="https://cloud.ibm.com/docs/bare-metal?topic=bare-metal-bm-raid-levels">RAID (Redundant Array of Independent
+            <p>A common way to bring drives together is <a
+                    href="https://cloud.ibm.com/docs/bare-metal?topic=bare-metal-bm-raid-levels">RAID (Redundant Array of Independent
                 Disks)</a>,
                 which lets multiple physical drives work as a single logical storage device. Depending on the configuration, it can improve
                 performance, provide redundancy, or do both. Redundancy means keeping extra copies of data, or enough information to reconstruct it,
@@ -280,7 +282,8 @@
                 I've set it up as a standalone file server that requires SMB3 or newer, with legacy NetBIOS support disabled. Access to each share
                 goes through authorized user accounts, and I keep separate log files for connecting clients so I can check their activity when needed.</p>
 
-            <p>On my Windows desktop, I can <a href="https://support.microsoft.com/en-us/windows/experience/connectivity-networking/file-sharing-over-a-network-in-windows">map
+            <p>On my Windows desktop, I can <a
+                    href="https://support.microsoft.com/en-us/windows/experience/connectivity-networking/file-sharing-over-a-network-in-windows">map
                 a network drive</a> to a shared directory and give it a drive letter. From there, I can open, organize and save files in File Explorer
                 just as I would on a local drive. The storage lives in another computer running a different operating system, but I can work with it
                 through the same familiar window. I think that's pretty neat!</p>
@@ -290,7 +293,8 @@
                 I'm not opening them regularly. This is where ZFS's checksums and scrubs become useful.</p>
 
             <h4>Checksums</h4>
-            <p>Whenever ZFS writes data to disk, it calculates a <a href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Data%20Storage/Checksums.html">checksum</a>
+            <p>Whenever ZFS writes data to disk, it calculates a <a
+                    href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Data%20Storage/Checksums.html">checksum</a>
                 that it can later use to check whether the data has changed unexpectedly. If a block becomes corrupted, ZFS can detect the mismatch
                 and, as long as the other drive in the mirror has a healthy copy, use it to repair the damaged one automatically,
                 a feature known as <strong>self-healing</strong>.</p>
@@ -309,15 +313,17 @@
 
             <h2 id="networking"><span id="video">10G Networking</span></h2>
             <p>My wired network used to run at <strong>1 Gbps</strong>, which was enough while our internet plan was 1 Gbps or less.
-                Then, on January 7, 2025, Bell randomly bumped our plan from <strong>1 Gbps to 3 Gbps</strong> for free.
+                Then, on 7 January 2025, Bell randomly bumped our plan from <strong>1 Gbps to 3 Gbps</strong> for free.
                 (I deadass thought this was a scam e-mail, but Bell actually just gave me NASA internet for free). The catch was that my own network
                 still limited each wired connection to 1 Gbps, so I couldn't take full advantage of the upgrade.</p>
 
             <p>I'd been considering a network upgrade anyway, since I wanted more speed when editing 4K video directly from my NAS.
-                The faster internet plan was what finally convinced me to go ahead with it, so on February 8, 2025, I upgraded my wired network infrastructure to <strong>10
+                The faster internet plan was what finally convinced me to go ahead with it, so on 8 February 2025, I upgraded my wired network infrastructure to
+                <strong>10
                     Gbps</strong>.</p>
 
-            <p>I bought an <a href="https://www.amazon.ca/dp/B0CSYP67DQ">eight-port YuanLey 10G RJ45 switch</a> and connected it to the Bell Giga Hub's existing 10G Ethernet port.
+            <p>I bought an <a
+                    href="https://www.amazon.ca/dp/B0CSYP67DQ">eight-port YuanLey 10G RJ45 switch</a> and connected it to the Bell Giga Hub's existing 10G Ethernet port.
                 I then plugged both my desktop and SD_NAS into that switch using standard copper Ethernet cables with
                 <a href="https://www.te.com/en/products/connectors/modular-jacks-plugs/rj45-connectors.html">RJ45 connectors</a>.
                 For the actual link, SD_NAS now uses a new 10G Ethernet PCIe card built around a
@@ -414,7 +420,8 @@
                 my laptop's VPN adapter was on the same IPv4 subnet as SD_NAS. Windows knew the server's IP address,
                 but to send data directly to it over Ethernet, it also needed the <strong>MAC address</strong> of the server's network card.</p>
 
-            <p>This is where the <a href="https://community.cisco.com/t5/networking-knowledge-base/what-is-arp/ta-p/4953458">Address Resolution Protocol (ARP)</a>
+            <p>This is where the <a
+                    href="https://community.cisco.com/t5/networking-knowledge-base/what-is-arp/ta-p/4953458">Address Resolution Protocol (ARP)</a>
                 comes in. Whenever Windows needs to look up a MAC address that it hasn't already cached, it broadcasts an
                 <a href="https://www.rfc-editor.org/rfc/rfc826.html"><strong>ARP request</strong></a> asking which device owns a particular IP address.
                 In my case, SD_NAS should respond with its MAC address in an <strong>ARP reply</strong>, allowing Windows
@@ -589,13 +596,13 @@ sudo ip link set dev br0 up</code></pre>
                     <p>I allocated only 73 GiB of my 1 TB NVMe SSD to the root partition (<code>/</code>) and most of the remaining space to <code>/home</code>.
                         To keep container images and volumes from filling up the root partition, I moved both data directories
                         from <code>/var/lib</code> to separate folders under <code>~/Videos/SD_NAS-Resources</code>.</p>
-                    <p>In <code>/etc/docker/daemon.json</code>, I set Docker’s
+                    <p>In <code>/etc/docker/daemon.json</code>, I set Docker's
                         <a href="https://docs.docker.com/engine/daemon/#daemon-data-directory"><code>data-root</code> option</a>
                         to point to the new directory for local volumes and other Docker data.</p>
                     <pre tabindex="0"><code>{
   "data-root": "/home/sirdanieliii/Videos/SD_NAS-Resources/Docker"
 }</code></pre>
-                    <p>Docker’s <code>data-root</code> setting doesn’t change where containerd stores image layers and container snapshots.
+                    <p>Docker's <code>data-root</code> setting doesn't change where containerd stores image layers and container snapshots.
                         I set <code>root</code> in <code>/etc/containerd/config.toml</code> to point containerd to its own directory.</p>
                     <pre tabindex="0"><code>root = "/home/sirdanieliii/Videos/SD_NAS-Resources/Containerd"</code></pre>
                 </div>
@@ -695,7 +702,8 @@ sudo journalctl -u boot_services -b</code></pre>
                 improve is the security of my homelab. Considering how many services I have running and how many
                 of them are accessible over the internet, I don't think I've spent nearly enough time making sure
                 everything is properly secured. That's becoming even more important now that attackers are
-                increasingly <a href="https://www.cyber.gc.ca/en/guidance/national-cyber-threat-assessment-2027-2028">using AI to find vulnerable systems</a>.</p>
+                increasingly <a href="https://www.cyber.gc.ca/en/guidance/national-cyber-threat-assessment-2027-2028">using AI to find vulnerable systems</a>.
+            </p>
 
             <p>Something else that's been on my mind for a while is how to back up SD_NAS itself. It's a little
                 ironic that the computer I originally built to back up my files has become the only place where

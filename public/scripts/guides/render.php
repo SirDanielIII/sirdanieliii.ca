@@ -52,8 +52,7 @@ function render(string $html, string $directory, string $url): string
         $tags[] = sprintf('<meta %s="%s" content="%s">', $attribute, $key, $escaped);
     }
 
-    // Insert before guide.js creates a fallback title. Preserve the source markup,
-    // particularly relative links, inline code and HTML5 elements.
+    // Insert the preview tags without reserializing the source HTML or inline code.
     $script = stripos($html, '<script');
     $position = $script === false ? $end : min($script, $end);
     return substr_replace($html, implode("\n    ", $tags) . "\n    ", $position, 0);

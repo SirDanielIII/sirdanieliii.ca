@@ -7,14 +7,18 @@ function legacyView(chapter, path) {
         return {setup: view, step: detail, speed: speed.replace(/x$/, '')};
     }
     if (view !== 'search') return {category: view};
-    try { return {search: decodeURIComponent(detail)}; }
-    catch { return {}; }
+    try {
+        return {search: decodeURIComponent(detail)};
+    } catch {
+        return {};
+    }
 }
 
 // Each diagram owns its view names. The guide reader handles navigation when present.
 export function linkDiagram(root, chapter, current, restore) {
     const prefix = chapter + '?';
     const fragment = () => prefix + new URLSearchParams(current());
+
     function readLink() {
         const path = location.hash.slice(1);
         if (path.startsWith(prefix) && path !== root.dataset.guideView) {
