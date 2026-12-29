@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en-CA" xmlns="http://www.w3.org/1999/html">
+<html lang="en-CA">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <meta name="author" content="Daniel Zhuo">
-    <meta name="guide-time" content="5 min read">
+    <meta name="guide-time" content="6 min read">
     <meta name="guide-colour" content="#58adff">
 
     <link rel="preload" href="/fonts/BRLNSR.TTF" as="font" type="font/ttf" crossorigin>
@@ -27,8 +27,8 @@
             <div>
                 <p class="byline">Updated 29 December 2026</p>
                 <h1>How I Use iMessage on Android</h1>
-                <p class="details">The story of how I’ve been using iMessage on Android since ~2019, starting off with an old MacBook gifted that was to me.</p>
-                <p>For any Android users with a spare MacBook lying around, I HIGHLY recommend you do this! It's definitely worth it.</p>
+                <p class="details">The story of how I’ve been using iMessage on Android since early 2019, starting off with an old MacBook that was gifted to me.</p>
+                <p>For any Android users with a spare MacBook lying around, I HIGHLY recommend you do this! It’s definitely worth it.</p>
             </div>
             <a class="photo" href="photos/macbook-air-2018-sonoma.jpg">
                 <img src="photos/previews/preview-macbook-air-2018-sonoma.webp" width="425" height="320"
@@ -36,10 +36,11 @@
             </a>
         </header>
         <article class="prose">
-            <h2 id="first-macbook">My First Ever Apple Device</h2>
-            <p>During the fall of 2018, I volunteered at Sistema Toronto to put together a musical performance that was recorded using multiple cameras.
+            <h2 id="first-apple-device">My First Ever Apple Device</h2>
+            <p>During the fall of 2018, I volunteered at <a href="https://sistema-toronto.ca/">Sistema Toronto</a> to put together a musical performance that was recorded using
+                multiple cameras.
                 <a href="/guides/blog/the-legendary-hp-laptop/">Since I had a dinosaur laptop at the time</a>, Ms. Christie gave me a 13-inch MacBook
-                so I could put the video together in iMovie. It was the aluminium model Apple released in late 2008, with a 2GHz Intel Core 2 Duo and 2GB of DDR3.</p>
+                so I could put the video together in iMovie. It was the aluminium model Apple released in late 2008, with a 2 GHz Intel Core 2 Duo and 2 GB of DDR3.</p>
 
             <p>As it turns out, trying to video edit on a ten-year-old MacBook wasn’t much of an upgrade.</p>
 
@@ -58,19 +59,21 @@
                              alt="About This Mac showing a 2 GHz Intel Core 2 Duo and 2 GB of 1067 MHz DDR3." loading="lazy" decoding="async">
                     </a>
                 </div>
-                <figcaption>The MacBook that Ms. Christie gave me. The latest OS for this model is Mac OS X 10.11 El Capitan (10.11.6).</figcaption>
+                <figcaption>The MacBook that Ms. Christie gave me. The latest OS for this model is OS X El Capitan (10.11.6).</figcaption>
             </figure>
 
-            <h2 id="airmessage">AirMessage, an iMessage Server</h2>
-            <p>All my friends had iPhones in high school, but I've always been a D1 Apple hater and die-hard Android user, so I didn't care.
-                (Apple products are also expensive, so nobody in my family owned any).
-                However, if I had to care about one of Apple's features, then it would be iMessages. This is because texting with <em>blue bubbles</em>
+            <h2 id="airmessage-server">AirMessage, an iMessage Server</h2>
+            <p>All my friends had iPhones in high school, but I’ve always been a D1 Apple hater and die-hard Android user, so I didn’t care.
+                (Apple products are also expensive, so nobody in my family owned any.)
+                However, if I had to care about one of Apple’s features, then it would be iMessage. This is because texting with <em>blue bubbles</em>
                 is vastly superior to <em>green bubbles</em> (SMS/MMS), especially since
-                <a href="https://www.android.com/articles/what-is-rcs-messaging/">Rich Communication Services (RCS)</a> wasn't really common back then.</p>
+                <a href="https://www.android.com/articles/what-is-rcs-messaging/">Rich Communication Services (RCS)</a> wasn’t really common back then.</p>
 
-            <p>So, the nerd that I am, did some digging around the internet, and eventually came across <a href="https://airmessage.org/help/">AirMessage</a>,
-                an iMessage server. The way these iMessage servers work is that your MacBook essentially acts as a "middle-man" or proxy, relaying
-                iMessages to your phone, and relaying your messages back to iMessages. However, since MacBooks cannot have their own standalone cellular phone number
+            <h3>Enslaving my MacBook</h3>
+            <p>So, being the nerd that I am, I did some digging around the internet and eventually came across
+                <a href="https://github.com/airmessage/airmessage-server">AirMessage</a>, an iMessage server. The way these work is that your MacBook essentially
+                acts as a "middle-man" or proxy, relaying iMessages to your phone, and sending your messages back to iMessages.
+                However, since MacBooks cannot have their own standalone cellular phone number
                 (as they lack built-in cellular hardware and a SIM card slot), I could only communicate with iMessages through my Apple ID email.
                 But, that wasn't exactly a big deal-breaker. 😁</p>
 
@@ -82,8 +85,8 @@
                         <rect x="29" y="19" width="15" height="23" rx="3"/>
                         <path d="M35 38h3"/>
                     </svg>
-                    <strong>AirMessage Client</strong>
-                    <span>Android + AirMessage website</span>
+                    <strong>AirMessage clients</strong>
+                    <span>Android and web</span>
                 </div>
                 <svg class="route-arrow" viewBox="0 0 64 16" aria-hidden="true">
                     <path d="M8 2 2 8l6 6M2 8h60m-6-6 6 6-6 6"/>
@@ -95,7 +98,7 @@
                         <path d="M17 20a7 6 0 1 1 4 5.4l-4 1.6 1.1-3.8A6 6 0 0 1 17 20Z"/>
                     </svg>
                     <strong>2008 MacBook</strong>
-                    <span>AirMessages Server</span>
+                    <span>AirMessage Server</span>
                 </div>
                 <svg class="route-arrow" viewBox="0 0 64 16" aria-hidden="true">
                     <path d="M8 2 2 8l6 6M2 8h60m-6-6 6 6-6 6"/>
@@ -106,25 +109,24 @@
                         <path d="M16 22h.5m7.25 0h.5m7.25 0h.5" stroke-width="4"/>
                     </svg>
                     <strong>iMessage</strong>
-                    <span>Using my Apple ID</span>
+                    <span>My Apple ID email address</span>
                 </div>
             </figure>
 
-            <p>
-                After reading the documentation, I installed the server on the MacBook, signed in to Messages with my Apple ID, and left the laptop running in my bedroom 24/7.</p>
+            <p>After reading the documentation, I installed the server on the MacBook, signed in to Messages with my Apple ID, and left the laptop running in my bedroom 24/7.</p>
 
             <p>It was so funny every time I got to watch someone see a blue bubble on their iPhone and then realize I was iMessaging them through an Android phone.
-                They always could never believe their eyes. At one point, I even flashed the Apple boot logo onto my rooted Galaxy S7 that I was using at the time.
+                They could never believe their eyes. At one point, I even flashed the Apple boot logo onto the rooted Galaxy S7 I was using at the time.
                 Now that I think about it, I was one crazy Apple larper LOLOL.</p>
 
             <h3>The MacBook blew up.</h3>
 
             <p>Turns out, leaving a MacBook plugged in 24/7 at full charge for many years... WAS NOT SUCH A GREAT IDEA.</p>
             <p>It took me a while to realize that the MacBook had actually become PREGNANT. I only figured it out because
-                it was getting harder to close the lid, and the touchpad was actually bulged up and not working properly.
-                So, I curiously opened it up to see the battery COMPLETELY SWELLED UP. Then I realized: "HOLY $H*T- THIS IS AN ACTUAL FIRE HAZARD LOL."</p>
+                it was getting harder to close the lid, and the trackpad was bulging out and not working properly.
+                So, I opened it up out of curiosity and saw that the battery had COMPLETELY SWOLLEN UP. “HOLY $H*T, THIS IS AN ACTUAL FIRE HAZARD LOL.”</p>
 
-            <p>(We tossed the battery and I left the MacBook plugged in with no battery because I was too cheap to buy a new one).</p>
+            <p>(We disposed of the battery properly and I left the MacBook plugged in without one because I was too cheap to buy a new one.)</p>
 
             <figure>
                 <div class="photos">
@@ -137,15 +139,14 @@
                              alt="Side view of the battery cells bulging above the metal base." loading="lazy" decoding="async">
                     </a>
                 </div>
-                <figcaption>I took these on pictures on October 30, 2021. The side view gives you an idea of how far the cells had bulged out of the battery casing.</figcaption>
+                <figcaption>I took these pictures on October 30, 2021. The side view gives you an idea of how far the cells had bulged out of the battery casing.</figcaption>
             </figure>
 
-
-            <h2 id="bluebubbles">Switching to BlueBubbles</h2>
+            <h2 id="switching-to-bluebubbles">Switching to BlueBubbles</h2>
             <p>Sometime during the fall of 2023, I realized that I was having login problems and couldn’t sign in to iMessage on the MacBook anymore.
-                I suspected it had something to do with the age of the operating system, and Apple dropping support for it due to it being so old.
-                I was already running <a href="https://support.apple.com/en-ca/111989">OS X El Capitan</a>, and the next release, <a
-                        href="https://support.apple.com/en-ca/111988">macOS Sierra</a>, required a Late 2009 MacBook or newer.</p>
+                I suspected it had something to do with Apple dropping support for such an old operating system.
+                I was already running <a href="https://support.apple.com/en-ca/111989">OS X El Capitan (10.11.6)</a>, and the next release, <a
+                        href="https://support.apple.com/en-ca/111988">macOS Sierra (10.12.x)</a>, required a Late 2009 MacBook or newer.</p>
 
             <p>So, on October 16, 2023, I bought a 13-inch 2017 MacBook Air on Facebook Marketplace for $250 and moved AirMessage over to it.
                 I sold the 2008 MacBook for $20 on January 2, 2024.</p>
@@ -166,33 +167,36 @@
                              alt="About This Mac showing macOS Monterey 12.7.6 on a 13-inch 2017 MacBook Air with 8 GB of memory." loading="lazy" decoding="async">
                     </a>
                 </div>
-                <figcaption>My 2017 MacBook Air had a 1.8GHz dual-core Intel Core i5, 8GB of RAM and a 128GB SSD. This was the second MacBook I enslaved.</figcaption>
+                <figcaption>My 2017 MacBook Air had a 1.8 GHz dual-core Intel Core i5, 8 GB of RAM and a 128 GB SSD. This was the second MacBook I enslaved.</figcaption>
             </figure>
 
+            <h3>Why I ditched AirMessage</h3>
             <p>When I upgraded to this MacBook, I kept using AirMessage for almost another year. However, by September 2024 it felt like the project
                 had been abandoned. The <a href="https://play.google.com/store/apps/details?id=me.tagavari.airmessage">Android app</a> and the <a
-                        href="https://github.com/airmessage/airmessage-server/tags">Mac server</a> had both gone nearly two years without a stable release,
-                and using the software has become more and more buggy.</p>
+                        href="https://github.com/airmessage/airmessage-server/tags">macOS server</a> had both gone nearly two years without a stable release,
+                and the software had become more and more buggy.</p>
 
-            <p>Thus, I started to look for alternatives online, and I found <a href="https://bluebubbles.app/">BlueBubbles</a>, which seemed to perform the same functionality.</p>
+            <p>So I started looking for alternatives online and found <a href="https://bluebubbles.app/">BlueBubbles</a>, which seemed to do the same thing.</p>
 
             <p>However, coming from AirMessage, which looked like a fairly generic Material Design chat app, I was amazed at how closely they
                 recreated the iPhone’s Messages app on Android. Even the way replies branched off a message and reactions sat on the corner of a bubble looked
                 exactly like the iMessage UI on iPhones.</p>
 
-            <p>I fully made the switch on September 13, 2024, and enabled all the <a href="https://docs.bluebubbles.app/private-api">Private API features</a> on the MacBook Air.
-                I could send now send reactions, see when someone was typing, send/receive read receipts, add people to a group chat, reply to messages in a branch, etc.
-                These were features I never had on AirMessages! I also started using the official desktop client, which was vastly superior to AirMessage's web client
-                (which wasn't self-hosted, unlike BlueBubbles).</p>
+            <p>I fully made the switch on September 13, 2024, and enabled the <a href="https://docs.bluebubbles.app/private-api">Private API features</a> on the MacBook Air.
+                I could now send reactions, see when someone was typing, send and receive read receipts, add people to a group chat, reply to messages in a branch, etc.
+                These were features I never had on AirMessage!</p>
 
-            <h2 id="macos">I want... ALL THE FEATURES</h2>
+            <p>I also started using the <a href="https://bluebubbles.app/downloads/">official desktop client</a>, which was vastly superior to AirMessage’s web client
+                (which wasn’t self-hosted, unlike BlueBubbles).</p>
+
+            <h2 id="all-the-features">I want... ALL THE FEATURES</h2>
             <p>While going through the <a href="https://bluebubbles.app/faq/#what-is-the-best-macos-device-and-version-to-use">BlueBubbles compatibility table</a>,
                 I also realized that the version of macOS I was running mattered way more than I initially thought.
                 For example, I could reply to a message and react to it on Monterey, but I couldn’t edit or unsend my reply.
-                Even receiving someone else’s edits required macOS Ventura or newer. Sadly,
-                <a href="https://support.apple.com/en-ca/102869"> my 2017 Macbook Air's software support ended at Monterey</a>,
-                one release short of Ventura. This means that if I wanted to have all the features BlueBubbles offered, I'd need ANOTHER MacBook that was
-                one year newer.</p>
+                Even receiving someone else’s edits required macOS Ventura or newer. (Before, it'd pop up as a new message).</p>
+
+            <p>Sadly, <a href="https://support.apple.com/en-ca/102869">my 2017 MacBook Air’s software support ended at Monterey</a>,
+                one release short of Ventura. This meant that if I wanted to have all the features BlueBubbles offered, I’d need ANOTHER MacBook that was one year newer.</p>
 
             <p>Aaaaaaaand so on February 2, 2025, I bought a 2018 MacBook Air on Facebook Marketplace for $130. It had a water-damaged screen and a non-functional webcam.
                 Luckily, I was enslaving this MacBook, so none of that mattered. I sold off the 2017 Air for $100 on March 6, bringing the cost of the upgrade to $30.</p>
@@ -209,68 +213,28 @@
                     </a>
                 </div>
                 <figcaption>The 2018 MacBook Air on the day I bought it. You can see the water damage in the top right corner of the screen.
-                This was the third MacBook I enslaved.</figcaption>
+                    This was the third MacBook I enslaved.
+                </figcaption>
             </figure>
-
-            <h2 id="server">How my iMessage server works</h2>
-            <p>I’ve been running BlueBubbles on that same Air ever since. It’s on macOS Sonoma with all the Private API features enabled. My phone, the desktop app and the web
-                client all connect to BlueBubbles Server on the Mac, which is where I’m signed in to iMessage.</p>
-
-            <figure class="message-route" aria-label="How messages travel between my devices and iMessage">
-                <div class="route-stop">
-                    <svg viewBox="0 0 48 48" aria-hidden="true">
-                        <rect x="4" y="8" width="35" height="25" rx="3"/>
-                        <path d="M16 40h10m-5-7v7"/>
-                        <rect x="29" y="19" width="15" height="23" rx="3"/>
-                        <path d="M35 38h3"/>
-                    </svg>
-                    <strong>BlueBubbles clients</strong>
-                    <span>Android, desktop and web</span>
-                </div>
-                <svg class="route-arrow" viewBox="0 0 64 16" aria-hidden="true">
-                    <path d="M8 2 2 8l6 6M2 8h60m-6-6 6 6-6 6"/>
-                </svg>
-                <div class="route-stop">
-                    <svg viewBox="0 0 48 48" aria-hidden="true">
-                        <rect x="7" y="8" width="34" height="26" rx="3"/>
-                        <path d="M3 34h42l-3 5H6zM19 34h10"/>
-                        <path d="M17 20a7 6 0 1 1 4 5.4l-4 1.6 1.1-3.8A6 6 0 0 1 17 20Z"/>
-                    </svg>
-                    <strong>2018 MacBook Air</strong>
-                    <span>BlueBubbles Server and Messages</span>
-                </div>
-                <svg class="route-arrow" viewBox="0 0 64 16" aria-hidden="true">
-                    <path d="M8 2 2 8l6 6M2 8h60m-6-6 6 6-6 6"/>
-                </svg>
-                <div class="route-stop">
-                    <svg viewBox="0 0 48 48" aria-hidden="true">
-                        <path d="M6 22C6 13 14 7 24 7s18 6 18 15-8 15-18 15q-3 0-6-.8L9 41l2-9Q6 28 6 22Z"/>
-                        <path d="M16 22h.5m7.25 0h.5m7.25 0h.5" stroke-width="4"/>
-                    </svg>
-                    <strong>iMessage</strong>
-                    <span>My Apple account</span>
-                </div>
-            </figure>
-
-            <p>When a friend texts me through iMessage, the Messages app on the Mac saves a copy in a local SQLite database called <code>chat.db</code>. <a
-                    href="https://docs.bluebubbles.app/server/">BlueBubbles Server</a> checks that database for new messages, which is why it needs Full Disk Access. If the Android
-                app is in the background, BlueBubbles uses <a href="https://bluebubbles.app/faq/">Firebase</a> for push notifications so my phone doesn’t have to keep a connection
-                open to the Mac all day.</p>
-
-            <p>In the other direction, BlueBubbles can use AppleScript to tell Messages to send a text or an attachment. The Private API lets BlueBubbles call functions that
-                Messages uses internally. That’s how I can go back and edit a reply I sent from my phone, now that the Mac itself supports editing.</p>
 
             <h2 id="conclusion">Conclusion</h2>
             <p>These days, my enslaved MacBook still sits in my room looking pretty.
                 <a href="https://apps.apple.com/us/app/amphetamine/id937984704?mt=12">Amphetamine</a> keeps it awake, and BlueBubbles
-                starts automatically after a restart. If I actually need to change something in macOS, I now connect to it from my desktop using RustDesk,
-                just like I do with <a href="/guides/documentation/sd-nas/">SD_NAS</a>, my homelab.</p>
+                starts automatically after a restart. If I actually need to change something in macOS, I now connect to it from my desktop using
+                <a href="https://rustdesk.com/">RustDesk</a>, just like I do with <a href="/guides/documentation/sd-nas/#remote-access">SD_NAS</a>, my homelab.</p>
 
-            <p>Ever since seeing how badly the battery in my first MacBook swelled up, I also made sure to take precautions on the new MacBooks, using a charge limiter app to
-                artificially limit the battery to 50%.
+            <p>Ever since seeing how badly the battery in my first MacBook swelled up, I’ve also made sure to take precautions on the newer MacBooks,
+                using a charge limiter app to keep the battery at 50%.</p>
 
-            <p>Looking back, I do love how I ended up going through three MacBooks, just to be able to use iMessage on my Android phone. But hey, it's hella useful,
-        and I don't see myself needing to buy an iPhone for the foreseeable future.</p>
+            <ol class="server-history" aria-label="My iMessage servers over the years">
+                <li><time datetime="2019">Early 2019</time><strong>2008 MacBook</strong>AirMessage</li>
+                <li><time datetime="2023-10">October 2023</time><strong>2017 MacBook Air</strong>AirMessage</li>
+                <li><time datetime="2024-09">September 2024</time><strong>2017 MacBook Air</strong>BlueBubbles</li>
+                <li><time datetime="2025-02">February 2025</time><strong>2018 MacBook Air</strong>BlueBubbles</li>
+            </ol>
+
+            <p>Looking back, I do love how I ended up going through three MacBooks just to be able to use iMessage on my Android phone. But hey, it’s hella useful,
+                and I don’t see myself needing to buy an iPhone for the foreseeable future.</p>
         </article>
     </main>
 </div>
