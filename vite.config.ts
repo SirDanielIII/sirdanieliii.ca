@@ -110,6 +110,8 @@ export default defineConfig({
     ],
     // Static HTML can load the shared site navigation without knowing bundled asset hashes.
     build: {
+        // Allow for the full HLS.js player, loaded on demand in browsers without native HLS support.
+        chunkSizeWarningLimit: 600,
         rolldownOptions: {
             input: {index: 'index.html', guideSite: 'src/pages/guides/site.tsx'},
             output: {
