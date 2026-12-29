@@ -56,7 +56,8 @@ function expectFailure(string $name, callable $mutation, string $expected): void
     $mutation($videos, $films);
     writeSource($videos, $films);
     try {
-        PortfolioMedia\loadCatalog("$temporary/public");
+        PortfolioMedia\loadCatalog("$temporary/public", 'videography');
+        PortfolioMedia\loadCatalog("$temporary/public", 'short-films');
     } catch (RuntimeException $exception) {
         check(str_contains($exception->getMessage(), $expected), "$name produced the wrong error: {$exception->getMessage()}");
         return;
@@ -79,9 +80,9 @@ try {
     imageFixture("$temporary/public/portfolio/short_film/previews/shelter/preview-a-second.webp");
     $filmSource['imageAlts'][$screenshotFilename] = 'A distinct description of this particular screenshot.';
     writeSource($videoSource, $filmSource);
-    $data = PortfolioMedia\loadCatalog("$temporary/public");
-    $sections = $data['videography']['sections'];
-    $collections = $data['short-films']['collections'];
+    $sections = PortfolioMedia\loadCatalog("$temporary/public", 'videography')['sections'];
+    $films = PortfolioMedia\loadCatalog("$temporary/public", 'short-films');
+    $collections = $films['collections'];
     check(array_column($sections, 'slug') === ['youtube-channel', 'springfest', 'commissions', 'studio-q'], 'section order changed');
     check(str_starts_with($sections[3]['logo']['src'], '/portfolio/video/logo-studio_q.webp?v=')
         && $sections[3]['logo']['alt'] === $videoSource['imageAlts']['logo-studio_q.webp'], 'experience logo or its authored alt text was lost');
@@ -94,7 +95,7 @@ try {
     check(array_column($collections[0]['films'], 'slug') === ['street_drugs', 'street_drugs_3', 'street_drugs_2'], 'STREET DRUGS order changed');
     check($collections[0]['presentation'] === 'series' && $collections[1]['presentation'] === 'filmography', 'series layout or default filmography layout was lost');
     check(array_column($collections[1]['films'], 'slug') === ['k_town_noir', 'shelter', 'the_bachelorette_party'], 'filmography order changed');
-    check($data['short-films']['featuredFilm'] === 'k_town_noir' && is_string($data['short-films']['featuredFilm']), 'featured film must remain a slug reference');
+    check($films['featuredFilm'] === 'k_town_noir', 'featured film must remain a slug reference');
     check(count(array_filter(array_merge(...array_column($collections, 'films')), static fn(array $film): bool => $film['slug'] === 'k_town_noir')) === 1, 'featured metadata was duplicated');
     $upcoming = $collections[0]['films'][1];
     $planned = $collections[0]['films'][2];
@@ -139,17 +140,17 @@ try {
     $reordered['collections'][1]['films'] = array_reverse($reordered['collections'][1]['films']);
     $reordered['collections'][1]['films'][0]['posters'] = array_reverse($reordered['collections'][1]['films'][0]['posters']);
     writeSource($videoSource, $reordered);
-    $changed = PortfolioMedia\loadCatalog("$temporary/public");
-    check($changed['short-films']['collections'][0]['films'][1]['year'] === '2027 (estimated)', 'edited display year was lost');
-    check(str_starts_with($changed['short-films']['collections'][1]['films'][2]['thumbnail']['src'], '/portfolio/short_film/K-Town%20Noir%20%282024%29-'), 'public image URLs must be encoded');
-    check(array_column($changed['short-films']['collections'][1]['films'], 'slug') === ['the_bachelorette_party', 'shelter', 'k_town_noir'], 'source edits did not change film order');
-    check(str_contains($changed['short-films']['collections'][1]['films'][0]['posters'][0]['src'], '%28BTS%29'), 'poster array order changed');
+    $changed = PortfolioMedia\loadCatalog("$temporary/public", 'short-films')['collections'];
+    check($changed[0]['films'][1]['year'] === '2027 (estimated)', 'edited display year was lost');
+    check(str_starts_with($changed[1]['films'][2]['thumbnail']['src'], '/portfolio/short_film/K-Town%20Noir%20%282024%29-'), 'public image URLs must be encoded');
+    check(array_column($changed[1]['films'], 'slug') === ['the_bachelorette_party', 'shelter', 'k_town_noir'], 'source edits did not change film order');
+    check(str_contains($changed[1]['films'][0]['posters'][0]['src'], '%28BTS%29'), 'poster array order changed');
     $optional = $filmSource;
     foreach (['video', 'thumbnail', 'posters', 'synopsis', 'funFact'] as $field) unset($optional['collections'][1]['films'][1][$field]);
     writeSource($videoSource, $optional);
-    $without = PortfolioMedia\loadCatalog("$temporary/public");
-    check($without['short-films']['collections'][1]['films'][1]['video'] === null, 'optional media must normalize to null');
-    check($without['short-films']['collections'][1]['films'][1]['posters'] === [], 'optional galleries must normalize to arrays');
+    $without = PortfolioMedia\loadCatalog("$temporary/public", 'short-films')['collections'][1]['films'][1];
+    check($without['video'] === null, 'optional media must normalize to null');
+    check($without['posters'] === [], 'optional galleries must normalize to arrays');
 
     // Labels never determine media availability, including a film with both sources.
     $displayOnly = $filmSource;
@@ -157,7 +158,7 @@ try {
     $displayOnly['collections'][0]['films'][0]['trailer'] = ['type' => 'youtube', 'url' => 'https://youtu.be/Qs6sIiztsIQ'];
     unset($displayOnly['collections'][0]['films'][1]['status']);
     writeSource($videoSource, $displayOnly);
-    $independent = PortfolioMedia\loadCatalog("$temporary/public")['short-films']['collections'][0]['films'];
+    $independent = PortfolioMedia\loadCatalog("$temporary/public", 'short-films')['collections'][0]['films'];
     check($independent[0]['video'] === $collections[0]['films'][0]['video'], 'display status must not remove full-film playback');
     check($independent[0]['trailer']['type'] === 'youtube' && isset($independent[0]['trailer']['embedUrl']), 'YouTube trailers must normalize alongside full films');
     check($independent[1]['status'] === '' && $independent[1]['trailer'] === $upcoming['trailer'], 'missing status must not remove a trailer');
@@ -190,11 +191,21 @@ try {
     expectFailure('mixed screenshot definitions', static function (&$v, &$f) { $f['collections'][1]['films'][2]['screenshots'] = []; }, 'use screenshots OR screenshotsDirectory');
     writeSource($videoSource, $filmSource);
     file_put_contents("$temporary/public/portfolio/short_film/short-films.json", '{bad json');
+    check(PortfolioMedia\loadCatalog("$temporary/public", 'videography')['sections'] === $sections, 'invalid film JSON must not affect videography');
     try {
-        PortfolioMedia\loadCatalog("$temporary/public");
+        PortfolioMedia\loadCatalog("$temporary/public", 'short-films');
         throw new RuntimeException('malformed JSON unexpectedly passed');
     } catch (RuntimeException $exception) {
-        check(str_contains($exception->getMessage(), 'Syntax error'), 'malformed JSON must fail with its source name');
+        check(str_contains($exception->getMessage(), 'short-films: Syntax error'), 'malformed JSON must fail with its source name');
+    }
+    writeSource($videoSource, $filmSource);
+    unlink("$temporary/public/portfolio/video/videography.json");
+    check(PortfolioMedia\loadCatalog("$temporary/public", 'short-films') === $films, 'missing videography JSON must not affect short films');
+    try {
+        PortfolioMedia\loadCatalog("$temporary/public", 'unknown');
+        throw new RuntimeException('unknown section unexpectedly passed');
+    } catch (InvalidArgumentException $exception) {
+        check(str_contains($exception->getMessage(), 'unknown'), 'unknown section should be identified');
     }
     fwrite(STDOUT, "Portfolio media: $checks checks passed.\n");
 } finally {

@@ -1,0 +1,30 @@
+{
+  "filename": "freshly-fried.jpg",
+  "preview_filename": "previews/preview-freshly-fried.webp",
+  "title": "Freshly Fried",
+  "description": "Let the pieces rest for 10 minutes before serving.",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 8241544
+    },
+    "image": {
+      "width": 6144,
+      "height": 8160
+    },
+    "capture": {
+      "date_taken": "2026-11-22T19:00:27-05:00",
+      "camera": "Google Pixel 10 Pro XL",
+      "f_stop": 1.68,
+      "exposure_time_seconds": 0.016663,
+      "iso_speed": 1343,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 6.9,
+      "max_aperture_apex": 1.5,
+      "metering_mode": "Center-weighted",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 24.0
+    }
+  }
+}

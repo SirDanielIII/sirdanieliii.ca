@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en-CA" data-guide>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="guide-colour" content="pink">
+    <link rel="icon" href="/favicon.png" type="image/png">
+    <title>SD_NAS services | Sir Daniel III</title>
+    <link rel="stylesheet" href="/guides/_shared/guide.css">
+    <link rel="stylesheet" href="/guides/_shared/article.css">
+    <link rel="stylesheet" href="/guides/_shared/diagram.css">
+    <link rel="stylesheet" href="services.css">
+    <script src="/guides/_shared/guide.js"></script>
+</head>
+<body>
+<main class="technical service-sheet">
+    <nav><a href="../index.html#services">← Back to SD_NAS</a></nav>
+    <h1>SD_NAS services</h1>
+    <div class="nas-desktop" data-guide-table="services">
+        <div class="screen">
+            <div class="top">
+                <span class="hostname">DANIEL<span>-</span>SERVER</span>
+                <span class="os"><img src="/guides/documentation/sd-nas/services/logos/ubuntu.png" alt=""><span>Ubuntu</span></span>
+            </div>
+            <div class="work">
+                <svg class="wall" aria-hidden="true" fill="none" stroke="none" viewBox="0 0 1000 600" preserveAspectRatio="none">
+                    <path d="M0 0H540L210 600H0Z" fill="var(--guide-desktop-plum)"/>
+                    <path d="M0 340L405 0H650L0 540Z" fill="var(--guide-desktop-pink)" opacity=".5"/>
+                    <path d="M0 585L550 0H1000V75L550 600H0Z" fill="var(--guide-desktop-grape)" opacity=".5"/>
+                    <path d="M225 600L1000 115V350L770 600Z" fill="var(--guide-desktop-red)"/>
+                    <path d="M450 600L1000 220V360L700 600Z" fill="var(--guide-desktop-orange)"/>
+                    <path d="M0 560L800 0M150 600L900 0M630 600L1000 290" stroke="var(--guide-white)" stroke-width="2" opacity=".3"/>
+                </svg>
+                <div class="window">
+                    <div class="sidebar diagram-scroll">
+                        <strong>SD_NAS</strong>
+                        <div class="categories" role="group" aria-label="Service categories"></div>
+                        <a href="/guides/documentation/local-ai-infrastructure/" title="How I Built My Local AI Infrastructure"><img
+                                src="/guides/documentation/sd-nas/services/logos/local-ai.svg" alt="">Local AI</a>
+                    </div>
+                    <div class="files">
+                        <div class="bar" hidden>
+                            <h3></h3>
+                            <input type="search" placeholder="Search all services" aria-label="Search all services">
+                        </div>
+                        <div class="results diagram-scroll" role="region" aria-label="Service descriptions" tabindex="0">
+                            <table id="service-map" aria-label="Services on SD_NAS">
+                                <thead>
+                                <tr>
+                                    <th scope="col">Service</th>
+                                    <th scope="col">Purpose</th>
+                                </tr>
+                                </thead>
+                                <tbody data-view="docker">
+                                <tr>
+                                    <th scope="rowgroup" colspan="2"><img src="/guides/documentation/sd-nas/services/logos/docker-apps.svg" alt="">
+                                        <h3>Docker Apps</h3></th>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/docker-apps/jellyfin.svg" alt=""><h4>Jellyfin</h4>
+                                    </th>
+                                    <td>Streams saved videos and uses the Intel Arc B580 to convert them on the fly when needed. For selected films and trailers in
+                                        <a href="/portfolio/">my portfolio</a>, Jellyfin uses <a href="https://developer.apple.com/streaming/">HLS</a>
+                                        to send the player a few seconds of video at a time.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/docker-apps/kept.png" alt=""><h4>Kept</h4></th>
+                                    <td>Replaces Google Keep with a self-hosted app for writing and organizing notes. All notes are stored locally, including those imported from Keep.</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/docker-apps/nextcloud-aio.svg" alt="">
+                                        <h4>Nextcloud AIO</h4></th>
+                                    <td>Gives me Google Drive–style access to my files from a browser or phone. The app connects directly over HTTPS, which is way faster than accessing Samba through a VPN.</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/docker-apps/penpot.svg" alt=""><h4>Penpot</h4></th>
+                                    <td>A free, self-hosted alternative to Figma that lets me design website layouts and click through prototypes before writing any code.</td>
+                                </tr>
+                                </tbody>
+                                <tbody data-view="games">
+                                <tr>
+                                    <th scope="rowgroup" colspan="2"><img src="/guides/documentation/sd-nas/services/logos/game-servers.svg" alt="">
+                                        <h3>Game Servers</h3></th>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/game-servers/minecraft.png" alt=""><h4>Minecraft</h4>
+                                    </th>
+                                    <td>Since my homelab runs 24/7, that means my Minecraft servers also have 24/7 uptime!</td>
+                                </tr>
+                                </tbody>
+                                <tbody data-view="host">
+                                <tr>
+                                    <th scope="rowgroup" colspan="2"><img src="/guides/documentation/sd-nas/services/logos/host-services.svg" alt="">
+                                        <h3>Host Services</h3></th>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/host-services/apache2.png" alt=""><h4>Apache2</h4>
+                                    </th>
+                                    <td>Serves this website and acts as a reverse proxy for all my web apps.</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/host-services/certbot.svg" alt=""><h4>Certbot</h4>
+                                    </th>
+                                    <td>Requests and renews Let's Encrypt certificates so my websites can be served over HTTPS.</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/host-services/ddclient.png" alt=""><h4>ddclient</h4>
+                                    </th>
+                                    <td>Updates all my domains' DNS records whenever my public IP address changes, so the same hostnames keep working.</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/host-services/ufw.svg" alt=""><h4>UFW</h4></th>
+                                    <td>Manages Ubuntu's firewall rules, controlling which incoming connections are allowed to communicate with my homelab.</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/host-services/unattended-upgrades.png" alt="">
+                                        <h4>unattended-upgrades</h4></th>
+                                    <td>Installs Ubuntu security patches and updates automatically. The <a
+                                            href="/guides/documentation/sd-nas/index.html#boot-script">boot script</a> handles image updates separately for most of my Docker apps.
+                                    </td>
+                                </tr>
+                                </tbody>
+                                <tbody data-view="nas">
+                                <tr>
+                                    <th scope="rowgroup" colspan="2"><img src="/guides/documentation/sd-nas/services/logos/nas.svg" alt="">
+                                        <h3>NAS</h3></th>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/nas/samba.svg" alt=""><h4>Samba</h4></th>
+                                    <td>Shares folders from the ZFS pool over SMB3 so Windows can map them as network drives in File Explorer. Each share has its own read and write permissions.</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/nas/zfs.png" alt=""><h4>ZFS</h4></th>
+                                    <td>ZFS is a file system that can combine multiple drives into a single storage pool. It uses checksums to detect corruption and can automatically repair damaged data when a healthy copy is available.</td>
+                                </tr>
+                                </tbody>
+                                <tbody data-view="remote-access">
+                                <tr>
+                                    <th scope="rowgroup" colspan="2"><img src="/guides/documentation/sd-nas/services/logos/remote-access.svg" alt="">
+                                        <h3>Remote Access</h3></th>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/remote-access/rustdesk.svg" alt=""><h4>RustDesk</h4>
+                                    </th>
+                                    <td>RustDesk lets me view and control my server's desktop from another computer.</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/remote-access/softether-vpn.svg" alt="">
+                                        <h4>SoftEther VPN</h4></th>
+                                    <td>SoftEther lets me join my home LAN from another network through an encrypted VPN tunnel.
+                                        A Layer 2 bridge forwards DHCP requests to my home router, which assigns my VPN client a local IP address.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/remote-access/ssh.png" alt=""><h4>SSH</h4></th>
+                                    <td>SSH gives me remote access to my server's command line over an encrypted connection.</td>
+                                </tr>
+                                </tbody>
+                                <tbody data-view="testing">
+                                <tr>
+                                    <th scope="rowgroup" colspan="2"><img src="/guides/documentation/sd-nas/services/logos/testing.svg" alt="">
+                                        <h3>Testing</h3></th>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><img src="/guides/documentation/sd-nas/services/logos/testing/vmware-workstation.png" alt="">
+                                        <h4>Windows 11 VM</h4></th>
+                                    <td>VMware Workstation runs Windows 11 as a virtual machine on my Ubuntu server. This lets me test applications and system configurations in an isolated environment without modifying the host OS.</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                            <p class="ai-result" hidden><a href="/guides/documentation/local-ai-infrastructure/">How I Built My Local AI Infrastructure</a></p>
+                            <p class="empty" hidden>No matching services. Try "notes" or "SSH".</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <a class="diagram-link" href="/guides/documentation/sd-nas/services/sources.html">
+            Logo and icon credits
+            <svg aria-hidden="true" width="1.1em" height="1.1em" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <path d="m21 15-5-5L5 21"/>
+            </svg>
+        </a>
+    </div>
+</main>
+</body>
+</html>

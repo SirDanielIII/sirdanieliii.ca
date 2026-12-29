@@ -67,6 +67,7 @@ const withUnit = (value: number | null, unit: string, prefix = '') => {
     const formatted = numeric(value);
     return formatted === null ? '—' : `${prefix}${formatted}${unit}`;
 };
+const modeLabel = (value: string | null) => value?.replace(/\b[a-z]/g, letter => letter.toUpperCase()) ?? '—';
 
 /** One missing-value convention, using only the requested fields rather than a raw EXIF dump. */
 export function metadataRows(photo: Pick<Photo, 'metadata'>): [string, string][] {
@@ -89,14 +90,14 @@ export function metadataRows(photo: Pick<Photo, 'metadata'>): [string, string][]
         ['Date Taken', capture.date_taken?.replace('T', ' ') ?? '—'],
         ['Dimensions', image.width && image.height ? `${numeric(image.width, 0) ?? '—'} × ${numeric(image.height, 0) ?? '—'} pixels` : '—'],
         ['Camera', capture.camera ?? '—'],
-        ['F-stop', withUnit(capture.f_stop, '', 'f/')],
+        ['F-Stop', withUnit(capture.f_stop, '', 'f/')],
         ['Exposure Time', exposureText],
         ['ISO Speed', withUnit(capture.iso_speed, '', 'ISO ')],
         ['Exposure Bias', withUnit(capture.exposure_bias_ev, ' EV', (capture.exposure_bias_ev ?? 0) > 0 ? '+' : '')],
         ['Focal Length', withUnit(capture.focal_length_mm, ' mm')],
         ['Max Aperture', withUnit(capture.max_aperture_f_stop, '', 'f/')],
-        ['Metering Mode', capture.metering_mode ?? '—'],
-        ['Flash Mode', capture.flash_mode ?? '—'],
+        ['Metering Mode', modeLabel(capture.metering_mode)],
+        ['Flash Mode', modeLabel(capture.flash_mode)],
         ['35 mm Focal Length', withUnit(capture.focal_length_35mm, ' mm')],
     ];
 }

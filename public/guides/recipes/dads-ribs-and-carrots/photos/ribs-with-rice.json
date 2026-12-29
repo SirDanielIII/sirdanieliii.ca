@@ -1,0 +1,30 @@
+{
+  "filename": "ribs-with-rice.jpg",
+  "preview_filename": "previews/preview-ribs-with-rice.webp",
+  "title": "Ribs with Rice",
+  "description": "We served the ribs and carrots with white rice.",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 3102093
+    },
+    "image": {
+      "width": 3072,
+      "height": 4080
+    },
+    "capture": {
+      "date_taken": "2024-11-09T18:51:07-05:00",
+      "camera": "Google Pixel 7 Pro",
+      "f_stop": 1.85,
+      "exposure_time_seconds": 0.025,
+      "iso_speed": 180,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 6.81,
+      "max_aperture_apex": 1.78,
+      "metering_mode": "Center-weighted",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 24.0
+    }
+  }
+}

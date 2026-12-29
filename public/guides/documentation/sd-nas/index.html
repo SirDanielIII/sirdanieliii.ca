@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+    <meta charset="utf-8">
+    <title>Sir Daniel III</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <meta name="author" content="Daniel Zhuo">
+    <meta name="guide-time" content="22 min read">
+    <meta name="guide-colour" content="pink">
+
+    <link rel="preload" href="/fonts/BRLNSR.TTF" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="/scripts/list_guides.php" as="fetch" crossorigin>
+    <link rel="stylesheet" href="/guides/_shared/guide.css">
+    <link rel="stylesheet" href="/guides/_shared/article.css">
+    <link rel="stylesheet" href="/guides/documentation/sd-nas/pcpartpicker/pcpartpicker.css">
+    <link rel="stylesheet" href="/guides/documentation/sd-nas/vpn/vpn.css">
+    <link rel="stylesheet" href="/guides/documentation/sd-nas/services/services.css">
+    <link rel="stylesheet" href="/guides/documentation/sd-nas/index.css">
+    <script src="/guides/_shared/guide.js"></script>
+    <script type="module" src="/guides/_shared/site.js"></script>
+</head>
+<body>
+<div id="site-header"></div>
+<div class="guide-layout">
+    <div id="guide-nav">
+        <noscript><a href="/guides/">Guides</a></noscript>
+    </div>
+    <main class="technical technical-sidebar nas-guide">
+        <header>
+            <div>
+                <p class="byline">Updated
+                    <time datetime="2026-12-29">29 December 2026</time>
+                </p>
+                <h1>SD_NAS, My 24/7 Homelab</h1>
+                <p class="details">What originally was just a Network-Attached Storage (NAS) solution to fix my storage problems has turned into something much more complex and
+                    useful.</p>
+                <p class="details">I call my server SD_NAS, which technically stands for "Sir Daniel NAS" (super creative, I know). On my LAN, it's also known as
+                    DANIEL-SERVER.</p>
+            </div>
+            <a class="photo" href="photos/PXL_20261105_232434980.jpg">
+                <img src="photos/previews/preview-PXL_20261105_232434980.webp" width="1920" height="1446"
+                     alt="Inside SD_NAS, with the Intel Arc B580 below the CPU cooler and four hard drives on the right.">
+            </a>
+        </header>
+
+        <article class="prose disclosures">
+            <h2 id="introduction"><span id="origin">Introduction</span></h2>
+            <p>One of the first decisions I had to make was whether to buy a pre-built NAS or build one myself.
+                While the former would've been much more convenient, I wanted the freedom to upgrade individual
+                components, increase my network speed and install whatever software I wanted.</p>
+
+            <p>Choosing an operating system was relatively straightforward. Linux is widely used in the server
+                industry, has excellent software compatibility and is much more reliable than Windows for a machine
+                running 24/7. Having barely used Linux before, I figured this would also be a good opportunity to learn.</p>
+
+            <p>I chose <a href="https://ubuntu.com/desktop">Ubuntu Desktop</a> because it was easier to install
+                and maintain than <a href="https://archlinux.org/about/">Arch Linux</a>. Since I was setting up
+                a production server, the last thing I wanted was for a routine update to break something.</p>
+
+            <h2 id="hardware">What's inside SD_NAS?</h2>
+            <p>When I first built my homelab, I opted to use consumer parts because it was simply easier to do. Enterprise-grade hardware is expensive,
+                and a regular consumer PC was more portable, which is super important to me because I move around quite a lot for university.</p>
+            <a data-diagram="hardware" href="pcpartpicker/pcpartpicker-diagram.html">View the current and original SD_NAS builds</a>
+
+            <h2 id="remote-access">How I Access My Homelab</h2>
+            <p>Since I'm not running the server version of Ubuntu, I have a GUI that I can use, with a separate mouse and keyboard that I've plugged into the computer as well.
+                However, I mainly work on my desktop, and the server shares a monitor with it.
+                <em>I could</em> buy a KVM switch or something like that to make my life
+                easier, but I'd rather be able to access the server directly from my desktop.</p>
+
+            <h3>RustDesk for the full desktop</h3>
+            <p><a href="https://rustdesk.com/">RustDesk</a> is remote desktop software that lets me view and control the Ubuntu desktop from my own computer.
+                I can open apps, browse files and use the server
+                as if I were sitting in front of it, without switching the monitor over. Since I prefer a GUI, this is how I usually work on SD_NAS.</p>
+            <p>I originally used the <a href="https://c-nergy.be/blog/?p=17994">c-nergy XRDP installation scripts</a>, but that remote access software became
+                increasingly buggy as my Ubuntu installation moved toward Wayland. RustDesk, on the other hand, has worked much more reliably for me.</p>
+
+            <h3>SSH for a terminal from anywhere</h3>
+            <p>For smaller jobs, like checking logs, restarting a service or managing containers, I can use
+                <a href="https://www.ssh.com/academy/ssh"><strong>SSH (Secure Shell)</strong></a>
+                to open a terminal session on my homelab. The commands I type on my own computer run directly on
+                the server, so I don't need to open a remote desktop session or use the server's monitor, mouse and keyboard.</p>
+            <p>I use an <a href="https://www.ssh.com/academy/ssh/public-key-authentication"><strong>SSH key pair</strong></a> to log in,
+                with one key on each side of the connection:</p>
+            <ul>
+                <li><strong>The public key</strong> is installed on SD_NAS under the user account I connect to.</li>
+                <li><strong>The private key</strong> stays on the computer I connect from, and I keep it secret.</li>
+            </ul>
+            <p>During login, my SSH client proves that it has the private key, and SD_NAS checks that proof with the public key. The private key
+                itself isn't sent to the server, and knowing the public key alone doesn't let someone log in.</p>
+            <p>I've also disabled password authentication
+                and direct root login, so I can only log in to my normal user account with an authorized SSH key.</p>
+
+            <h3>Connecting at home and away</h3>
+            <p>My RustDesk setup requires me to be on my
+                <a href="https://www.cisco.com/site/us/en/learn/topics/networking/what-is-a-lan-local-area-network.html"><strong>local area network (LAN)</strong></a>,
+                which is fine when I'm at home. But what if I'm away and need to access my homelab?
+                That's where a
+                <a href="https://www.cyber.gc.ca/en/guidance/virtual-private-networks-itsap80101"><strong>virtual private network (VPN)</strong></a>
+                comes in. A VPN allows me to connect a device, such as my laptop, to my home network over the internet through an encrypted tunnel,
+                letting me use RustDesk just as if I were at home. I'll explain how I set mine up in
+                <a href="#vpn">Section 6</a>.</p>
+
+            <p>For SSH, I connect using a <strong>public domain and port</strong>. The domain points to my home's public IP address, and my router
+                forwards connections arriving on that TCP port to my homelab's SSH service
+                (<a href="https://en.wikipedia.org/wiki/Port_forwarding">this requires port forwarding</a>).
+                That lets me SSH in from anywhere in the world with an internet connection and my private key, without connecting to the VPN first.</p>
+
+            <aside class="nas-note">
+                <strong>Why not SSH using the server's local IP at home?</strong>
+                <p>I'm lazy.</p>
+            </aside>
+
+            <h2 id="storage">ZFS &amp; Samba</h2>
+
+            <h3>Multiple hard drives, one drive letter</h3>
+            <p>I could give each hard drive its own drive letter, but then I'd have to start moving files around whenever one filled up,
+                even if the others still had plenty of space. I'd much rather have one place to organize everything without worrying about
+                which physical drive holds each file. I also wanted to be able to replace a failed drive without losing access to my files.</p>
+
+            <h3>What is RAID?</h3>
+            <p>A common way to bring drives together is <a
+                    href="https://cloud.ibm.com/docs/bare-metal?topic=bare-metal-bm-raid-levels">RAID (Redundant Array of Independent
+                Disks)</a>,
+                which lets multiple physical drives work as a single logical storage device. Depending on the configuration, it can improve
+                performance, provide redundancy, or do both. Redundancy means keeping extra copies of data, or enough information to reconstruct it,
+                so that a drive failure doesn't necessarily mean losing files.</p>
+            <p>Most RAID configurations use some combination of these three ideas:</p>
+            <ul>
+                <li><strong>Striping</strong> distributes data across multiple drives, allowing them to work in parallel.</li>
+                <li><strong>Mirroring</strong> stores identical copies of data on multiple drives.</li>
+                <li><strong>Parity</strong> stores calculated redundancy information that can be used to reconstruct missing data if a drive fails.</li>
+            </ul>
+
+            <h4>RAID configuration comparison</h4>
+            <p>Here's how those ideas come together in a few common <a href="https://www.truenas.com/blog/raid-levels-explained/">RAID levels</a>:</p>
+            <table class="comparison raid-levels" aria-label="RAID configuration comparison">
+                <thead>
+                <tr>
+                    <th scope="col"><span>Configuration</span><span class="short-label">Level</span></th>
+                    <th scope="col">How it works</th>
+                    <th scope="col">Drive failure tolerance</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <th scope="row">RAID 0</th>
+                    <td>Stripes data across multiple drives for performance and capacity.</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <th scope="row">RAID 1</th>
+                    <td>Mirrors data between two drives.</td>
+                    <td>One drive in a two-drive mirror</td>
+                </tr>
+                <tr>
+                    <th scope="row">RAID 5</th>
+                    <td>Stripes data with distributed parity.</td>
+                    <td>Any one drive</td>
+                </tr>
+                <tr>
+                    <th scope="row">RAID 6</th>
+                    <td>Stripes data with two sets of distributed parity.</td>
+                    <td>Any two drives</td>
+                </tr>
+                <tr>
+                    <th scope="row"><a href="https://www.ibm.com/docs/en/power10/0000-REF?topic=POWER10_REF%2Fp10ebj%2Fsasraidlevel10.html">RAID 10</a></th>
+                    <td>Stripes data across mirrored pairs of drives.</td>
+                    <td>One drive per mirrored pair</td>
+                </tr>
+                </tbody>
+            </table>
+
+            <figure id="storage/raid" class="raid-example" hidden>
+                <p>With <span data-drives>4</span> identical <span data-tb>10</span> TB hard drives, the available storage would look like this.
+                    The more capacity I put toward redundancy, the less room I have for my files.</p>
+                <div class="raid-bars"></div>
+                <div class="raid-key"><span>Available capacity</span><span>Redundancy</span></div>
+            </figure>
+
+            <aside class="nas-note">
+                <strong>RAID is not a backup.</strong>
+                <p>If I accidentally delete a folder, that deletion affects the mirrored copies too. Redundancy helps me keep working through
+                    a drive failure, but I still need independent backups to recover from mistakes like that, file corruption or a ransomware attack.</p>
+            </aside>
+
+            <h3>Why I chose ZFS</h3>
+            <p>On SD_NAS, I use <a href="https://openzfs.github.io/openzfs-docs/">OpenZFS</a> to manage both the drives and the files stored on them.
+                In a traditional RAID setup, a controller or software RAID implementation presents the operating system with a logical storage device,
+                and a filesystem such as NTFS or ext4 goes on top. ZFS combines those jobs as both a filesystem and a volume manager, so it can
+                handle the drive layout, redundancy and stored data together.</p>
+            <p>My hard drives go directly to ZFS, which organizes them into a storage pool and can use
+                <a href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Pool%20Structure/VDEVs.html">mirroring or RAIDZ</a> for redundancy.
+                Within that pool, I can create separate filesystems called <strong>datasets</strong> that draw from the same available space.
+                ZFS also gives me ways to check and repair my data over time, which I'll get into below.</p>
+
+            <h3>How my storage pool is configured</h3>
+            <p>My <code>SD_NAS</code> pool currently contains four hard drives arranged into two mirrored pairs. Each pair forms a mirrored
+                <a href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Pool%20Structure/VDEVs.html">virtual device (vdev)</a>,
+                and both vdevs contribute storage to the same pool.</p>
+            <p>This layout is similar to
+                <a href="https://www.ibm.com/docs/en/power10/0000-REF?topic=POWER10_REF%2Fp10ebj%2Fsasraidlevel10.html">RAID 10</a> (RAID 1+0).
+                ZFS dynamically distributes data across the two mirrored vdevs. Each pair holds a different
+                portion of my data, and both drives in the pair store a copy of that portion.</p>
+            <!-- Pair each ZFS mirror name with the product ID from the current PCPartPicker export. -->
+            <div class="pool-members" hidden>
+                <span data-product="xtvqqs" data-mirror="mirror-2"></span>
+                <span data-product="WsH7YJ" data-mirror="mirror-3"></span>
+            </div>
+            <figure id="storage/pool" class="pool" hidden>
+                <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+                    <symbol id="nas-hdd" viewBox="0 0 108 144" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                        <rect x="3" y="3" width="102" height="138" rx="9" fill="currentColor" fill-opacity=".055"/>
+                        <path d="M11 18V11H97V91L87 101H11Z" stroke-opacity=".4"/>
+                        <circle cx="54" cy="52" r="36" fill="currentColor" fill-opacity=".08"/>
+                        <g stroke-opacity=".28" stroke-width="1">
+                            <circle cx="54" cy="52" r="31"/>
+                            <circle cx="54" cy="52" r="25"/>
+                            <circle cx="54" cy="52" r="19"/>
+                        </g>
+                        <circle cx="54" cy="52" r="10"/>
+                        <path d="M82 91 60 69 67 66 90 83Z" fill="var(--paper)"/>
+                        <circle cx="85" cy="88" r="7" fill="var(--paper)"/>
+                        <g fill="currentColor" stroke="none">
+                            <circle cx="54" cy="52" r="4"/>
+                            <circle cx="85" cy="88" r="2.6"/>
+                            <circle cx="11" cy="11" r="2"/>
+                            <circle cx="97" cy="11" r="2"/>
+                            <circle cx="11" cy="133" r="2"/>
+                            <circle cx="97" cy="133" r="2"/>
+                        </g>
+                        <path d="M17 91H34M17 95H44" stroke-opacity=".65"/>
+                    </symbol>
+                </svg>
+                <template>
+                    <div class="mirror">
+                        <code></code>
+                        <strong></strong>
+                        <div class="disks" aria-hidden="true">
+                            <svg viewBox="0 0 108 144">
+                                <use href="#nas-hdd"/>
+                                <text x="54" y="126"></text>
+                            </svg>
+                            <svg viewBox="0 0 108 144">
+                                <use href="#nas-hdd"/>
+                                <text x="54" y="126"></text>
+                            </svg>
+                        </div>
+                        <span></span>
+                    </div>
+                </template>
+                <div class="mirrors"></div>
+            </figure>
+
+            <h4>Why mirrors?</h4>
+            <p>Mirrors suit my homelab for two main reasons:</p>
+            <ul>
+                <li><strong>Performance.</strong> Multiple mirrored vdevs can handle requests in parallel and are well suited to
+                    <a href="https://openzfs.github.io/openzfs-docs/Performance%20and%20Tuning/Workload%20Tuning.html#pool-geometry">small, random reads and writes</a>.
+                    That matters when several applications are using the pool at once.
+                </li>
+                <li><strong>Expansion.</strong> I can grow the pool by adding another mirrored pair. Each pair can have a different
+                    capacity, as my current drives demonstrate.
+                </li>
+            </ul>
+            <p>The key limitation is <em>which</em> drives fail: the pool can survive one failure in each mirror, but losing
+                both drives in either pair means losing that vdev and the
+                <a href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Pool%20Structure/VDEVs.html">entire pool</a>.</p>
+
+            <h3>Turning my server into a NAS</h3>
+            <p>The pool gives me somewhere to store my files, but I still want to reach them from my Windows desktop. Sharing that storage
+                with other computers over the network is what makes this a <a href="https://aws.amazon.com/what-is/nas/">Network-Attached Storage (NAS)</a>
+                server. On Ubuntu, I use <a href="https://www.samba.org/samba/what_is_samba.html">Samba</a> to make that possible.</p>
+
+            <h4>Samba and Windows network drives</h4>
+            <p>Samba is an open-source implementation of the <a
+                    href="https://learn.microsoft.com/en-us/windows-server/storage/file-server/file-server-smb-overview">Server Message
+                Block (SMB) protocol</a>, the same protocol Windows uses for network file sharing. It lets me share directories from my ZFS pool
+                and decide who can access each one, including whether they can change the files or only read them.</p>
+            <p>In Samba's <a href="https://www.samba.org/samba/docs/current/man-html/smb.conf.5.html"><code>smb.conf</code></a> configuration file,
+                I've set it up as a standalone file server that requires SMB3 or newer, with legacy NetBIOS support disabled. Access to each share
+                goes through authorized user accounts, and I keep separate log files for connecting clients so I can check their activity when needed.</p>
+
+            <p>On my Windows desktop, I can <a
+                    href="https://support.microsoft.com/en-us/windows/experience/connectivity-networking/file-sharing-over-a-network-in-windows">map
+                a network drive</a> to a shared directory and give it a drive letter. From there, I can open, organize and save files in File Explorer
+                just as I would on a local drive. The storage lives in another computer running a different operating system, but I can work with it
+                through the same familiar window. I think that's pretty neat!</p>
+
+            <h3>Keeping my data healthy</h3>
+            <p>Some of my files will sit on the server for years, so I need a way to check that they're still intact even when
+                I'm not opening them regularly. This is where ZFS's checksums and scrubs become useful.</p>
+
+            <h4>Checksums</h4>
+            <p>Whenever ZFS writes data to disk, it calculates a <a
+                    href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Data%20Storage/Checksums.html">checksum</a>
+                that it can later use to check whether the data has changed unexpectedly. If a block becomes corrupted, ZFS can detect the mismatch
+                and, as long as the other drive in the mirror has a healthy copy, use it to repair the damaged one automatically,
+                a feature known as <strong>self-healing</strong>.</p>
+
+            <h4>Scrubs</h4>
+            <p>A <a href="https://openzfs.github.io/openzfs-docs/man/8/zpool-scrub.8.html">ZFS scrub</a> reads through the data stored in the pool,
+                verifies its checksums and repairs any corruption it can using the available redundancy. Then, I can check the pool's health and the
+                results of its latest scrub with <a href="https://openzfs.github.io/openzfs-docs/man/8/zpool-status.8.html"><code>zpool status</code></a>.</p>
+
+            <h4>Replacing a failed drive</h4>
+            <p>Hard drives don't last forever, no matter how well I look after them. If one fails, its mirror can keep working from the surviving
+                drive, but the pair temporarily loses its redundancy. Once I install a replacement, ZFS brings it up to date through a process called
+                <a href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Operations/Scrub%20and%20Resilver.html">resilvering</a>.
+                It reconstructs the data that needs restoring without blindly copying every unused sector of the disk. When that's finished,
+                both drives have matching copies again and the mirror's redundancy is restored.</p>
+
+            <h2 id="networking"><span id="video">10G Networking</span></h2>
+            <p>My wired network used to run at <strong>1 Gbps</strong>, which was enough while our internet plan was 1 Gbps or less.
+                Then, on 7 January 2025, Bell randomly bumped our plan from <strong>1 Gbps to 3 Gbps</strong> for free.
+                (I deadass thought this was a scam e-mail, but Bell actually just gave me NASA internet for free). The catch was that my own network
+                still limited each wired connection to 1 Gbps, so I couldn't take full advantage of the upgrade.</p>
+
+            <p>I'd been considering a network upgrade anyway, since I wanted more speed when editing 4K video directly from my NAS.
+                The faster internet plan was what finally convinced me to go ahead with it, so on 8 February 2025, I upgraded my wired network infrastructure to
+                <strong>10
+                    Gbps</strong>.</p>
+
+            <p>I bought an <a
+                    href="https://www.amazon.ca/dp/B0CSYP67DQ">eight-port YuanLey 10G RJ45 switch</a> and connected it to the Bell Giga Hub's existing 10G Ethernet port.
+                I then plugged both my desktop and SD_NAS into that switch using standard copper Ethernet cables with
+                <a href="https://www.te.com/en/products/connectors/modular-jacks-plugs/rj45-connectors.html">RJ45 connectors</a>.
+                For the actual link, SD_NAS now uses a new 10G Ethernet PCIe card built around a
+                <a href="https://www.marvell.com/products/ethernet-adapters-and-controllers.html">Marvell AQC113C</a> controller.
+                With 10G connections between the router, switch and computers, I can now take advantage of our 3 Gbps internet plan,
+                while file transfers between my desktop and homelab can use the 10G LAN link independently of our internet speed.</p>
+
+            <p>There were 10G switches that were a lot cheaper, but they used
+                <a href="https://www.cisco.com/c/en/us/products/collateral/interfaces-modules/transceiver-modules/data_sheet_c78-455693.html">SFP+ connections</a>.
+                To use those, I'd need RJ45 adapters for the SFP+ ports before I could plug in my existing Ethernet cables.
+                The cost of those adapters adds up very quickly, and I really didn't want to deal with all that extra hardware
+                just to plug in regular Ethernet cables. So, that's why I went with the more expensive RJ45 switch in the end.</p>
+
+            <h3 id="bits-and-bytes">What's the difference between bits and bytes?</h3>
+            <p><a href="https://www.truenas.com/docs/references/bits-or-bytes/">Bits and bytes</a> both measure data, but
+                <strong>one byte contains eight bits</strong>. The letters tell them apart: lowercase <strong>b</strong> means bits,
+                and uppercase <strong>B</strong> means bytes.</p>
+            <p>Network speeds are usually given in gigabits per second (<strong>Gbps</strong>), but when I'm copying files, the rate is often shown
+                in megabytes per second (<strong>MB/s</strong>) or gigabytes per second (<strong>GB/s</strong>).</p>
+
+            <figure id="networking/speed" class="network-speed" aria-labelledby="bits-and-bytes">
+                <div class="network-byte" role="img" aria-label="Eight bits, written with a lowercase b, equal one byte, written with an uppercase B.">
+                    <div>
+                        <div class="network-bits" aria-hidden="true">
+                            <span>b</span><span>b</span><span>b</span><span>b</span>
+                            <span>b</span><span>b</span><span>b</span><span>b</span>
+                        </div>
+                        <small class="network-bit-label">8 bits</small>
+                    </div>
+                    <span class="network-equals" aria-hidden="true">=</span>
+                    <div>
+                        <strong class="network-byte-cell" aria-hidden="true">B</strong>
+                        <small class="network-byte-label">1 byte</small>
+                    </div>
+                </div>
+                <p class="network-conversion"><strong>Gbps ÷ 8 = GB/s</strong></p>
+                <div class="network-rates">
+                    <div class="network-rate">
+                        <span>1 Gbps · Previous LAN</span>
+                        <span class="network-track" aria-hidden="true"><span style="--rate: 10%"></span></span>
+                        <strong>125 MB/s</strong>
+                    </div>
+                    <div class="network-rate">
+                        <span>3 Gbps · Home internet</span>
+                        <span class="network-track" aria-hidden="true"><span style="--rate: 30%"></span></span>
+                        <strong>375 MB/s</strong>
+                    </div>
+                    <div class="network-rate">
+                        <span>10 Gbps · Upgraded LAN</span>
+                        <span class="network-track" aria-hidden="true"><span style="--rate: 100%"></span></span>
+                        <strong>1,250 MB/s</strong>
+                    </div>
+                </div>
+                <figcaption class="network-note">Theoretical transfer rates using decimal units: 1 GB = 1,000 MB.</figcaption>
+            </figure>
+
+            <p>Actual transfers still depend on network overhead and how quickly the drives can read and write. For me, the extra bandwidth makes
+                moving large files and working with 4K footage directly on the NAS much more practical.</p>
+
+            <h2 id="vpn">Setting up SoftEther VPN</h2>
+            <p>I can do a lot of the maintenance on SD_NAS over SSH, but for things like configuring Nextcloud AIO,
+                I prefer to pull up the Ubuntu desktop with remote desktop software. A VPN would let me do that
+                from anywhere and open my Samba shares directly in File Explorer.
+                If the connection was fast enough, I could even stream games from my desktop PC to my laptop.</p>
+
+            <aside class="nas-note">
+                <strong>Why SoftEther?</strong>
+                <p>I tried quite a few VPNs, some of which I had trouble setting up, while others were just too slow.
+                    <a href="https://www.softether.org/">SoftEther VPN</a> ended up being the one that worked most
+                    consistently for me, and having previously set it up on my Windows PC, I was already quite familiar with it.</p>
+            </aside>
+
+            <h3>Configuring SoftEther VPN for Linux</h3>
+            <p>Once I had SoftEther VPN Server running on Ubuntu, connecting my laptop to it was a bit like plugging
+                it into the Ethernet switch I bought for my 10G network. SoftEther's switch, called a
+                <a href="https://www.softether.org/4-docs/1-manual/3/3.4">Virtual Hub</a>, runs in software on SD_NAS.
+                However, I still needed a way to get from that hub to the rest of my LAN.</p>
+
+            <p>I started with <a href="https://www.softether.org/4-docs/1-manual/3/3.7">SecureNAT</a>, which gave my laptop's
+                VPN adapter an IP address and forwarded traffic to my home network. I could reach my desktop and open my
+                <a href="#storage">Samba shares</a> in File Explorer, but copying files was painfully slow at <strong>15–25 Mbps</strong>.
+                People on the SoftEther forums kept <a href="https://forum.softether.org/viewtopic.php?t=101#p267">recommending Local Bridge</a>.
+                It had worked at full speed on my Windows PC, so I figured I'd give it a shot on Ubuntu.</p>
+
+            <p>Back then, SD_NAS had just one network interface card (NIC), the 1 Gbps Ethernet port built into my motherboard.
+                My router gave it an address on <code>192.168.2.0/24</code> via DHCP. I turned off SecureNAT and
+                <a href="https://www.softether.org/4-docs/1-manual/3/3.6">bridged the Virtual Hub</a> directly to that same port,
+                which was already carrying the VPN tunnel. An internet speed test over the VPN gave me <strong>30–50 Mbps</strong>,
+                but when I tried copying a file again, my network drive wouldn't even open. I could still reach the rest of my LAN,
+                but somehow I'd lost access to the very computer running the VPN!</p>
+
+            <h4>How could I connect to SoftEther but not Samba?</h4>
+            <p>It turns out Windows was getting stuck before it could even talk to Samba. With Local Bridge,
+                my laptop's VPN adapter was on the same IPv4 subnet as SD_NAS. Windows knew the server's IP address,
+                but to send data directly to it over Ethernet, it also needed the <strong>MAC address</strong> of the server's network card.</p>
+
+            <p>This is where the <a
+                    href="https://community.cisco.com/t5/networking-knowledge-base/what-is-arp/ta-p/4953458">Address Resolution Protocol (ARP)</a>
+                comes in. Whenever Windows needs to look up a MAC address that it hasn't already cached, it broadcasts an
+                <a href="https://www.rfc-editor.org/rfc/rfc826.html"><strong>ARP request</strong></a> asking which device owns a particular IP address.
+                In my case, SD_NAS should respond with its MAC address in an <strong>ARP reply</strong>, allowing Windows
+                to establish a connection to Samba.</p>
+
+            <p>However, SoftEther was running on SD_NAS itself. When it extracted the ARP request from the VPN tunnel
+                and broadcast it through my Ethernet interface, a
+                <a href="https://www.softether.org/4-docs/1-manual/3/3.6#:~:text=Limitations%20within%20the%20Linux">limitation in the Linux kernel</a>
+                prevented Linux from processing that outgoing request as incoming traffic. To avoid sending duplicate broadcasts
+                back to their source, Ethernet switches normally forward them through every port on the same LAN except the one
+                they arrived on. Since SD_NAS only had one Ethernet connection, there was no way for that request to make
+                its way back to Linux.</p>
+
+            <h4>So why did this work on Windows?</h4>
+            <p>Unlike Linux, Windows supports a feature called
+                <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/network/looping-back-ndis-packets">NDIS loopback</a>,
+                which allows outgoing Ethernet traffic to be delivered back to the operating system under certain conditions.
+                One of those conditions involves placing the network adapter into
+                <a href="https://man7.org/linux/man-pages/man7/packet.7.html#:~:text=enables%20receiving%20all%20packets%20on%20a%20shared%20medium"><strong>promiscuous
+                    mode</strong></a>,
+                allowing it to receive Ethernet frames regardless of their destination MAC address. SoftEther's
+                <a href="https://github.com/SoftEtherVPN/SoftEtherVPN/blob/master/src/SeLow/SeLow.c">SeLow driver</a>
+                takes advantage of this mode to receive traffic intended for its VPN clients. As a result, Windows can process
+                the outgoing ARP request locally and respond without relying on the physical switch.</p>
+
+            <h3>Why I bought a second NIC</h3>
+            <p>One of the <a href="https://www.softether.org/4-docs/1-manual/3/3.6">recommended workarounds</a>
+                for this limitation is to dedicate a second network interface to SoftEther's Local Bridge.
+                With both interfaces connected to the same LAN, the ARP request could leave through one Ethernet
+                cable and find its way back to SD_NAS through the other.</p>
+
+            <p>So, I bought a second NIC and moved SoftEther's Local Bridge over to it. At this point, both interfaces
+                had their own IP addresses and internet access. I could finally access Samba through my original NIC
+                again, although my file transfers had somehow gotten even slower at <strong>2–5 Mbps</strong>.
+                My internet speeds over the VPN weren't much better.</p>
+
+            <p>While researching the issue, I came across several
+                <a href="https://forum.softether.org/viewtopic.php?t=7393">discussions on the SoftEther forums</a>
+                recommending the use of a <a href="https://docs.kernel.org/networking/tuntap.html">TAP device</a>.
+                A TAP device is a virtual Ethernet interface that allows applications like SoftEther to pass Ethernet
+                frames directly into the Linux kernel. Linux processes these frames as incoming traffic, just as it
+                would if they had arrived through a physical Ethernet cable. I could then use a
+                <a href="https://docs.kernel.org/networking/bridge.html">Linux bridge</a> to connect that virtual interface
+                to my physical LAN.</p>
+
+            <p>For reference, the diagram below uses the interface names from my current setup, where
+                <code>enp5s0</code> is my primary 10G NIC and <code>enp7s0</code> is my secondary 2.5G NIC.</p>
+
+            <a id="vpn-bridge" data-diagram="vpn" href="vpn/vpn.html">Compare all three SoftEther Local Bridge setups</a>
+
+            <h3>How I set up the bridge on SD_NAS</h3>
+            <p>The first step was to replace the existing Local Bridge between my Virtual Hub and <code>enp7s0</code>
+                with a TAP device. In SoftEther VPN Server Manager, I navigated to <strong>Local Bridge Settings</strong>,
+                selected my Virtual Hub, <code>SD_NAS-VPN</code>, and chose <strong>Bridge with New Tap Device</strong>.
+                I named the device <code>vpnserver</code>, which SoftEther registered as
+                <a href="https://www.softether.org/4-docs/1-manual/3/3.6#3.6.9_Using_Tap_Devices"><code>tap_vpnserver</code></a> in Ubuntu.</p>
+
+            <p>Next, I created a <a href="https://docs.kernel.org/networking/bridge.html">Linux bridge</a> called
+                <code>br0</code> and added both <code>tap_vpnserver</code> and <code>enp7s0</code> to it.
+                Since <code>enp7s0</code> would now serve as a port on the bridge, I disabled DHCP on it
+                and let <code>enp5s0</code> handle my server's internet connection.</p>
+
+            <details class="config">
+                <summary>Manual Linux Bridge Setup</summary>
+                <div class="config-note">
+                    <p>This example uses my current Netplan settings to show how to set up the bridge until the next
+                        reboot. It assumes that <code>br0</code> doesn't exist yet, DHCP is already disabled on
+                        <code>enp7s0</code> and SoftEther has already created <code>tap_vpnserver</code>.</p>
+                    <pre tabindex="0" aria-label="Create the Linux bridge and connect both ports"><code>sudo ip link add name br0 type bridge stp_state 0
+sudo ip link set dev enp7s0 master br0
+sudo ip link set dev tap_vpnserver master br0
+sudo ip address replace 192.168.3.100/24 dev br0
+sudo ip link set dev enp7s0 up
+sudo ip link set dev tap_vpnserver up
+sudo ip link set dev tap_vpnserver promisc on
+sudo ip link set dev br0 up</code></pre>
+                </div>
+            </details>
+
+            <h4>So where does my VPN client get its IP address?</h4>
+            <p>Since <code>br0</code> forwards Ethernet broadcasts between its interfaces, DHCP requests originating
+                from my VPN client can reach the DHCP server running on my router. My router then
+                <a href="https://www.softether.org/4-docs/1-manual/A/10.4#:~:text=If%20the%20remote%20LAN%20already%20has%20a%20DHCP%20server">assigns the VPN adapter an
+                    address</a>
+                on <code>192.168.2.0/24</code>, just as it would for any other device connected to my LAN.
+                Disabling DHCP on <code>enp7s0</code> only prevents Ubuntu from requesting an IP address for the interface itself.</p>
+
+            <p>You may have noticed that I assigned <code>br0</code> a static address of <code>192.168.3.100/24</code>,
+                even though my home network uses <code>192.168.2.0/24</code>. That address belongs to the bridge
+                itself and has no bearing on which subnet my VPN client joins. Both my laptop's VPN adapter and
+                the address I use to access Samba on <code>enp5s0</code> are still on <code>192.168.2.0/24</code>.</p>
+
+            <p>So how can Ubuntu answer an ARP request for <code>enp5s0</code> when it arrives through <code>br0</code>?
+                By default, Linux considers IP addresses to belong to the host as a whole, allowing it to
+                <a href="https://docs.kernel.org/networking/ip-sysctl.html#:~:text=reply%20for%20any%20local%20target%20IP%20address">respond to ARP requests for addresses assigned
+                    to other interfaces</a>.</p>
+
+            <p>Interestingly enough, the file I'm downloading from Samba doesn't necessarily follow the same path
+                as the ARP reply. Ubuntu consults its routing table to determine how to reach my VPN client.
+                If it selects <code>enp5s0</code>, the file still travels through my physical switch and back into
+                SD_NAS through <code>enp7s0</code>, as shown in the diagram above.</p>
+
+            <h3>Making it survive a reboot</h3>
+            <p>Network configurations created using the <code>ip</code> command are stored in the running kernel and are
+                lost when the system reboots. To make my configuration persistent, I used Netplan to define both physical
+                Ethernet interfaces, create <code>br0</code>, assign its static address and attach <code>enp7s0</code>
+                to the bridge during startup.</p>
+
+            <p>The only interface missing from this configuration is <code>tap_vpnserver</code>. Unlike my physical NICs,
+                this virtual interface is created dynamically by SoftEther when the VPN Server service starts. To account
+                for this, <a href="#startup-vpn">my boot script</a> waits for the interface to become available before
+                attaching it to <code>br0</code>.</p>
+
+            <details class="config">
+                <summary>My Netplan Configuration</summary>
+                <div class="config-note">
+                    <p>I saved this <a href="https://netplan.readthedocs.io/en/stable/netplan-yaml/">configuration</a>
+                        in <code>/etc/netplan/netplan_softether.yaml</code>.
+                    </p>
+                    <pre tabindex="0" aria-label="Complete Netplan configuration for the primary NIC and SoftEther bridge"><code>network:
+  version: 2
+  renderer: NetworkManager
+  ethernets:
+    enp5s0:
+      dhcp4: true
+      dhcp6: false
+      dhcp4-overrides:
+        route-metric: 100
+        use-routes: true
+    enp7s0:
+      dhcp4: false
+      dhcp6: false
+  bridges:
+    br0:
+      interfaces:
+        - enp7s0
+      addresses:
+        - 192.168.3.100/24
+      dhcp4: false
+      dhcp6: false
+      parameters:
+        stp: false</code></pre>
+                    <p>Running <a href="https://netplan.readthedocs.io/en/stable/netplan-apply/"><code>sudo netplan apply</code></a>
+                        applies these settings through <a href="https://networkmanager.dev/docs/api/latest/NetworkManager.html">NetworkManager</a>.
+                        On <code>enp5s0</code>, <code>use-routes: true</code> allows Ubuntu to accept the routes supplied
+                        by my router through DHCP, while <code>route-metric: 100</code> gives them priority over equivalent
+                        routes with a higher metric. Note that disabling DHCPv6 doesn't disable IPv6 entirely.</p>
+                </div>
+            </details>
+
+            <aside class="nas-note">
+                <strong>Does <code>br0</code> even need an IP address?</strong>
+                <p>Technically, no. Ethernet bridges
+                    <a href="https://docs.kernel.org/networking/bridge.html#is-it-l3-protocol-independent">operate at Layer 2 of the OSI model</a>
+                    and use MAC addresses to forward Ethernet frames between their ports. Since I'm already accessing
+                    SD_NAS through <code>enp5s0</code>, I could remove the IP address from <code>br0</code> altogether.
+                    But... if it ain't broke, don't fix it.</p>
+            </aside>
+
+            <p>With this configuration in place, I could finally get my full internet speed over the VPN.
+                I could access my network drives through File Explorer, perform maintenance on SD_NAS through RustDesk
+                and even print documents on my home network. Best of all, I could stream games from my desktop PC to
+                my laptop, which is a huge W.</p>
+
+
+            <h2 id="services">Overview of Services</h2>
+            <a id="service-map" data-guide-table="services" href="services/services.html">View the services running on SD_NAS</a>
+
+            <details class="config" id="docker-storage">
+                <summary>Why I moved Docker and containerd data off the root partition</summary>
+                <div class="config-note">
+                    <p>I allocated only 73 GiB of my 1 TB NVMe SSD to the root partition (<code>/</code>) and most of the remaining space to <code>/home</code>.
+                        To keep container images and volumes from filling up the root partition, I moved both data directories
+                        from <code>/var/lib</code> to separate folders under <code>~/Videos/SD_NAS-Resources</code>.</p>
+                    <p>In <code>/etc/docker/daemon.json</code>, I set Docker's
+                        <a href="https://docs.docker.com/engine/daemon/#daemon-data-directory"><code>data-root</code> option</a>
+                        to point to the new directory for local volumes and other Docker data.</p>
+                    <pre tabindex="0"><code>{
+  "data-root": "/home/sirdanieliii/Videos/SD_NAS-Resources/Docker"
+}</code></pre>
+                    <p>Docker's <code>data-root</code> setting doesn't change where containerd stores image layers and container snapshots.
+                        I set <code>root</code> in <code>/etc/containerd/config.toml</code> to point containerd to its own directory.</p>
+                    <pre tabindex="0"><code>root = "/home/sirdanieliii/Videos/SD_NAS-Resources/Containerd"</code></pre>
+                </div>
+            </details>
+
+            <h2 id="boot-script"><span id="startup">My Boot Script</span></h2>
+            <p>Starting all those services by hand every time I rebooted my server would get old pretty quickly,
+                so I needed a way for SD_NAS to go from a cold boot to a fully functioning homelab without anyone logging in.</p>
+
+            <h3>Creating a custom startup service</h3>
+            <p>I wrote a Bash script called <code>boot_script.sh</code> and used <a href="https://www.nano-editor.org/">Nano</a>
+                to create a <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html">systemd service</a>
+                that runs it whenever Ubuntu boots.</p>
+            <pre tabindex="0" aria-label="Open the systemd service file in Nano"><code>sudo nano /etc/systemd/system/boot_services.service</code></pre>
+
+            <p>The <code>ExecStart</code> line tells systemd to run my script with Bash. I set <code>User=root</code>
+                so the script has permission to configure the network interfaces.</p>
+            <pre tabindex="0" aria-label="Contents of boot_services.service"><code>[Unit]
+Description=Run Custom Script on Boot
+Wants=network-online.target
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/bin/bash /home/sirdanieliii/Videos/SD_NAS-Resources/boot_script.sh
+User=root
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+
+            <p>After saving the file, I enabled the service with <code>systemctl</code>.</p>
+            <pre tabindex="0" aria-label="Enable the boot service"><code>sudo systemctl enable boot_services</code></pre>
+
+            <h3>How the script brings my services online</h3>
+            <ol id="boot-script/steps" class="boot-sequence" aria-label="What my boot script does">
+                <li>
+                    <strong>Check the 10G route and Docker daemon</strong>
+                    <p>Ubuntu may still be configuring my network interfaces when the script starts. To see which one it
+                        would use to reach <code>1.1.1.1</code>, I run
+                        <a href="https://man7.org/linux/man-pages/man8/ip-route.8.html"><code>ip -4 route get 1.1.1.1</code></a>.
+                        The kernel then consults its local routing table, so it doesn't send any packets to that address.</p>
+                    <p>If the result doesn't show my 10G NIC, <code>enp5s0</code>, the script repeats the lookup once a second
+                        for up to 60 seconds. If the route still isn't in place, the script stops. Otherwise, it runs
+                        <code>docker info</code> up to 30 times, waiting one second after each failed attempt. It then
+                        checks once more and stops if the Docker daemon still isn't ready.</p>
+                </li>
+                <li id="startup-vpn">
+                    <strong>Attach SoftEther's TAP interface to the Linux bridge</strong>
+                    <p>At boot, Netplan attaches my secondary NIC, <code>enp7s0</code>, to <code>br0</code>. To connect
+                        VPN clients to my LAN, I also need SoftEther's TAP interface on the same bridge. My script starts
+                        <code>vpnserver</code> and waits up to 30 seconds for the interface to appear.</p>
+                    <p>Once SoftEther creates <code>tap_vpnserver</code>, the script checks its <code>master</code> symlink
+                        and attaches the interface to <code>br0</code> only if it isn't already on that bridge. This avoids
+                        interrupting active VPN connections if I rerun the script. The script then brings up the TAP interface,
+                        enables promiscuous mode on it, and brings up <code>br0</code>. If the VPN setup fails, the script
+                        logs a warning and continues with Docker.</p>
+                </li>
+                <li>
+                    <strong>Validate all Docker Compose projects</strong>
+                    <p>After creating any missing shared Docker networks, my boot script checks for all the Compose files
+                        and the separate script I use to start Nextcloud.
+                        For each project, it stores the Compose filename in <code>$service</code> and runs
+                        <a href="https://docs.docker.com/reference/cli/docker/compose/config/"><code>docker compose -f "$service" config --quiet</code></a>
+                        to parse the YAML, substitute environment variables, and validate the resulting configuration.
+                        With <code>--quiet</code>, Compose still reports errors but keeps the full configuration out of
+                        the boot log. I validate every project before starting any containers so a configuration
+                        error can't interrupt startup halfway through.</p>
+                </li>
+                <li>
+                    <strong>Start the containers</strong>
+                    <p>Once all the Compose files pass validation, my script starts the projects one at a time in this order.</p>
+                    <p>Bonsai → MCP&nbsp;servers → LiteLLM → Code&nbsp;Interpreter → LibreChat → Jellyfin → Nextcloud&nbsp;AIO → Penpot → Kept</p>
+                </li>
+            </ol>
+
+            <h4>Why Nextcloud AIO needs its own script</h4>
+            <p>In my Nextcloud All-in-One (AIO) setup,
+                <a href="https://docs.docker.com/reference/cli/docker/compose/up/"><code>sudo docker compose -f compose-nextcloud.yml up -d</code></a>
+                only starts the <strong>master container</strong>. It hosts the AIO web interface and manages the
+                separate containers for the Nextcloud app, Apache, Redis, and the database. Together, these four
+                services let me access and sync my files. I then wrote a Bash script called <code>compose-nextcloud</code>
+                so I wouldn't have to log into AIO and start them manually after every reboot. My boot script runs
+                it with <code>bash compose-nextcloud up</code> to check for maintenance, ask AIO to
+                <a href="https://github.com/nextcloud/all-in-one/blob/main/readme.md#how-to-stopstartupdate-containers-or-trigger-the-daily-backup-from-a-script-externally">start the services</a>
+                if needed, and wait for all four to be ready.</p>
+
+            <h3>How I handle a failed launch</h3>
+            <p>A valid Compose file doesn't guarantee that the application will start. To keep one failed launch from
+                blocking the remaining projects, my script records the affected Compose filename and moves on.
+                At the end, it prints the list of failures and exits with status <code>1</code> if the list isn't empty.
+                I can then check the service's exit status and read the logs from the current boot.</p>
+            <pre tabindex="0" aria-label="Check the boot service and read its logs for this boot"><code>sudo systemctl status boot_services
+sudo journalctl -u boot_services -b</code></pre>
+
+            <h2 id="next-steps">Next Steps</h2>
+            <p>I'm sure I'll continue finding new things to host on SD_NAS, but one thing I'd really like to
+                improve is the security of my homelab. Considering how many services I have running and how many
+                of them are accessible over the internet, I don't think I've spent nearly enough time making sure
+                everything is properly secured. That's becoming even more important now that attackers are
+                increasingly <a href="https://www.cyber.gc.ca/en/guidance/national-cyber-threat-assessment-2027-2028">using AI to find vulnerable systems</a>.
+            </p>
+
+            <p>Something else that's been on my mind for a while is how to back up SD_NAS itself. It's a little
+                ironic that the computer I originally built to back up my files has become the only place where
+                many of them exist. The thought of losing years of work if something happened to that one
+                computer is honestly terrifying. Ideally, I'd keep a copy of everything off-site, but with hard
+                drive prices where they are right now, I'm not sure when I'll be able to afford the extra storage.</p>
+        </article>
+    </main>
+</div>
+</body>
+</html>

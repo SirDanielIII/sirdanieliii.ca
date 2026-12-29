@@ -1,0 +1,318 @@
+/* Google Fonts subset for 🇨🇦 on systems that otherwise display the letters CA. */
+@font-face {
+    font-family: 'Noto Canada Emoji';
+    src: local('Apple Color Emoji'), local('Noto Color Emoji'), url('/fonts/noto-color-emoji-ca.woff2') format('woff2');
+    unicode-range: U+1F1E6, U+1F1E8;
+    font-display: swap;
+}
+
+.recipe {
+    container-type: inline-size;
+}
+
+.ingredients {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    margin-bottom: 2rem;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    padding: clamp(.95rem, 2.45cqi, 1.65rem);
+    border-radius: 1rem;
+    font-size: 1rem;
+    line-height: 1.55;
+}
+
+.ingredients :is(h2, strong) {
+    color: var(--accent);
+}
+
+.ingredients strong {
+    white-space: nowrap;
+}
+
+.ingredients h2 {
+    align-self: center;
+}
+
+.ingredients h2:has(+ p) {
+    align-self: end;
+}
+
+.ingredients p {
+    grid-column: 1;
+    margin: .2rem 0 0;
+    color: var(--muted);
+    font-size: .98rem;
+}
+
+.ingredients .photo {
+    grid-area: 1 / 2;
+    align-self: center;
+    width: 6.75rem;
+    margin-left: 1.2rem;
+    border-radius: .6rem;
+}
+
+.ingredients p + .photo {
+    grid-row: 1 / 3;
+}
+
+@container (max-width: 38rem) {
+    .ingredients .photo {
+        width: 5.35rem;
+        margin-left: .85rem;
+    }
+}
+
+.ingredients :is(h3, ul) {
+    grid-column: 1 / -1;
+}
+
+.ingredients h3 {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    margin: 1.1rem 0 .35rem;
+    font-size: 1.35rem;
+}
+
+.ingredients h3::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+}
+
+.ingredients ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    column-gap: 2rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.ingredients ul:not(h3 + ul) {
+    margin-top: 1.2rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--line);
+}
+
+.ingredients li:where(:not(:has(label))), .ingredients label {
+    padding-block: .52rem;
+}
+
+.ingredients label {
+    display: block;
+    padding-left: 1.95rem;
+    position: relative;
+    cursor: pointer;
+}
+
+.ingredients input {
+    position: absolute;
+    top: .77rem;
+    left: 0;
+    margin: 0;
+    width: 1.15rem;
+    height: 1.15rem;
+    cursor: pointer;
+}
+
+.ingredients label:has(:checked) {
+    text-decoration: line-through;
+    opacity: .65;
+}
+
+.recipe article {
+    border-top: 1px solid var(--line);
+    padding-top: 1.6rem;
+}
+
+.recipe article h2 {
+    display: flow-root;
+}
+
+/* All methods remain readable until the guide reader enables the tabs. */
+@media screen {
+    [data-recipe-methods]:has([role="tablist"]:not([hidden])) {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+    }
+
+    [data-recipe-methods] [role="tablist"]:not([hidden]) {
+        display: grid;
+        grid-template-columns: 1fr 1.35fr 1fr;
+        gap: .3rem;
+        padding: .4rem;
+        border-bottom: 1px solid var(--line);
+    }
+
+    [data-recipe-methods] [role="tab"] {
+        min-height: 44px;
+        padding: .55rem .2rem;
+        border: 1px solid transparent;
+        background: transparent;
+        font: clamp(1rem, 3cqi, 1.2rem)/1.25 BRLNSR, sans-serif;
+    }
+
+    [data-recipe-methods] [role="tab"]:hover {
+        border-color: var(--accent);
+    }
+
+    [data-recipe-methods] [aria-selected="true"] {
+        background: var(--accent);
+        color: var(--paper);
+    }
+
+    [data-recipe-methods] [role="tabpanel"] {
+        padding: clamp(1rem, 3cqi, 1.5rem);
+        border-radius: 0 0 1rem 1rem;
+    }
+
+    [data-recipe-methods] [role="tabpanel"] h3 {
+        margin-top: 0;
+    }
+
+    [data-recipe-methods] [role="tabpanel"] > :last-child {
+        margin-bottom: 0;
+    }
+}
+
+@media print {
+    [data-recipe-methods] [role="tablist"] {
+        display: none;
+    }
+
+    [data-recipe-methods] [role="tabpanel"][hidden] {
+        display: block;
+    }
+}
+
+@media screen and (min-width: 761px) {
+    .recipe .prep-step {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) min(38%, 20rem);
+        align-items: center;
+        gap: clamp(1rem, 2vw, 2rem);
+        margin-top: 1rem;
+    }
+
+    .prep-step p:first-child {
+        margin-top: 0;
+    }
+
+    .prep-step p:last-child {
+        margin-bottom: 0;
+    }
+}
+
+.prep-step dl, .prep-step dd {
+    margin: 0;
+}
+
+.prep-step dt {
+    margin-bottom: .5rem;
+    font: 1.5rem/1.2 BRLNSR, sans-serif;
+    color: var(--ink);
+}
+
+.prep-step dd + dt {
+    margin-top: 1rem;
+}
+
+@media screen and (max-width: 760px) {
+    .prep-step:has(> dl) {
+        margin-top: 1rem;
+    }
+
+    .prep-step dl + .photo {
+        width: min(85%, 20rem);
+        margin: 1rem auto 0;
+    }
+}
+
+.references {
+    --flag: var(--guide-flag);
+    margin-top: 2.5rem;
+    padding: 1.35rem clamp(1rem, 2vw, 1.75rem);
+    background: color-mix(in srgb, var(--flag) 5%, var(--paper));
+    border-left: 4px solid var(--flag);
+    border-radius: .5rem;
+    font-size: .96rem;
+    line-height: 1.6;
+}
+
+.references h2 {
+    font-family: 'Noto Canada Emoji', BRLNSR, sans-serif;
+    font-size: 1.5rem;
+    color: var(--ink);
+}
+
+.references ul {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+}
+
+.references li + li {
+    padding-top: .85rem;
+    margin-top: .85rem;
+    border-top: 1px solid color-mix(in srgb, var(--flag) 18%, transparent);
+}
+
+.references a {
+    display: block;
+    width: fit-content;
+    margin-top: .3rem;
+    color: var(--guide-reference);
+    font-weight: 600;
+}
+
+.references a[target="_blank"]::after {
+    content: ' ↗';
+}
+
+@media print {
+    .recipe {
+        container-type: normal;
+    }
+
+    .ingredients {
+        display: block;
+        background: none;
+        padding: .7rem;
+        margin-bottom: 1rem;
+        font-size: inherit;
+    }
+
+    .ingredients ul {
+        display: block;
+        columns: 2;
+    }
+
+    .ingredients li {
+        padding: .2rem 0;
+    }
+
+    .ingredients label, .ingredients label:has(:checked) {
+        margin: 0;
+        padding: 0;
+        opacity: 1;
+        text-decoration: none;
+    }
+
+    .recipe article {
+        border: 0;
+        padding: 0;
+    }
+
+    .references a {
+        color: var(--ink);
+    }
+
+    .references {
+        break-inside: avoid;
+    }
+}

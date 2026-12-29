@@ -1,0 +1,30 @@
+{
+  "filename": "ribs-with-carrots.jpg",
+  "preview_filename": "previews/preview-ribs-with-carrots.webp",
+  "title": "Pork Ribs with Carrots",
+  "description": "The carrots add a little sweetness to the ribs.",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 9710252
+    },
+    "image": {
+      "width": 8160,
+      "height": 6144
+    },
+    "capture": {
+      "date_taken": "2026-12-08T18:47:47-05:00",
+      "camera": "Google Pixel 10 Pro XL",
+      "f_stop": 1.68,
+      "exposure_time_seconds": 0.024987,
+      "iso_speed": 857,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 6.9,
+      "max_aperture_apex": 1.5,
+      "metering_mode": "Center-weighted",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 24.0
+    }
+  }
+}

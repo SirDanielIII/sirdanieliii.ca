@@ -7,7 +7,6 @@ import Header from './shared/layout/Header';
 import Footer from './shared/layout/Footer';
 import HomePage from './pages/home/HomePage';
 import NotFoundPage from './pages/not-found/NotFoundPage';
-import profileImage from './assets/images/profile.webp';
 import TestPage from './pages/test/TestPage';
 import CookieNotice from './shared/feedback/CookieNotice';
 import ScrollRestoration from './shared/navigation/ScrollRestoration';
@@ -42,9 +41,8 @@ const App: React.FC<{guides?: React.ReactNode}> = ({guides}) => {
     return (
         <ThemeProvider theme={currentTheme}>
             <GlobalStyles/>
-            <ScrollRestoration/>
             <AppWrapper className="site-shell">
-                <Header toggleTheme={toggleTheme} profileImage={profileImage}/>
+                <Header toggleTheme={toggleTheme}/>
 
                 <Suspense fallback={<RouteLoading role="status">Loading page…</RouteLoading>}>
                     <Routes>
@@ -59,6 +57,8 @@ const App: React.FC<{guides?: React.ReactNode}> = ({guides}) => {
                 </Suspense>
                 {!inGuides && <Footer/>}
             </AppWrapper>
+            {/* Guide layout effects attach the article before we measure its scroll position. */}
+            <ScrollRestoration/>
             {showCookieNotice && (
                 <CookieNotice onDismiss={() => {
                     setShowCookieNotice(false);

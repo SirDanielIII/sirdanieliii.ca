@@ -1,0 +1,30 @@
+{
+  "filename": "serving-the-ribs.jpg",
+  "preview_filename": "previews/preview-serving-the-ribs.webp",
+  "title": "Serving the Ribs",
+  "description": "Let the ribs rest for 10 minutes before serving.",
+  "weighting": 0,
+  "metadata": {
+    "file": {
+      "type": "JPEG",
+      "size_bytes": 9383481
+    },
+    "image": {
+      "width": 6144,
+      "height": 8160
+    },
+    "capture": {
+      "date_taken": "2026-12-02T18:50:02-05:00",
+      "camera": "Google Pixel 10 Pro XL",
+      "f_stop": 1.68,
+      "exposure_time_seconds": 0.024987,
+      "iso_speed": 1095,
+      "exposure_bias_ev": 0.0,
+      "focal_length_mm": 6.9,
+      "max_aperture_apex": 1.5,
+      "metering_mode": "Other",
+      "flash_mode": "No flash",
+      "focal_length_35mm": 24.0
+    }
+  }
+}

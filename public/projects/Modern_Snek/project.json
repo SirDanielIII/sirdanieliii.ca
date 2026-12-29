@@ -14,7 +14,7 @@
   "window": {
     "embed": "embed/index.html",
     "paragraphs": [
-      "Each fruit earns you a point & adds one square to your tail. On the default grid, you’ve got 20 seconds to reach the next fruit. The game ends if time runs out, you hit a wall or you run into yourself."
+      "Each fruit earns you a point & adds one square to your tail. On the default grid, you've got 20 seconds to reach the next fruit. The game ends if time runs out, you hit a wall or you run into yourself."
     ],
     "controls": {
       "Turn up": "W or ↑",

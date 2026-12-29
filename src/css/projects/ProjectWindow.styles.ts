@@ -122,6 +122,11 @@ export const ProjectDialog = styled.dialog<{ $palette: CardPalette }>`
         border: 0;
         border-top: 1px solid var(--edge);
     }
+    /* Reserve up to the usual player height without sizing the row to expanded controls. */
+    &[data-player='true'] .grouped-sidebar {
+        contain: size;
+        min-height: min(50rem, calc(94dvh - 8px));
+    }
     .game-controls {
         border-top: 2px solid var(--edge);
         padding-top: 0.9rem;
@@ -131,6 +136,14 @@ export const ProjectDialog = styled.dialog<{ $palette: CardPalette }>`
         color: var(--violet);
         margin-bottom: 0.65rem;
     }
+    .game-controls summary {
+        padding: 0.75rem 0;
+        cursor: pointer;
+        color: ${({$palette}) => $palette.accent};
+        font: 1.05rem/1.25 ${({theme}) => theme.fonts.demi};
+    }
+    .game-controls details dl { padding-bottom: 0.9rem; }
+    .game-controls details dd { flex-shrink: 0; max-width: 50%; }
     .game-controls dl {
         display: grid;
         gap: 0.45rem;
@@ -201,6 +214,7 @@ export const ProjectDialog = styled.dialog<{ $palette: CardPalette }>`
 
     @media (width < 40rem), (width < 60rem) and (orientation: portrait) {
         &[open][data-player='true'] { grid-template-columns: minmax(0, 1fr); width: 96vw; }
+        &[data-player='true'] .grouped-sidebar { contain: none; min-height: auto; }
         .player { border-right: none; border-bottom: 3px solid var(--edge); }
         aside { max-height: none; }
     }

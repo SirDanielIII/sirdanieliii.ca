@@ -1,0 +1,1475 @@
+@media screen {
+    .disclosures p a code {
+        color: inherit;
+    }
+}
+
+.disclosures pre {
+    line-height: 1.55;
+}
+
+.disclosures .ai-tree {
+    white-space: pre;
+    line-height: 1.4;
+}
+
+.ai-tree strong {
+    color: var(--cyan);
+}
+
+.comparison {
+    line-height: 1.45;
+}
+
+.comparison th {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+@media (max-width: 540px) {
+    .disclosures table {
+        font-size: .86rem;
+        table-layout: fixed;
+    }
+
+    .disclosures :is(th, td) {
+        padding-inline: .2rem;
+    }
+
+    .disclosures pre {
+        font-size: .83rem;
+    }
+
+    .disclosures .ai-tree {
+        font-size: clamp(.69rem, 3.45vw, .83rem);
+        padding: .7rem;
+    }
+}
+
+/* Carry each icon's accent from the infrastructure diagram into its detail panel.
+   Native services sit around cyan, MCP servers around violet and pink. */
+.ai-web-search {
+    --service: var(--cyan);
+}
+
+.ai-voice {
+    --service: var(--guide-voice);
+}
+
+.ai-pdfs {
+    --service: var(--guide-pdf);
+}
+
+.ai-downloads {
+    --service: var(--guide-download);
+}
+
+.ai-projects {
+    --service: var(--guide-projects);
+}
+
+.ai-memories {
+    --service: var(--guide-memory);
+}
+
+.ai-playwright {
+    --service: var(--guide-playwright);
+}
+
+.ai-latex {
+    --service: var(--guide-latex);
+}
+
+.ai-blender {
+    --service: var(--guide-blender);
+}
+
+.ai-context7 {
+    --service: var(--pink);
+}
+
+.ai-github {
+    --service: var(--violet);
+}
+
+.ai-features {
+    container-type: inline-size;
+    margin: 1.5rem 0;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.ai-feature-columns {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr 1fr;
+    grid-auto-flow: dense;
+    gap: .65rem 3cqi;
+}
+
+.ai-service-group {
+    display: contents;
+    --column: 1;
+    --branch: var(--cyan);
+    --wire: color-mix(in srgb, var(--branch) 70%, var(--paper));
+}
+
+.ai-service-group + .ai-service-group {
+    --column: 3;
+    --branch: var(--violet);
+}
+
+.ai-features h4 {
+    grid-column: var(--column);
+    margin: 0 0 .35rem;
+    color: var(--branch);
+    font: 1.35rem/1.3 BRLNSR, sans-serif;
+}
+
+.ai-features label {
+    grid-column: var(--column);
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    min-height: 3.5rem;
+    padding: .6rem .75rem;
+    background: var(--guide-service);
+    border: 1px solid var(--line);
+    border-radius: .6rem;
+    color: var(--ink);
+    font-size: .96rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ai-features small {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 450;
+}
+
+.ai-features svg {
+    width: 1.35rem;
+    flex: none;
+    stroke: var(--service);
+    stroke-width: 1.7;
+}
+
+.ai-features input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+}
+
+.ai-features label:has(:focus-visible) {
+    outline: 3px solid var(--service);
+    outline-offset: 3px;
+}
+
+.ai-features label:hover {
+    border-color: var(--service);
+}
+
+.ai-features label:has(:checked) {
+    border-color: var(--service);
+    background: color-mix(in srgb, var(--service) 13%, var(--paper));
+    box-shadow: inset 3px 0 var(--service);
+}
+
+.ai-service-info {
+    grid-column: 2;
+    grid-row: 2 / span 6;
+    align-self: center;
+    padding: clamp(1rem, 2.2cqi, 1.8rem);
+    background: color-mix(in srgb, var(--service) 6%, var(--paper));
+    border: 1px solid var(--service);
+    border-radius: .85rem;
+}
+
+.ai-service-info strong {
+    color: var(--service);
+    display: flex;
+    gap: .75rem;
+    align-items: center;
+    font: 1.55rem/1.2 BRLNSR, sans-serif;
+}
+
+.ai-service-info svg {
+    width: 2rem;
+}
+
+.ai-service-info p {
+    margin: .75rem 0 0;
+}
+
+.ai-service-info p code {
+    color: var(--service);
+}
+
+.ai-service-info b {
+    display: block;
+    margin-top: 1.1rem;
+    padding-top: 1rem;
+    border-top: 1px solid color-mix(in srgb, var(--service) 30%, var(--paper));
+    color: var(--service);
+}
+
+@media screen {
+    .ai-features label:not(:has(:checked)) + .ai-service-info {
+        display: none;
+    }
+}
+
+@container (width > 55rem) {
+    /* Join the two columns of controls to the selected service in the middle. */
+    .ai-features label::after {
+        content: "";
+        position: absolute;
+        left: 100%;
+        top: 50%;
+        width: calc(1.5cqi + 1px);
+        border-top: 1px solid var(--wire);
+    }
+
+    .ai-features label:not(:last-of-type)::after {
+        box-sizing: border-box;
+        height: calc(100% + .65rem + 2px);
+        border-right: 1px solid var(--wire);
+    }
+
+    .ai-service-group + .ai-service-group label::after {
+        left: auto;
+        right: 100%;
+        transform: scaleX(-1);
+    }
+
+    .ai-features label:has(:checked)::after {
+        border-top: 2px solid var(--service);
+    }
+
+    .ai-service-group::after {
+        content: "";
+        grid-column: 2;
+        grid-row: 2 / span 6;
+        place-self: center start;
+        width: 1.5cqi;
+        margin-left: -1.5cqi;
+        border-top: 1px solid var(--wire);
+    }
+
+    .ai-service-group + .ai-service-group::after {
+        justify-self: end;
+        margin-right: -1.5cqi;
+    }
+}
+
+@container (max-width: 55rem) {
+    .ai-feature-columns {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: .4rem;
+    }
+
+    .ai-service-group + .ai-service-group {
+        --column: 2;
+    }
+
+    .ai-service-info {
+        grid-column: 1 / -1;
+        grid-row: 8;
+        margin-top: .45rem;
+    }
+
+    .ai-features h4 {
+        font-size: 1.15rem;
+    }
+
+    .ai-features label {
+        min-height: 2.85rem;
+        padding: .4rem;
+        gap: .45rem;
+        font-size: .88rem;
+    }
+
+    .ai-features label svg {
+        width: 1.05rem;
+    }
+}
+
+@container (max-width: 30rem) {
+    .ai-features label {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0 .45rem;
+        line-height: 1.25;
+    }
+
+    .ai-features label svg {
+        grid-row: 1 / span 2;
+    }
+
+    .ai-features small {
+        grid-column: 2;
+        margin: 0;
+        font-size: .74rem;
+    }
+}
+
+@media print {
+    .ai-feature-columns {
+        display: block;
+    }
+
+    .ai-features label {
+        display: none;
+    }
+
+    .ai-service-info {
+        margin-block: 1rem;
+        break-inside: avoid;
+    }
+}
+
+/* Docker Compose startup order */
+.ai-boot ol {
+    list-style: none;
+    counter-reset: boot;
+    break-inside: avoid;
+    padding: 0;
+    margin: 1.5rem var(--gutter);
+}
+
+.ai-boot .ai-local-tools {
+    --wire: var(--cyan);
+}
+
+.ai-boot .ai-sandbox {
+    --wire: var(--violet);
+}
+
+.ai-boot li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2rem 1.55rem minmax(10.5rem, 23%) 1fr;
+    align-items: center;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    counter-increment: boot;
+}
+
+.ai-boot li::before {
+    content: counter(boot);
+    display: grid;
+    align-self: start;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    color: var(--wire);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--wire) 13%, var(--canvas));
+    font: 1.08rem BRLNSD, sans-serif;
+}
+
+.ai-boot li:not(:last-child) {
+    padding-bottom: 1rem;
+}
+
+.ai-boot li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 2rem;
+    bottom: 0;
+    left: calc(1rem - 1px);
+    border-left: 2px solid var(--edge);
+}
+
+.ai-boot li svg {
+    width: 100%;
+    color: var(--wire);
+}
+
+.ai-boot li strong {
+    font: 1.18rem BRLNSR, sans-serif;
+    color: var(--wire);
+}
+
+.ai-boot li span {
+    font-size: .95rem;
+}
+
+@container (max-width: 44rem) {
+    .ai-boot li {
+        grid-template-columns: 2rem 1.25rem 1fr;
+        gap: .25rem .6rem;
+    }
+
+    .ai-boot li::before {
+        grid-row: 1 / 3;
+    }
+
+    .ai-boot li span {
+        grid-column: 2 / 4;
+        font-size: .88rem;
+    }
+}
+
+.ai-http :is(th, td) {
+    text-align: left;
+}
+
+.ai-http td code {
+    font-size: .9em;
+}
+
+.ai-http th:first-child {
+    width: 16%;
+}
+
+.ai-http :nth-child(2):nth-last-child(2) {
+    width: 42%;
+}
+
+@media (max-width: 540px) {
+    .ai-http th:first-child {
+        width: 24%;
+    }
+
+    .ai-http :nth-child(2):nth-last-child(2) {
+        width: 38%;
+    }
+
+    .ai-http code {
+        font-size: .83em;
+    }
+}
+
+/* Keep the same network topology in the article and in the expanded view. */
+.ai-map {
+    margin: 1.75rem 0;
+    container: infrastructure / inline-size;
+    font-size: 1rem;
+    line-height: 1.45;
+}
+
+.ai-flow {
+    --green: var(--guide-flow-green);
+    --blue: var(--guide-flow-blue);
+    --teal: var(--guide-flow-teal);
+    --canvas: var(--guide-flow-canvas);
+    --surface: var(--guide-flow-surface);
+    --edge: var(--guide-flow-edge);
+    --tip-gap: clamp(6px, .65cqi + 2px, 9px);
+    --inset: clamp(.55rem, 2.2cqi, 1.65rem);
+    padding: var(--inset);
+    border-radius: 1rem;
+    border: 1px solid var(--line);
+    background: var(--canvas);
+}
+
+.ai-network {
+    padding: .5rem 0 1.35rem;
+    text-align: center;
+    font-size: clamp(.86rem, 1.8cqi, 1rem);
+}
+
+.ai-network svg, .disclosures summary svg, .ai-boot li svg {
+    flex: none;
+}
+
+.ai-network strong {
+    font: 1.35rem/1.25 BRLNSR, sans-serif;
+    color: var(--ink);
+}
+
+/* The first two paths share LibreChat. The gaps hold the service arrows. */
+.ai-lanes {
+    display: grid;
+    grid-template-columns: 22% 22% 6% 22% 6% 22%;
+}
+
+.ai-lanes > .ai-api {
+    grid-column: 4;
+}
+
+.ai-lanes > div.ai-status {
+    grid-column: 6;
+}
+
+/* Each HTTPS path keeps its colour through Apache2 to the service it reaches. */
+.ai-chat {
+    --wire: var(--pink);
+}
+
+.ai-api, .ai-auto, .ai-split {
+    --wire: var(--gold);
+}
+
+.ai-status {
+    --wire: var(--teal);
+}
+
+.ai-pc {
+    --wire: var(--green);
+}
+
+.ai-nas {
+    --wire: var(--blue);
+}
+
+.ai-clients {
+    padding-inline: var(--inset);
+    align-items: end;
+    font-weight: 600;
+}
+
+.ai-clients > div {
+    color: var(--wire);
+}
+
+.ai-clients svg {
+    display: block;
+    width: 2.35rem;
+    margin: 0 auto .25rem;
+}
+
+.ai-clients .ai-wire {
+    margin-block: .5rem var(--tip-gap);
+    height: 1.6rem;
+}
+
+.ai-host {
+    padding-inline: var(--inset);
+}
+
+.ai-edge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    color: var(--cyan);
+    padding: .85rem var(--inset);
+    margin-inline: calc(-1 * var(--inset));
+    border-radius: .85rem;
+    background: var(--surface);
+    border: 1px solid var(--edge);
+}
+
+.ai-edge svg {
+    width: 1.8rem;
+}
+
+.ai-edge strong {
+    color: inherit;
+}
+
+.ai-edge span {
+    color: var(--ink);
+    font-size: .9em;
+}
+
+/* Connections are bidirectional except for the status site's health query. */
+.ai-wire {
+    position: relative;
+    display: grid;
+    grid-template-columns: 100%;
+    place-items: center;
+    width: 2px;
+    margin-inline: auto;
+    background: var(--wire);
+}
+
+/* The rotated corner extends 2px past the line, hiding its square end. */
+.ai-wire::before, .ai-wire::after, .ai-call::before, .ai-call::after,
+.ai-split::before, .ai-arm::after {
+    content: "";
+    position: absolute;
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    border: solid var(--wire);
+    border-width: 0 2px 2px 0;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%) rotate(45deg);
+}
+
+.ai-wire::before, .ai-split::before {
+    top: 0;
+    bottom: auto;
+    transform: translateX(-50%) rotate(-135deg);
+}
+
+.ai-routes {
+    padding-block: var(--tip-gap);
+}
+
+.ai-routes .ai-wire {
+    height: 3.6rem;
+}
+
+.ai-routes code {
+    position: relative;
+    background: var(--canvas);
+    padding: .1rem 0;
+    white-space: nowrap;
+    color: var(--wire);
+    font-weight: 650;
+}
+
+.ai-apps > div, .ai-models > div {
+    display: grid;
+    align-content: center;
+    gap: .15rem;
+    padding: .65rem .2rem;
+    background: color-mix(in srgb, var(--wire) 6%, var(--canvas));
+    border: 1px solid var(--wire);
+    border-radius: .6rem;
+}
+
+.ai-apps strong, .ai-models strong {
+    color: var(--wire);
+}
+
+.ai-apps > div.ai-chat {
+    grid-column: span 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(.25rem, 1cqi, .75rem);
+    padding: clamp(.25rem, 1cqi, .75rem);
+}
+
+.ai-apps > .ai-chat > strong {
+    grid-column: 1 / -1;
+}
+
+.ai-entry {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    place-items: center;
+    gap: .2rem;
+    padding: .5rem .1rem;
+    border: 1px solid color-mix(in srgb, var(--wire) 45%, transparent);
+    border-radius: .4rem;
+    background: color-mix(in srgb, var(--wire) 5%, transparent);
+}
+
+.ai-apps svg {
+    color: var(--wire);
+    width: clamp(1.25rem, 3.6cqi, 1.8rem);
+    justify-self: center;
+    margin-bottom: .2rem;
+}
+
+.ai-apps .ai-entry strong {
+    font-size: clamp(.75rem, 2.4cqi, 1.1rem);
+}
+
+.ai-entry span {
+    font-size: clamp(.68rem, 2.1cqi, .9rem);
+}
+
+.ai-call {
+    position: relative;
+    align-self: center;
+    margin-inline: var(--tip-gap);
+    border-top: 2px solid var(--wire);
+}
+
+.ai-call::before, .ai-call::after {
+    bottom: auto;
+    top: -1px;
+}
+
+.ai-call::before {
+    left: 0;
+    transform: translateY(-50%) rotate(135deg);
+}
+
+.ai-call::after {
+    left: auto;
+    right: 0;
+    transform: translateY(-50%) rotate(-45deg);
+}
+
+.ai-call.ai-status::after {
+    content: none;
+}
+
+/* The tool column stays directly under LibreChat. Routes and machines share the rest. */
+.ai-lower {
+    display: grid;
+    grid-template-columns: 44% 53%;
+    justify-content: space-between;
+    margin-inline: var(--inset);
+}
+
+.ai-lower > .ai-wire, .ai-lower > .ai-split, .ai-connections {
+    margin-block: var(--tip-gap);
+}
+
+.ai-tools {
+    grid-row: 2 / span 3;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 1.7fr 1fr auto;
+    container-type: inline-size;
+    gap: .5rem;
+    padding: .7rem;
+    background: var(--surface);
+    border: 1px solid var(--edge);
+    border-radius: .7rem;
+}
+
+.ai-tools .ai-category {
+    --tone: var(--cyan);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    padding: .45rem .1rem;
+    border-radius: .6rem;
+    border: 1px solid color-mix(in srgb, var(--tone) 38%, var(--edge));
+    background: color-mix(in srgb, var(--tone) 5%, var(--canvas));
+    color: var(--tone);
+}
+
+.ai-tools .ai-mcp {
+    --tone: var(--violet);
+}
+
+.ai-tools .ai-skills {
+    --tone: var(--gold);
+    grid-column: 1 / -1;
+    flex-direction: row;
+    gap: .75rem;
+}
+
+.ai-tools button.ai-category:is(:hover, :focus-visible) {
+    border-color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 12%, var(--canvas));
+}
+
+.ai-category svg {
+    width: 1.625rem;
+}
+
+.ai-category strong {
+    display: block;
+    font-size: clamp(.94rem, 6.6cqi, 1.1rem);
+    color: inherit;
+}
+
+.ai-category small {
+    display: block;
+    margin-top: .25rem;
+    color: var(--text);
+    font: .75rem/1.3 system-ui, sans-serif;
+}
+
+.ai-tools .ai-explore {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    min-height: 44px;
+    padding: .45rem .15rem;
+    background: color-mix(in srgb, var(--pink) 11%, var(--canvas));
+    color: var(--pink);
+    border: 1px solid color-mix(in srgb, var(--pink) 70%, var(--canvas));
+    border-radius: .6rem;
+    font: 650 clamp(.8rem, 6cqi, 1rem)/1.25 system-ui, sans-serif;
+    text-decoration: none;
+}
+
+.ai-explore svg {
+    display: block;
+    width: 1.1em;
+    height: 1.1em;
+    flex: none;
+}
+
+.ai-tools .ai-explore:is(:hover, :focus-visible) {
+    background: var(--pink);
+    color: var(--canvas);
+}
+
+/* Align the icons even when the MCP label wraps in the article column. */
+@container infrastructure (46rem < width <= 57rem) {
+    .ai-tools .ai-category:not(.ai-skills) {
+        display: grid;
+        grid-template-rows: 1fr 1fr;
+        justify-items: center;
+        align-items: start;
+    }
+
+    .ai-services svg, .ai-mcp svg {
+        align-self: end;
+    }
+}
+
+@container (max-width: 13rem) {
+    .ai-category svg {
+        width: 1.25rem;
+    }
+
+    .ai-category small, .ai-explore svg {
+        display: none;
+    }
+}
+
+@container infrastructure (max-width: 46rem) {
+    .ai-tools {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: repeat(3, 1fr) auto;
+        padding: .35rem;
+        gap: .35rem;
+    }
+
+    .ai-tools .ai-category {
+        flex-direction: row;
+        gap: .4rem;
+        padding-block: .25rem;
+    }
+}
+
+@container (max-width: 9.25rem) {
+    .ai-tools .ai-category {
+        flex-direction: column;
+        gap: .15rem;
+    }
+
+    .ai-category strong {
+        font-size: .85rem;
+    }
+
+    .ai-category svg {
+        width: 1.1rem;
+    }
+}
+
+/* The dialog is shared by the guide and the full-size architecture diagram. */
+html:has(.ai-tools-dialog[open]) {
+    overflow: hidden;
+}
+
+.ai-tools-dialog {
+    --pad: clamp(.8rem, 2.5vw, 1.75rem);
+    width: min(72rem, 96vw);
+    max-width: none;
+    height: 95dvh;
+    max-height: 95dvh;
+    overflow-y: auto;
+    padding: 0 var(--pad) var(--pad);
+    background: var(--paper);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    overscroll-behavior: contain;
+    /* Keep panels centered and the same width when a Skill introduces scrolling. */
+    scrollbar-gutter: stable both-edges;
+    scroll-padding-top: calc(var(--pad) + 4rem);
+}
+
+.ai-tools-dialog::backdrop {
+    background: var(--guide-backdrop);
+}
+
+.ai-tools-dialog form {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: var(--pad) 0 .7rem;
+    gap: .75rem;
+    background: var(--paper);
+}
+
+.ai-tools-dialog form strong {
+    font: clamp(1.3rem, 3vw, 1.85rem)/1.2 BRLNSR, sans-serif;
+}
+
+.ai-tools-dialog form button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    padding: 0;
+}
+
+.ai-tools-dialog .lc-setup {
+    margin: .25rem 0 0;
+}
+
+.ai-tools-dialog .lc-group:focus {
+    outline: 2px solid var(--tone);
+    outline-offset: 2px;
+}
+
+@media (max-height: 64rem) {
+    .ai-tools-dialog {
+        --pad: 1rem;
+    }
+
+    .ai-tools-dialog .lc-group {
+        --inset: .75rem;
+    }
+
+    .ai-tools-dialog .lc-menu {
+        gap: .5rem;
+    }
+
+    .ai-tools-dialog .lc-list {
+        gap: .3rem;
+    }
+
+    .ai-tools-dialog .lc-list button, .ai-tools-dialog .lc-skills summary {
+        min-height: 44px;
+        padding-block: .4rem;
+    }
+
+    .ai-tools-dialog .lc-skills {
+        margin-top: .75rem;
+    }
+
+    .ai-tools-dialog .lc-skills > p {
+        margin: .5rem 0;
+    }
+
+    .ai-tools-dialog .lc-skills details + details {
+        margin-top: .3rem;
+    }
+}
+
+@media print {
+    .ai-tools .ai-explore {
+        display: none;
+    }
+}
+
+/* The centre of LiteLLM sits at 61%, 14 points into the routing column. */
+.ai-lower > .ai-split {
+    --stem: calc(100% * 14 / 53);
+}
+
+.ai-split {
+    --stem: 50%;
+    position: relative;
+    height: 3.25rem;
+}
+
+.ai-split::before {
+    left: var(--stem);
+}
+
+.ai-split::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc(var(--stem) - 1px);
+    width: 2px;
+    height: calc(50% + 1px);
+    background: var(--wire);
+}
+
+.ai-split .ai-wire {
+    position: absolute;
+    inset: 50% 0 0;
+}
+
+.ai-split .ai-wire::before {
+    content: none;
+}
+
+.ai-arm {
+    position: absolute;
+    box-sizing: border-box;
+    inset: 50% auto 0 50%;
+    width: calc(35% + 1px);
+    border-top: 2px solid var(--wire);
+    border-right: 2px solid var(--wire);
+    border-top-right-radius: .6rem;
+}
+
+.ai-arm::after {
+    left: calc(100% + 1px);
+}
+
+.ai-left {
+    transform: scaleX(-1);
+    transform-origin: left;
+}
+
+.ai-models {
+    display: grid;
+    grid-template-columns: repeat(3, 30%);
+    justify-content: space-between;
+}
+
+.ai-models span {
+    color: var(--guide-flow-muted);
+    font-size: max(.72rem, .88em);
+    font-weight: 500;
+}
+
+/* Paired arrows land at 15% and 33%, then 67% and 85%, flanking each machine's centre. */
+.ai-connections {
+    display: grid;
+    grid-template-columns: 30% 40% 30%;
+}
+
+.ai-connections > .ai-nas {
+    grid-column: 3;
+}
+
+.ai-connections .ai-split {
+    grid-area: 1 / 2;
+    height: auto;
+    min-height: 3.75rem;
+}
+
+.ai-connections .ai-arm {
+    width: calc(100% * 17 / 40 + 1px);
+}
+
+.ai-connections .ai-arm.ai-pc {
+    border-style: dotted dotted none none;
+}
+
+.ai-machines {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4%;
+}
+
+.ai-machines > div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(.65rem, 1.6cqi, 1.25rem);
+    min-height: 5.375rem;
+    padding: .6rem .2rem;
+    border: 1px solid color-mix(in srgb, var(--wire) 65%, var(--canvas));
+    border-radius: .7rem;
+    color: var(--wire);
+}
+
+.ai-machines svg {
+    height: clamp(2rem, 4.25cqi, 2.6rem);
+}
+
+.ai-machines strong {
+    color: inherit;
+    font-size: clamp(.87rem, 3cqi, 1.35rem);
+}
+
+.ai-flow details p {
+    margin: .9rem var(--gutter);
+}
+
+.ai-flow details dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    margin: 0 var(--gutter) .5rem;
+}
+
+.ai-flow details dt, .ai-flow details dd {
+    margin: 0;
+    padding-block: .6rem;
+    border-top: 1px solid var(--line);
+}
+
+.ai-flow details dt {
+    padding-right: var(--gutter);
+    color: var(--violet);
+    font-weight: 600;
+}
+
+.ai-flow details code {
+    font-size: .92em;
+}
+
+.ai-map figcaption {
+    color: var(--muted);
+    margin-top: .8rem;
+}
+
+@container (max-width: 45rem) {
+    .ai-flow {
+        font-size: .92rem;
+    }
+
+    .ai-machines > div {
+        flex-direction: column;
+        gap: .3rem;
+        min-height: auto;
+    }
+
+    .ai-machines svg {
+        height: clamp(1.6rem, 7cqi, 2.2rem);
+    }
+
+    .ai-edge strong, .ai-apps strong, .ai-models strong {
+        font-size: 1.15rem;
+    }
+
+    .ai-edge {
+        gap: .35rem;
+    }
+
+    .ai-flow details dl {
+        grid-template-columns: 1fr;
+    }
+
+    .ai-flow details dt {
+        padding-bottom: .15rem;
+    }
+
+    .ai-flow details dd {
+        padding-top: 0;
+        border: 0;
+    }
+}
+
+@container (max-width: 36rem) {
+    .ai-edge svg {
+        width: 1.45rem;
+    }
+
+    .ai-lower {
+        grid-template-columns: 30% 66%;
+    }
+
+    .ai-lower > .ai-split {
+        --stem: calc(100% * 27 / 66);
+    }
+
+    .ai-clients {
+        font-size: clamp(.7rem, 3.2cqi, .86rem);
+    }
+
+    .ai-routes code {
+        font-size: clamp(.63rem, 2.9cqi, .86rem);
+    }
+
+    .ai-network .ai-extra {
+        display: none;
+    }
+
+    .ai-apps > div {
+        padding: .55rem .25rem;
+    }
+
+    .ai-models > div {
+        padding: .55rem .05rem;
+    }
+
+    .ai-apps strong {
+        font-size: clamp(.78rem, 4.1cqi, 1.1rem);
+    }
+
+    .ai-apps > div > span {
+        font-size: clamp(.68rem, 3.3cqi, .87rem);
+    }
+
+    .ai-call::before, .ai-call::after {
+        width: 7px;
+        height: 7px;
+    }
+
+    .ai-call {
+        margin-inline: 3px;
+    }
+
+    .ai-models strong {
+        font-size: clamp(.68rem, 3.6cqi, 1.1rem);
+    }
+
+    .ai-network {
+        padding-block: .35rem 1rem;
+    }
+}
+
+@container (max-width: 29rem) {
+    .ai-models span {
+        max-width: 8ch;
+        justify-self: center;
+    }
+}
+
+@container (max-width: 22rem) {
+    .ai-flow {
+        --inset: 2.2cqi;
+    }
+
+    .ai-network {
+        font-size: .79rem;
+    }
+
+    .ai-apps strong {
+        font-size: .78rem;
+    }
+}
+
+@media print {
+    .ai-network {
+        break-inside: avoid;
+        print-color-adjust: exact;
+    }
+}
+
+/* Shared LibreChat panels in the article, standalone setup and overview dialog. */
+.lc-setup {
+    container-type: inline-size;
+    margin-block: .9rem 2rem;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.lc-columns:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.lc-group {
+    --tone: var(--cyan);
+    --surface: var(--guide-service);
+    --inset: clamp(.7rem, 2cqi, 1.1rem);
+    border-radius: .85rem;
+    border: 1px solid color-mix(in srgb, var(--tone) 35%, var(--line));
+    background: color-mix(in srgb, var(--tone) 3%, var(--paper));
+    padding: var(--inset);
+}
+
+.lc-columns .lc-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.lc-columns .lc-group + .lc-group {
+    --tone: var(--violet);
+}
+
+.lc-group h4 {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin: 0;
+    color: var(--tone);
+    font: 1.35rem/1.25 BRLNSR, sans-serif;
+}
+
+.lc-group svg {
+    width: 1.2rem;
+    flex: none;
+    color: var(--tone);
+    stroke-width: 1.7;
+}
+
+.lc-group h4 svg {
+    width: 1.35rem;
+}
+
+.lc-group small {
+    margin-left: auto;
+    color: var(--muted);
+    font: 400 .83rem/1.35 system-ui, sans-serif;
+}
+
+/* Keep the list's space while reading, so opening a short entry never shrinks a panel. */
+.lc-menu, .lc-page {
+    grid-area: 1 / 1;
+}
+
+.lc-menu {
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+}
+
+.lc-menu[inert] {
+    visibility: hidden;
+}
+
+.lc-list {
+    flex: 1;
+    display: grid;
+    grid-auto-rows: 1fr;
+    gap: .45rem;
+}
+
+.lc-list button, .lc-group summary {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    min-height: 3rem;
+    padding: .6rem var(--inset);
+    background: var(--surface);
+    font-size: .96rem;
+    font-weight: 600;
+    text-align: left;
+    text-wrap: wrap;
+}
+
+.lc-list button span:last-child, .lc-group summary span {
+    margin-right: auto;
+}
+
+.lc-list button::after, .lc-group summary::after {
+    content: "";
+    width: .45rem;
+    height: .45rem;
+    flex: none;
+    margin-right: .15rem;
+    border-top: 2px solid;
+    border-right: 2px solid;
+    color: var(--muted);
+    transform: rotate(45deg);
+}
+
+.lc-group :is(summary, button):focus-visible {
+    outline: 2px solid var(--tone);
+    outline-offset: 2px;
+}
+
+.lc-group button:hover, .lc-group details[open] summary, .lc-group summary:hover {
+    color: var(--tone);
+    border-color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 8%, var(--surface));
+}
+
+.lc-page > button {
+    margin-bottom: 1rem;
+    font-size: .87rem;
+    padding-inline: clamp(.55rem, 1.5cqi, .85rem);
+    background: var(--surface);
+    font-weight: 600;
+    color: var(--tone);
+}
+
+.lc-page, .lc-skills details p {
+    font-size: .95rem;
+    line-height: 1.55;
+}
+
+.lc-page h4 {
+    margin-bottom: 1rem;
+}
+
+.lc-page b {
+    color: var(--tone);
+}
+
+.lc-page p {
+    margin: .2rem 0 0;
+}
+
+.lc-page p + b {
+    display: block;
+    margin-top: .8rem;
+}
+
+.lc-skills {
+    --tone: var(--gold);
+    margin-top: 1rem;
+}
+
+.lc-skills > p {
+    margin: .8rem 0 1rem;
+}
+
+.lc-skills details {
+    --edge: var(--line);
+    --corner: .6rem;
+}
+
+.lc-skills details + details {
+    margin-top: .45rem;
+}
+
+.lc-skills details:is([open], :hover) {
+    --edge: var(--tone);
+}
+
+.lc-skills details[open] summary::after {
+    color: var(--tone);
+    transform: rotate(135deg);
+}
+
+.lc-skills details p {
+    margin: 0;
+    padding: var(--inset);
+}
+
+.lc-skills summary svg {
+    width: 1.2rem;
+    color: var(--tone);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .lc-menu:not([inert]), .lc-page:not([hidden]) {
+        animation: lc-reveal .16s ease-out;
+    }
+
+    @keyframes lc-reveal {
+        from {
+            opacity: 0;
+            transform: translateY(3px);
+        }
+    }
+    .lc-group summary::after {
+        transition: transform .18s ease;
+    }
+}
+
+@container (max-width: 38rem) {
+    .lc-columns:not([hidden]) {
+        grid-template-columns: 1fr;
+    }
+
+    .lc-menu[inert] {
+        display: none;
+    }
+
+    .lc-group h4 {
+        font-size: 1.25rem;
+    }
+}
+
+@container (max-width: 27rem) {
+    .lc-list button, .lc-group summary {
+        gap: .5rem;
+        font-size: .9rem;
+    }
+
+    .lc-group small, .lc-page > button {
+        font-size: .76rem;
+    }
+}
+
+@media print {
+    .lc-columns:not([hidden]), .lc-columns .lc-group, .lc-page[hidden] {
+        display: block;
+    }
+
+    .lc-menu, .lc-page > button, .lc-group summary::after {
+        display: none;
+    }
+
+    .lc-group {
+        margin: 1rem 0;
+        padding: 0;
+        border: 0;
+    }
+
+    .lc-page, .lc-group details {
+        break-inside: avoid;
+        margin-bottom: 1rem;
+    }
+}

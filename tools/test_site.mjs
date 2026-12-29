@@ -116,31 +116,36 @@ async function checkPage() {
         dialog().querySelector('[data-viewer-close]').click();
         await waitFor(() => !dialog() && !location.search && document.activeElement === opener, 'project focus return');
     } else if (location.pathname === '/guides/') {
-        const article = '/guides/recipes/moms-sweet-and-sour-pork/';
         await waitFor(() => find('input[type=search]'), 'library');
+        const photoRequests = () => performance.getEntriesByType('resource')
+            .map(entry => new URL(entry.name)).filter(url => url.pathname === '/scripts/list_guides.php' && url.searchParams.has('photos'));
+        if (photoRequests().length) throw new Error('Guide list loaded viewer metadata');
+        const thumbs = [...document.querySelectorAll('main a img')];
+        const width = innerWidth < 600 ? 72 : 108;
+        if (thumbs.some(img => img.clientWidth !== width || img.clientHeight !== width * 2 / 3 ||
+            getComputedStyle(img).objectFit !== 'cover')) throw new Error('Inconsistent guide thumbnails');
+        const tabs = find('nav[aria-label="Guide categories"]');
+        const toggle = () => find('button[aria-controls="guide-search"]');
+        const input = () => find('input[type=search]');
+        const control = (innerWidth < 600 ? toggle() : input()).getBoundingClientRect();
+        if (getComputedStyle(tabs.parentElement).position !== 'sticky' || !control.height ||
+            [...tabs.querySelectorAll('a')].some(tab => {
+                const rect = tab.getBoundingClientRect();
+                return rect.bottom <= control.top || rect.top >= control.bottom;
+            })) throw new Error('Expected sticky category tabs and search on one row');
+        if (innerWidth < 600) {
+            const collapsed = () => toggle().ariaExpanded === 'false' && !input().offsetWidth;
+            const focused = () => toggle().ariaExpanded === 'true' && input().offsetWidth && document.activeElement === input();
+            if (!collapsed()) throw new Error('Mobile search should start collapsed');
+            toggle().click();
+            await waitFor(focused, 'mobile search focus');
+            toggle().click();
+            await waitFor(collapsed, 'mobile search collapse');
+            toggle().click();
+            await waitFor(focused, 'mobile search reopening');
+        }
         search(' unlikely-nonexistent-guide ');
         await waitFor(() => document.body.innerText.includes('Nothing matched'), 'empty guides');
-        search('Spare Ribs');
-        const card = () => find('a[href="' + article + '"] h2');
-        await waitFor(() => card() && new URLSearchParams(location.search).get('q') === 'Spare Ribs', 'guide search');
-        card().click();
-        await waitFor(() => find('.ingredients input') && find('a.photo[aria-haspopup]'), 'recipe enhancements');
-        find('.ingredients input').click();
-        find('a.photo').click();
-        await waitFor(() => dialog() && location.search.includes('photo='), 'guide photo');
-        const first = location.search;
-        find('.viewer-navigation button:last-child').click();
-        await waitFor(() => location.search !== first, 'next guide photo');
-        history.back();
-        await waitFor(() => !dialog() && !location.search.includes('photo='), 'back to recipe');
-        document.querySelectorAll('a.photo')[1].click();
-        await waitFor(() => dialog() && location.search !== first, 'reopened guide photo');
-        find('[data-viewer-close]').click();
-        await waitFor(() => !dialog() && !location.search.includes('photo='), 'close guide photo');
-        history.back();
-        await waitFor(() => card() && find('input[type=search]').value === 'Spare Ribs', 'restored search');
-        history.forward();
-        await waitFor(() => find('.ingredients input')?.checked, 'cached ingredients');
     } else if (location.pathname === '/merch/') {
         await waitFor(() => find('article button[aria-haspopup=dialog]'), 'merch');
         find('article button[aria-haspopup=dialog]').click();

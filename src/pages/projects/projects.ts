@@ -16,8 +16,7 @@ function readProject(value: unknown): ProjectData {
         || (project.thumbnail != null && typeof project.thumbnail !== 'string')) {
         throw new Error('The project server returned an unexpected response.');
     }
-    // PHP serializes an empty associative array as [].
-    return {...project, actions: Array.isArray(project.actions) ? {} : project.actions} as ProjectData;
+    return project as ProjectData;
 }
 
 export async function loadProjects(signal: AbortSignal): Promise<ProjectData[]> {

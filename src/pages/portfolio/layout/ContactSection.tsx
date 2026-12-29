@@ -10,7 +10,7 @@ const ContactSection = ({compact = false}: {compact?: boolean}) => {
         <div>
             <Eyebrow>HAVE AN IDEA?</Eyebrow>
             <h2>
-                Let’s make something <em>unnecessarily cool.</em>
+                Let's make something <em>unnecessarily cool.</em>
             </h2>
         </div>
         <a className="contact-link" href={`mailto:${portfolio.email}`}>
